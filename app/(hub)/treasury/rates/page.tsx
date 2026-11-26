@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CalendarClock, CheckCheck, SlidersHorizontal, X } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -11,6 +12,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { ProposalStatusBadge, VoteBadge } from "@/components/treasury/status-badges";
 import { RateProposalForm } from "@/components/treasury/governance-forms";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
+import { TreasurySubnav } from "@/components/treasury/treasury-subnav";
 import { requireUser } from "@/lib/auth";
 import {
   getTreasurySettings,
@@ -45,6 +47,7 @@ async function Rates({ searchParams }: { searchParams: SearchParams }) {
   if (!context.classId) {
     return <EmptyState icon={<SlidersHorizontal className="size-6" />} title="ยังไม่พบห้องเรียน" />;
   }
+  if (!context.canManage) redirect("/financial-ledger");
 
   const [proposals, rates, settings] = await Promise.all([
     listRateProposals(context.classId),
@@ -78,6 +81,8 @@ async function Rates({ searchParams }: { searchParams: SearchParams }) {
           </>
         }
       />
+
+      <TreasurySubnav />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">

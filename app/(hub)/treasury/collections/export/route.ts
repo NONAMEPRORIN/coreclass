@@ -19,23 +19,16 @@ export async function GET(request: Request) {
 
   if (!classId) return new Response("ไม่พบห้องเรียน", { status: 400 });
 
-  // ตรวจสิทธิ์ซ้ำที่ฝั่งเซิร์ฟเวอร์: ต้องเป็นผู้ดูแลการเงิน/ครูของห้อง/ผู้ดูแลระบบ
-  const { count } = await supabase
+  // ตรวจสิทธิ์ซ้ำที่ฝั่งเซิร์ฟเวอร์: Class Treasury เป็นพื้นที่ของ Treasurer เท่านั้น
+  const { data: officer } = await supabase
     .from("treasury_officers")
-    .select("id", { count: "exact", head: true })
+    .select("id")
     .eq("class_id", classId)
     .eq("user_id", user.id)
-    .is("effective_to", null);
-
-  const { data: homeroom } = await supabase
-    .from("classes")
-    .select("id")
-    .eq("id", classId)
-    .eq("homeroom_teacher_id", user.id)
+    .is("effective_to", null)
     .maybeSingle();
 
-  const allowed = user.role === "admin" || (count ?? 0) > 0 || Boolean(homeroom);
-  if (!allowed) return new Response("Forbidden", { status: 403 });
+  if (!officer) return new Response("Forbidden", { status: 403 });
 
   const data = await getCollectionData(classId, weekId);
   if (!data.selected) return new Response("ไม่พบรอบสัปดาห์", { status: 404 });

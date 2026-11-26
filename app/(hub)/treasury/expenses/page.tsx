@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Clock3, FileText, ReceiptText, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -10,6 +11,7 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { CreateExpenseForm } from "@/components/treasury/expense-forms";
 import { ExpenseBadge } from "@/components/treasury/status-badges";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
+import { TreasurySubnav } from "@/components/treasury/treasury-subnav";
 import { requireUser } from "@/lib/auth";
 import { listExpenses, resolveTreasuryContext } from "@/lib/queries/treasury";
 import { baht } from "@/lib/treasury-ui";
@@ -48,6 +50,7 @@ async function Expenses({ searchParams }: { searchParams: SearchParams }) {
   if (!context.classId) {
     return <EmptyState icon={<Wallet className="size-6" />} title="ยังไม่พบห้องเรียน" />;
   }
+  if (!context.canManage) redirect("/financial-ledger/expenses");
 
   const expenses = await listExpenses(context.classId);
   const status = first(params.status) ?? "";
@@ -75,6 +78,8 @@ async function Expenses({ searchParams }: { searchParams: SearchParams }) {
           </>
         }
       />
+
+      <TreasurySubnav />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="รอผู้ดูแลอนุมัติ" value={pendingApproval} icon={<Clock3 className="size-5" />} tone="amber" hint="ต้องได้เสียงตามเกณฑ์" />
@@ -117,7 +122,7 @@ async function Expenses({ searchParams }: { searchParams: SearchParams }) {
           {filtered.map((expense) => (
             <Link
               key={expense.id}
-              href={`/treasury/expenses/${expense.id}`}
+              href={`/financial-ledger/expenses/${expense.id}`}
               className="group rounded-2xl border border-line bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-pop"
             >
               <div className="flex items-start justify-between gap-3">

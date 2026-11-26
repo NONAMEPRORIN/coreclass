@@ -13,9 +13,18 @@ type RpcResult = { error: { message: string } | null };
 const ROLE_LABEL = { admin: "ผู้ดูแลระบบ", teacher: "ครูผู้สอน", student: "นักเรียน" } as const;
 
 function revalidateRanks() {
-  ["/admin/ranks", "/admin", "/members", "/classes", "/treasury", "/treasury/officers", "/dashboard"].forEach((path) =>
-    revalidatePath(path),
-  );
+  [
+    "/admin/ranks",
+    "/admin",
+    "/members",
+    "/classes",
+    "/classmates",
+    "/treasury",
+    "/treasury/officers",
+    "/financial-ledger",
+    "/profile",
+    "/dashboard",
+  ].forEach((path) => revalidatePath(path));
 }
 
 async function callRpc(

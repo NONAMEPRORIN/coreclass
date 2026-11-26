@@ -13,6 +13,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { CollectionBoard } from "@/components/treasury/collection-board";
 import { FeePaymentForm, GenerateWeeksForm } from "@/components/treasury/fee-forms";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
+import { TreasurySubnav } from "@/components/treasury/treasury-subnav";
 import { requireUser } from "@/lib/auth";
 import { getCollectionData, getTreasurySettings, resolveTreasuryContext } from "@/lib/queries/treasury";
 import { baht } from "@/lib/treasury-ui";
@@ -42,7 +43,7 @@ async function Collections({ searchParams }: { searchParams: SearchParams }) {
   if (!context.classId) {
     return <EmptyState icon={<Banknote className="size-6" />} title="ยังไม่พบห้องเรียน" />;
   }
-  if (!context.canManage) redirect("/treasury?error=forbidden");
+  if (!context.canManage) redirect("/financial-ledger?denied=treasury");
 
   const [data, settings] = await Promise.all([
     getCollectionData(context.classId, first(params.week)),
@@ -84,6 +85,8 @@ async function Collections({ searchParams }: { searchParams: SearchParams }) {
           </>
         }
       />
+
+      <TreasurySubnav />
 
       <Card className="p-3">
         <div className="flex flex-wrap items-center gap-2">

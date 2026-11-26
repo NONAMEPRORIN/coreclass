@@ -12,12 +12,17 @@ type RpcResult = { error: { message: string } | null };
 
 function revalidateTreasury(extra?: string) {
   [
+    "/financial-ledger",
+    "/financial-ledger/transactions",
+    "/financial-ledger/expenses",
+    "/financial-ledger/voting",
+    "/financial-ledger/reconciliation",
+    "/financial-ledger/my-payments",
     "/treasury",
     "/treasury/fees",
     "/treasury/collections",
     "/treasury/expenses",
     "/treasury/rates",
-    "/treasury/ledger",
     "/treasury/officers",
     "/treasury/reconcile",
     "/dashboard",
@@ -279,7 +284,7 @@ export async function voteExpenseTreasurer(formData: FormData): Promise<ActionRe
         p_comment: formString(formData, "comment") || null,
       }),
     vote === "approve" ? "ลงคะแนนเห็นชอบแล้ว" : "ลงคะแนนไม่เห็นชอบแล้ว",
-    `/treasury/expenses/${requestId}`,
+    `/financial-ledger/expenses/${requestId}`,
   );
 }
 
@@ -295,7 +300,7 @@ export async function voteExpenseStudent(formData: FormData): Promise<ActionResu
   return callRpc(
     (supabase) => supabase.rpc("treasury_vote_expense_student", { p_request: requestId, p_vote: vote }),
     "บันทึกคะแนนของท่านแล้ว (ผลรายบุคคลเป็นความลับ)",
-    `/treasury/expenses/${requestId}`,
+    `/financial-ledger/expenses/${requestId}`,
   );
 }
 
@@ -306,7 +311,7 @@ export async function settleExpense(formData: FormData): Promise<ActionResult> {
   return callRpc(
     (supabase) => supabase.rpc("treasury_settle_expense", { p_request: requestId }),
     "ประเมินผลตามเงื่อนไขและเวลาที่กำหนดแล้ว",
-    `/treasury/expenses/${requestId}`,
+    `/financial-ledger/expenses/${requestId}`,
   );
 }
 
@@ -336,7 +341,7 @@ export async function confirmExpensePayment(formData: FormData): Promise<ActionR
         p_note: formString(formData, "note") || null,
       }),
     "ยืนยันการจ่ายเงินและบันทึกเป็นรายจ่ายในบัญชีแล้ว",
-    `/treasury/expenses/${requestId}`,
+    `/financial-ledger/expenses/${requestId}`,
   );
 }
 
@@ -350,7 +355,7 @@ export async function reverseLedgerEntry(formData: FormData): Promise<ActionResu
   return callRpc(
     (supabase) => supabase.rpc("treasury_reverse_ledger_entry", { p_entry: entryId, p_reason: reason }),
     "กลับรายการแล้ว กรุณาบันทึกรายการทดแทนหากจำเป็น",
-    "/treasury/ledger",
+    "/financial-ledger/transactions",
   );
 }
 
@@ -369,7 +374,7 @@ export async function postLedgerAdjustment(formData: FormData): Promise<ActionRe
     (supabase) =>
       supabase.rpc("treasury_post_adjustment", { p_class: classId, p_amount: money.value, p_reason: reason }),
     "บันทึกรายการปรับปรุงบัญชีแล้ว",
-    "/treasury/ledger",
+    "/financial-ledger/transactions",
   );
 }
 

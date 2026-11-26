@@ -263,6 +263,8 @@ export type TreasuryOpenVote = {
   student_rejected: number;
   student_abstained: number;
   student_vote_deadline: string | null;
+  /** วันยื่นคำขอ (ใช้เป็นจุดเริ่มต้นของไทม์ไลน์การโหวต) */
+  created_at?: string;
   my_vote: TreasuryVote | null;
 };
 
@@ -291,6 +293,127 @@ export type TreasuryAlert = {
   amount_b: number;
   request_day: string;
   reasons: string[];
+};
+
+/** สรุปคำขอใช้เงินสำหรับหน้าความโปร่งใส (ไม่รวมคะแนนรายบุคคล) */
+export type FinanceExpense = {
+  id: string;
+  title: string;
+  purpose: string;
+  category: string;
+  amount: number;
+  status: TreasuryExpenseStatus;
+  requires_student_vote: boolean;
+  membership_snapshot: number;
+  treasurer_approved: number;
+  treasurer_rejected: number;
+  student_approved: number;
+  student_rejected: number;
+  student_abstained: number;
+  treasurer_deadline: string;
+  student_vote_deadline: string | null;
+  approved_at: string | null;
+  decided_at: string | null;
+  created_at: string;
+  requester: { full_name: string } | null;
+};
+
+export type FinanceExpenseStats = {
+  total: number;
+  requested_amount: number;
+  pending_approval: number;
+  pending_vote: number;
+  approved_unpaid: number;
+  approved_unpaid_amount: number;
+  paid: number;
+  paid_amount: number;
+  rejected: number;
+  cancelled: number;
+};
+
+export type FinanceExpenseView = {
+  rows: FinanceExpense[];
+  stats: FinanceExpenseStats;
+};
+
+/** ข้อมูลรายเดือนสำหรับกราฟการเงิน (ยอดคงเหลือคำนวณจากรายการที่ post แล้วเท่านั้น) */
+export type FinanceTrendMonth = {
+  month: string;
+  income: number;
+  expense: number;
+  adjustment: number;
+  reversal: number;
+  net: number;
+  balance: number;
+};
+
+export type FinanceReconciliationSummary = {
+  rows: TreasuryReconciliationPublic[];
+  latest: TreasuryReconciliationPublic | null;
+  unresolved: number;
+};
+
+export type FinanceVoteBoard = {
+  open: TreasuryOpenVote[];
+  closed: TreasuryOpenVote[];
+};
+
+export type StudentPaymentAllocation = {
+  charge_id: string;
+  amount: number;
+  week_no: number;
+  starts_on: string;
+  due_on: string;
+};
+
+export type StudentPaymentRecord = {
+  id: string;
+  amount: number;
+  paid_on: string;
+  note: string | null;
+  created_at: string;
+  receiver: { full_name: string } | null;
+  allocations: StudentPaymentAllocation[];
+};
+
+export type StudentPaymentHistory = {
+  board: {
+    rows: TreasuryBoardRow[];
+    totalDue: number;
+    totalPaid: number;
+    outstanding: number;
+    paidWeeks: number;
+    openWeeks: number;
+    waivedWeeks: number;
+  };
+  payments: StudentPaymentRecord[];
+};
+
+/** แถวบอร์ดค่าห้องรายสัปดาห์สำหรับเหรัญญิก (รวมทั้งห้อง) */
+export type ClassFeeBoardRow = {
+  student_id: string;
+  full_name: string;
+  avatar_url: string | null;
+  weeks_total: number;
+  weeks_paid: number;
+  weeks_open: number;
+  amount_due: number;
+  amount_paid: number;
+  outstanding: number;
+  last_paid_on: string | null;
+  status: "paid" | "partial" | "unpaid" | "overdue" | "waived";
+};
+
+export type ClassFeeBoard = {
+  rows: ClassFeeBoardRow[];
+  summary: {
+    total_expected: number;
+    total_collected: number;
+    total_outstanding: number;
+    paid_students: number;
+    unpaid_students: number;
+    weeks: number;
+  };
 };
 
 export type TreasuryContextInfo = {

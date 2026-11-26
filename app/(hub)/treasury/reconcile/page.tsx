@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ReconcileForm } from "@/components/treasury/governance-forms";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
+import { TreasurySubnav } from "@/components/treasury/treasury-subnav";
 import { requireUser } from "@/lib/auth";
 import {
   getReconciliationData,
@@ -41,7 +42,7 @@ async function Reconcile({ searchParams }: { searchParams: SearchParams }) {
   if (!context.classId) {
     return <EmptyState icon={<Scale className="size-6" />} title="ยังไม่พบห้องเรียน" />;
   }
-  if (!context.canManage) redirect("/treasury?error=forbidden");
+  if (!context.canManage) redirect("/financial-ledger?denied=treasury");
 
   const [data, summary] = await Promise.all([
     getReconciliationData(context.classId),
@@ -64,6 +65,8 @@ async function Reconcile({ searchParams }: { searchParams: SearchParams }) {
           </>
         }
       />
+
+      <TreasurySubnav />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

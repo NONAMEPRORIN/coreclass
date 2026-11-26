@@ -18,7 +18,10 @@
 | ตารางเรียน | ตารางรายสัปดาห์ (จันทร์–อาทิตย์) เพิ่ม/แก้ไข/ลบคาบเรียน พร้อมตรวจการซ้อนทับ 3 ระดับ (ห้องเรียน / ครู / ห้องทางกายภาพ) ทั้งในแอปและ trigger ของฐานข้อมูล |
 | ห้องเรียน | CRUD ห้องเรียน ครูประจำชั้น จำนวนสมาชิก/วิชา/งาน หน้ารายละเอียดรายชื่อสมาชิก |
 | สมาชิก (Admin) | ค้นหา/กรองตามบทบาท ห้องเรียน สถานะ, แก้ไขบทบาท/ห้อง/สถานะ, เปิด-ปิดบัญชี, สร้างบัญชีใหม่ผ่าน Edge Function, ลบบัญชี, หน้ารายละเอียดความคืบหน้า |
-| โปรไฟล์ | แก้ชื่อ/รูปโปรไฟล์ เปลี่ยนรหัสผ่าน (ตรวจรหัสเดิม) ออกจากระบบ |
+| โปรไฟล์ | แก้ชื่อ/รูปโปรไฟล์ เปลี่ยนรหัสผ่าน (ตรวจรหัสเดิม) ออกจากระบบ พร้อมแสดงยศพิเศษของตนเอง |
+| สมาชิกในห้อง | ทำเนียบเพื่อนร่วมห้อง (ชื่อ รูป บทบาท) + ยศพิเศษที่ยังมีผล เปิดเผยต่อสมาชิกห้องเดียวกัน พร้อมค้นหา/กรองตามยศ และโปรไฟล์ที่เปิดเผยได้ |
+| การเงิน – Financial Ledger | Dashboard ความโปร่งใส: ยอดคงเหลือ รายรับ–รายจ่าย อัตราเก็บเงิน อัตราค่าห้อง กราฟรายเดือน/ยอดคงเหลือ/แนวโน้มเก็บเงิน สรุปคำขอใช้เงิน โหวต การกระทบยอด และ My Payment Status ของผู้ใช้เอง + หน้ารายละเอียดแยก (ธุรกรรม/คำขอใช้เงิน/โหวต/ตรวจสอบ/ประวัติการชำระของฉัน) |
+| การเงิน – Class Treasury | พื้นที่ปฏิบัติงานของ Treasurer เท่านั้น: Weekly Fee Board (ทั้งห้อง + รายคน), Collection Desk, Expense Management, Weekly Fee Rate และ Reconciliation & Controls |
 | การแจ้งเตือน | งานใหม่ งานถูกแก้ไข งานใกล้ครบกำหนด (สร้างอัตโนมัติแบบ idempotent) ตารางเรียนเปลี่ยนแปลง ประกาศ แจ้งเตือนบัญชี + อ่าน/อ่านทั้งหมด/ลบ |
 | ค้นหา | ค้นหางาน วิชา และสมาชิก (ขอบเขตตามสิทธิ์) |
 | ผู้ดูแลระบบ | ศูนย์ควบคุมภาพรวมทั้งสถานศึกษา, ภาพรวมห้องเรียน, กิจกรรมล่าสุด, ส่งประกาศ, บันทึกกิจกรรมพร้อมตัวกรอง |
@@ -98,11 +101,13 @@ app/
 │  ├─ members/[id]/            # สมาชิก (admin/teacher)
 │  ├─ admin/activity/          # บันทึกกิจกรรม
 │  ├─ admin/ranks/             # Role & Rank Management (หัวข้อ 8)
-│  ├─ treasury/                # กองทุนห้องเรียน (ดูหัวข้อ 7)
-│  │  ├─ fees/                 # บอร์ดการชำระเงินรายสัปดาห์ของนักเรียน
-│  │  ├─ collections/          # แดชบอร์ดเก็บเงิน + export CSV
-│  │  ├─ expenses/[id]/        # คำขอเบิก + โหวต + ยืนยันจ่ายจริง
-│  │  ├─ rates/ officers/ ledger/ reconcile/
+│  ├─ financial-ledger/        # Dashboard + transactions/expenses/voting/reconciliation/my-payments
+│  ├─ classmates/              # ทำเนียบสมาชิกในห้อง + ยศพิเศษ (ทุกบทบาท)
+│  ├─ treasury/                # Class Treasury (Treasurer เท่านั้น)
+│  │  ├─ fees/[studentId]/     # Weekly Fee Board + ประวัติรายคน
+│  │  ├─ collections/          # Collection Desk + export CSV
+│  │  ├─ expenses/             # Expense Management (รายละเอียดอยู่ที่ financial-ledger)
+│  │  ├─ rates/ officers/ reconcile/
 │  ├─ notifications/ profile/ search/
 ├─ auth/signout/route.ts       # ออกจากระบบ (GET)
 ├─ error.tsx  not-found.tsx
@@ -141,9 +146,12 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | จัดการตำแหน่ง (Role & Rank Management) | ✅ ทุกห้อง | ✅ เฉพาะห้องที่ตนเป็นครูที่ปรึกษา | ✅ เฉพาะหัวหน้าห้อง (แต่งตั้งระดับ 4 ขึ้นไป) |
 | เปลี่ยน System Role ของสมาชิก | ✅ เท่านั้น (ห้ามเปลี่ยนบัญชีตนเอง) | ❌ | ❌ |
 | แต่งตั้ง/ถอดถอนตำแหน่ง | ระดับ 3 ขึ้นไป | ระดับ 3 ขึ้นไป (ห้องตน) | ระดับ 4 ขึ้นไป (ห้องตน) |
-| ดูภาพรวม/บัญชี/คำขอเบิกของห้อง | ✅ | ✅ (ห้องที่ดูแล) | ✅ (ห้องของตน) |
-| บอร์ดการชำระเงินรายสัปดาห์ | ✅ (ทุกคน) | ✅ (ห้องที่ดูแล) | ✅ เฉพาะของตนเอง |
-| บันทึกการรับเงิน / เก็บเงิน / ยืนยันจ่ายจริง / กระทบยอด | ❌ (ไม่ใช่เหรัญญิกอัตโนมัติ) | ❌ (ไม่ใช่เหรัญญิกอัตโนมัติ) | เฉพาะผู้ดำรงตำแหน่ง Treasurer |
+| ดูภาพรวม/บัญชี/คำขอเบิกของห้อง (Financial Ledger) | ✅ | ✅ (ห้องที่ดูแล) | ✅ (ห้องของตน) |
+| ดูยอดรวมของห้องโดยไม่ระบุรายคน | ✅ | ✅ | ✅ |
+| ดูสถานะการชำระเงินของตนเอง | — | — | ✅ เฉพาะของตนเอง |
+| ดูรายชื่อ/ยอดค้างของผู้ชำระทั้งห้อง (Weekly Fee Board) | ❌ | ❌ | เฉพาะผู้ดำรงตำแหน่ง Treasurer |
+| บันทึกการรับเงิน / เก็บเงิน / ยืนยันจ่ายจริง / กระทบยอด / ตั้งค่ากองทุน | ❌ (ไม่ใช่เหรัญญิกอัตโนมัติ) | ❌ (ไม่ใช่เหรัญญิกอัตโนมัติ) | เฉพาะผู้ดำรงตำแหน่ง Treasurer |
+| ดูทำเนียบสมาชิกในห้อง + ยศพิเศษที่เปิดเผยได้ | ✅ | ✅ (ห้องที่ปรึกษา) | ✅ เฉพาะห้องของตน |
 | สร้างคำขอเบิก / ลงคะแนนผู้ดูแล | ❌ | ❌ | เฉพาะผู้ดำรงตำแหน่ง Treasurer |
 | ยกเว้น/ปรับยอด/กลับรายการบัญชี | ❌ | ❌ | เฉพาะผู้ดำรงตำแหน่ง Treasurer |
 | โหวตนักเรียน (รายจ่าย > 500) | — | — | ✅ ตาม snapshot ผู้มีสิทธิ์ |
@@ -198,24 +206,39 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 
 ---
 
-## 7. ระบบการเงินห้องเรียน (CLASS TREASURY)
+## 7. ระบบการเงินห้องเรียน (FINANCIAL LEDGER + CLASS TREASURY)
 
 ระบบกองทุนห้องเรียนถูกออกแบบแบบ **DB-first**: กฎทุกข้อถูกบังคับที่ PostgreSQL (RLS + trigger + ฟังก์ชัน `security definer`) ไม่ใช่แค่ที่ UI
 ตารางทั้งหมดขึ้นต้นด้วย `treasury_` และ **ไม่อนุญาตให้ client เขียนตรง** — ต้องเรียก RPC เท่านั้น (`grant select` อย่างเดียว)
 
 ### เส้นทางในแอป
 
+**Sidebar มีเมนูการเงินเพียง 2 เมนู**: `Financial Ledger` (ทุกบทบาท) และ `Class Treasury` (เฉพาะผู้ดำรงตำแหน่ง Treasurer)
+ส่วนที่เหลือเป็นหน้ารายละเอียด/หน้าปฏิบัติงานที่เข้าถึงจาก Dashboard หรือปุ่มในหน้า ไม่เพิ่มเป็นเมนูหลัก
+
 | เส้นทาง | ใครเห็น | หน้าที่ |
 | --- | --- | --- |
-| `/treasury` | ทุกบทบาท | ภาพรวมกองทุน + การ์ดความโปร่งใส (กระทบยอด/โหวตที่เปิด/รายรับ–รายจ่ายรายเดือน) + ผู้ดูแล 3 ที่นั่ง |
-| `/treasury/fees` | นักเรียน (ของตนเอง) / ครู (เลือกดูรายคน) | บอร์ดการชำระรายสัปดาห์ + สรุปยอด |
-| `/treasury/collections` | เฉพาะผู้ดำรงตำแหน่ง Treasurer | แดชบอร์ดเก็บเงิน เลือกสัปดาห์ บันทึกรับเงินหลายสัปดาห์ + export CSV |
-| `/treasury/expenses`, `/treasury/expenses/[id]` | ทุกบทบาท | คำขอเบิก คะแนน 2/3 หรือ 3/3 + โหวตนักเรียน + ยืนยันจ่ายจริง |
-| `/treasury/rates` | ทุกบทบาท (เสนอ/โหวตเฉพาะ Treasurer) | เปลี่ยนอัตราค่าใช้จ่าย 2/3 พร้อมวันที่มีผล |
-| `/treasury/officers` | ทุกบทบาท (อ่านอย่างเดียว) | ประวัติวาระผู้ดูแล — การแต่งตั้ง/ถอดถอนทำที่ `/admin/ranks` |
-| `/treasury/ledger` | ทุกบทบาท (รายละเอียดเต็มเฉพาะ Treasurer) | บัญชี + รายงานรายเดือน + กลับรายการ |
-| `/treasury/reconcile` | เฉพาะผู้ดำรงตำแหน่ง Treasurer | กระทบยอดเงินสด + แจ้งเตือนรายการเบิกที่เกี่ยวข้อง |
-| `/admin/ranks` | Admin / Teacher (ห้องที่ปรึกษา) / Head | Role & Rank Management: เปลี่ยน System Role (Admin), สมาชิก ตำแหน่ง แต่งตั้ง ถอดถอน เปลี่ยนตัว ประวัติ (หัวข้อ 8) |
+| `/financial-ledger` | ทุกบทบาท | Dashboard: Current Balance, Total Income/Expenses, Collection Rate, Current Weekly Fee, Last Updated, กราฟรายเดือน/ยอดคงเหลือ/แนวโน้มเก็บเงิน, สรุปคำขอใช้เงิน, โหวตที่เปิด, ผลกระทบยอดล่าสุด และ My Payment Status ของผู้ใช้เอง |
+| `/financial-ledger/transactions` | ทุกบทบาท | ประวัติธุรกรรมทั้งหมด + ตัวกรองประเภท/ช่วงวันที่ + สรุปรายเดือน (มุมมองสาธารณะ ไม่มีหลักฐาน/ผู้บันทึก) |
+| `/financial-ledger/expenses` | ทุกบทบาท | รายละเอียดคำขอใช้เงินและสถานะการอนุมัติ/โหวต (ไม่รวมคะแนนรายบุคคล) |
+| `/financial-ledger/expenses/[id]` | ทุกบทบาท | รายละเอียดคำขอ + ขั้นตอน + ลงคะแนนนักเรียน; ปุ่มอนุมัติ/ยืนยันจ่ายแสดงเฉพาะ Treasurer |
+| `/financial-ledger/voting` | ทุกบทบาท | รายการโหวตที่เปิด/ปิดแล้ว พร้อมผลรวม เกณฑ์ผ่าน และสถานะการโหวตของผู้ใช้ |
+| `/financial-ledger/reconciliation` | ทุกบทบาท | สรุปและประวัติการกระทบยอดที่เปิดเผยได้ (ไม่มีบันทึกภายใน/ข้อมูลผู้ตรวจ) |
+| `/financial-ledger/my-payments` | นักเรียน (ของตนเอง) | ประวัติการชำระเงินส่วนตัว + การจัดสรรเงินรายสัปดาห์ (ครู/แอดมินเห็นเฉพาะยอดรวมของห้อง) |
+| `/treasury` | เฉพาะ Treasurer | ศูนย์ปฏิบัติการ: สรุปยอด + ทางลัด 5 ส่วน + ผู้ดูแล 3 ที่นั่ง + ตั้งค่ากองทุน |
+| `/treasury/fees` | เฉพาะ Treasurer | Weekly Fee Board: สมาชิกทั้งห้อง, expected/collected/outstanding, paid/unpaid, ค้นหา/กรอง/เลือกสัปดาห์ |
+| `/treasury/fees/[studentId]` | เฉพาะ Treasurer | ประวัติการชำระรายบุคคล + การจัดสรรเงิน + บันทึกรับเงิน |
+| `/treasury/collections` | เฉพาะ Treasurer | Collection Desk: เลือกนักเรียน/หลายสัปดาห์/จำนวนเงินจริง + export CSV |
+| `/treasury/expenses` | เฉพาะ Treasurer | Expense Management: สร้างคำขอ อนุมัติ 2/3 หรือ 3/3 และยืนยันจ่ายจริง |
+| `/treasury/rates` | เฉพาะ Treasurer | Weekly Fee Rate: เสนออัตราใหม่ 2/3 พร้อมวันที่มีผลและประวัติ |
+| `/treasury/reconcile` | เฉพาะ Treasurer | Reconciliation & Controls: ตรวจนับเงินสด ผลต่าง และการติดตามแก้ไข |
+| `/treasury/officers` | เฉพาะ Treasurer | ประวัติวาระผู้ดูแล (อ่านอย่างเดียว) — แต่งตั้ง/ถอดถอนที่ `/admin/ranks` |
+| `/treasury/ledger` | — | redirect ไป `/financial-ledger/transactions` (รักษาลิงก์เดิม) |
+| `/classmates`, `/classmates/[id]` | สมาชิกห้องเดียวกัน | ทำเนียบสมาชิก + ยศพิเศษที่เปิดเผยได้ และโปรไฟล์ที่ไม่มีข้อมูลส่วนบุคคล/การเงิน |
+| `/admin/ranks` | Admin / Teacher (ห้องที่ปรึกษา) / Head | Role & Rank Management (หัวข้อ 8) |
+
+> Route เดิม `/treasury/expenses/[id]` redirect ไป `/financial-ledger/expenses/[id]` เพื่อให้ทุกบทบาทใช้หน้ารายละเอียดเดียวกัน
+> โดยการกระทำที่เขียนข้อมูลยังถูกตรวจสิทธิ์ที่ RPC/RLS ไม่ใช่การซ่อนปุ่ม
 
 ### กฎที่บังคับใช้และตำแหน่งที่บังคับ
 
@@ -229,12 +252,15 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | C4 | 10 บาท/คน/สัปดาห์, ภาระรายคน, จ่ายหลายสัปดาห์, บางส่วนได้ตามนโยบาย, กันบันทึกซ้ำ | `treasury_ensure_weeks` + `treasury_record_fee_payment` (dedupe_key unique, ตรวจ `allow_partial_payment`) |
 | C4 | นักเรียนห้ามยืนยันการชำระเงินของตนเอง | constraint `received_by <> student_id` + ตรวจใน RPC |
 | C5 | นักเรียนเห็นเฉพาะของตน · PAID ต้องมาจาก allocation จริง · WAIVED มีผู้อนุมัติ · OVERDUE จากวันครบกำหนด | RLS charges/payments + ฟังก์ชัน `treasury_student_board` + สถานะคำนวณจาก due_on |
-| C6 | ค้นหา/กรอง/เก็บเงิน/ประวัติ/แก้ไขผ่าน audit/export ตามสิทธิ์ | `treasury_collection_board`, RPC waive/adjust (Treasurer เท่านั้น) + `/treasury/collections/export` (ตรวจสิทธิ์ซ้ำ) |
+| C6 | ค้นหา/กรอง/เก็บเงิน/ประวัติ/แก้ไขผ่าน audit/export ตามสิทธิ์ | `treasury_collection_board`, RPC waive/adjust (Treasurer เท่านั้น) + `/treasury/collections/export` (ตรวจ `treasury_officers` ซ้ำ — ไม่มีข้อยกเว้นให้ admin/ครู) |
 | C7 | เสนอราคาใหม่ + เหตุผล + วันที่มีผล, 2/3, ไม่ย้อนหลัง, เก็บประวัติ | `treasury_propose_fee_rate` / `treasury_vote_fee_rate` + unique(class_id, effective_from) |
 | C8 | Opening + Income − Expense ± Adjustments, ห้ามลบ/แก้รายการที่ post | `treasury_balance`, trigger `treasury_guard_ledger_update`, `treasury_reverse_ledger_entry` (REVERSAL + รายการทดแทน) |
 | C9 | โปร่งใส: ยอดคงเหลือ รายรับ/รายจ่าย วัตถุประสงค์ ผลรวมโหวต อัตราเก็บเงิน รายงานรายเดือน | `treasury_class_summary`, view `treasury_ledger_public` (ไม่มีหลักฐาน/ผู้บันทึก) + หน้ารายงานรายเดือน |
 | C10 | กระทบยอดเงินสด + แจ้งเตือนรายการเบิกที่อาจเกี่ยวข้อง (นักเรียนเห็นได้) | `treasury_record_reconciliation` (Treasurer) + view `treasury_reconciliation_public` + `treasury_expense_alerts` (ตรวจ `can_access_class`; วันเดียวกัน/ผู้ขอเดิม/วัตถุประสงค์ใกล้เคียงด้วย pg_trgm/จำนวนใกล้เคียง) |
-| C10 | ผลการตรวจสอบที่เปิดเผยได้ | การ์ด "ความโปร่งใส: การกระทบยอดเงินสด" บน `/treasury` แสดงยอดระบบ/เงินสด/ส่วนต่าง/สถานะ/บันทึกที่เปิดเผย + รายการที่ควรตรวจสอบ โดยไม่เปิดเผยบันทึกภายใน |
+| C10 | ผลการตรวจสอบที่เปิดเผยได้ | การ์ด Reconciliation Summary บน `/financial-ledger` + หน้า `/financial-ledger/reconciliation` แสดงยอดระบบ/เงินสด/ส่วนต่าง/สถานะ/บันทึกที่เปิดเผย โดยไม่เปิดเผยบันทึกภายใน |
+| C11 | ครู/แอดมินเห็นยอดรวมของห้อง แต่เห็นรายชื่อ/ยอดค้างรายคนไม่ได้ | RLS `treasury_fee_charges` / `treasury_fee_payments` / `treasury_fee_payment_allocations` = เจ้าของข้อมูล หรือ `treasury_is_officer(class_id)` เท่านั้น; `treasury_student_board` ตรวจซ้ำแบบเดียวกัน |
+| C12 | ตั้งค่ากองทุนเป็นงานของ Treasurer | RPC `treasury_update_settings` ตรวจ `treasury_is_officer` (เดิมเปิดให้ admin/ครูที่ปรึกษา — เปลี่ยนเพื่อให้ Class Treasury เป็นพื้นที่ของเหรัญญิกจริง) |
+| C13 | ซ่อนเมนูไม่ใช่การรักษาความปลอดภัย | ทุกหน้า `/treasury/**` ตรวจ `context.canManage` ฝั่ง Server Component และ redirect; RPC/RLS ตรวจสิทธิ์ซ้ำทุกคำสั่ง |
 
 > หมายเหตุ: `treasury_expense_alerts` เป็นเพียงสัญญาณให้ตรวจสอบ ไม่ได้สรุปว่าทุจริต และการอนุมัติไม่ถือเป็นการจ่ายเงิน
 
@@ -255,6 +281,16 @@ rollback;
 ผลทดสอบจริงของโปรเจกต์นี้: นักเรียนที่ไม่ใช่ผู้ดูแลเห็นค่าบริการของตนเอง 6/6 สัปดาห์ แต่เห็นของเพื่อน 0 แถว, เขียนตารางตรง ๆ ได้ 403,
 เรียก RPC รับเงินถูกปฏิเสธด้วยข้อความ "เฉพาะผู้ดูแลการเงินเท่านั้นที่บันทึกการรับเงินได้", แต่งตั้งผู้ดูแลคนที่ 4 ถูกปฏิเสธ,
 โหวต 2/4 ยังไม่ผ่าน (ต้อง >50%) และ 3/4 ผ่าน, ยืนยันจ่ายเงินก่อนอนุมัติถูกปฏิเสธ
+
+### การเปลี่ยนแปลงฐานข้อมูลในรอบนี้ (Financial Ledger + Class Treasury)
+
+| Migration (live project) | สิ่งที่เปลี่ยน |
+| --- | --- |
+| `finance_visibility_and_treasurer_scope` | กระชับ RLS ของ `treasury_fee_charges`, `treasury_fee_payments`, `treasury_fee_payment_allocations` ให้เห็นเฉพาะเจ้าของข้อมูลหรือเหรัญญิกของห้อง (ตัดสิทธิ์ครู/แอดมินออกจาก roster) และแก้ `treasury_student_board` ให้ตรวจสิทธิ์แบบเดียวกัน |
+| `treasury_settings_officer_only` | `treasury_update_settings` เปิดให้เฉพาะ `treasury_is_officer` เพื่อให้ Class Treasury ตั้งยอดยกมา/นโยบายจ่ายบางส่วนได้เอง โดยไม่ต้องพึ่ง admin/ครู |
+
+> หมายเหตุ: โปรเจกต์นี้ยังไม่มีโฟลเดอร์ `supabase/migrations/` ในรีโป (schema ถูกสร้างบนโปรเจกต์จริง) การเปลี่ยนแปลงข้างต้นถูก apply กับฐานข้อมูลจริงแล้ว
+> หากต้องการทำ version control ของ schema ควร `supabase link` + `supabase db pull` เพื่อเก็บ baseline ก่อนเพิ่ม migration ใหม่
 
 ### ข้อมูลตัวอย่าง
 
@@ -323,9 +359,10 @@ rollback;
 - ตำแหน่ง `TREASURER` ถูก sync สองทางกับ `treasury_officers` ด้วย trigger `treasury_officers_sync_rank`
   (ข้อมูลเดิมถูก backfill เข้า `special_rank_assignments` แล้ว) จึงไม่ต้องมีตารางซ้ำและสิทธิ์การเงินเดิมยังทำงาน
 - `treasury_is_officer()` / `treasury_active_officer_count()` ใช้ `effective_to` แบบ **ไม่รวมวันสิ้นสุด** → ถอดถอนแล้วหมดสิทธิ์ทันที
-- งานปฏิบัติการเงินทุกตัว (รับเงิน/สร้างคำขอ/ยืนยันจ่าย/กระทบยอด/ปรับ/กลับรายการ) ตรวจ `treasury_is_officer` เท่านั้น
-  ครูที่ปรึกษาและผู้ดูแลระบบยังอ่านข้อมูลเพื่อกำกับดูแลได้ แต่เรียก RPC เงินจะถูกปฏิเสธ
-- `/treasury/officers` เหลือไว้เป็นประวัติอ่านอย่างเดียว และชี้ไปหน้าจัดการตำแหน่ง
+- งานปฏิบัติการเงินทุกตัว (รับเงิน/สร้างคำขอ/ยืนยันจ่าย/กระทบยอด/ปรับ/กลับรายการ/ตั้งค่ากองทุน) ตรวจ `treasury_is_officer` เท่านั้น
+  ครูที่ปรึกษาและผู้ดูแลระบบเห็นเฉพาะยอดรวมของห้องผ่าน Financial Ledger (RLS ของ charges/payments ถูกจำกัดเป็นเจ้าของข้อมูลหรือเหรัญญิกแล้ว)
+- `/treasury` และหน้าปฏิบัติงานทั้งหมด (รวม `/treasury/officers`) เป็นพื้นที่ของเหรัญญิก; ผู้ใช้บทบาทอื่นถูก redirect ไป `/financial-ledger`
+  ส่วนการแต่งตั้ง/ถอดถอนยังทำที่ `/admin/ranks` ตามลำดับอำนาจ
 
 ---
 
@@ -344,17 +381,18 @@ rollback;
 - Edge Function: admin สร้าง/ลบบัญชีสำเร็จ (ชื่อไทย, บทบาท, ห้องเรียนถูกต้อง) และผู้ใช้ที่ไม่ใช่ admin ถูกปฏิเสธ 403
 - หน้ารายละเอียดงาน/วิชา/ห้องเรียนแสดงข้อมูลจริง (ชื่อครู, ความคืบหน้า, รายชื่อนักเรียน)
 
-ระบบการเงิน (ทดสอบกับฐานข้อมูลจริง + เซิร์ฟเวอร์ production build):
+ระบบการเงิน (Financial Ledger + Class Treasury — ทดสอบกับฐานข้อมูลจริงและ dev server ล่าสุด: 46/46 PASS):
 
-- หน้า `/treasury/**` แสดงภาษาไทยครบทุกบทบาทตามสิทธิ์: หน้าภาพรวม/บอร์ด/คำขอ/อัตรา/บัญชี/ประวัติผู้ดูแลเปิดให้ทุกคน,
-  ส่วน `/treasury/collections` และ `/treasury/reconcile` เปิดเฉพาะผู้ดำรงตำแหน่ง Treasurer
-- RLS: นักเรียนเห็นภาระการชำระเงินของตน 6 แถวและของเพื่อน 0 แถว, ไม่เห็นหลักฐานใน ledger, ไม่เห็นคะแนนโหวตของผู้อื่น
-- การเขียนตรงถูกบล็อก (403 `permission denied`) ทั้ง `treasury_fee_payments` และ `treasury_ledger_entries`; RPC ที่ไม่ใช่ผู้ดูแลถูกปฏิเสธด้วยข้อความไทย
-- ตรวจกฎตัวเลข: 2/4 ยังไม่ผ่าน (ต้อง >50%), 3/4 ผ่าน; รายจ่าย ≤500 ผ่านที่ 2/3 โดยไม่ต้องโหวตนักเรียน
-- ตรวจลำดับขั้น: ยืนยันจ่ายเงินก่อนอนุมัติ → ปฏิเสธ; แต่งตั้งผู้ดูแลคนที่ 4 → ปฏิเสธ; บันทึกรับเงินซ้ำสัปดาห์เดิม → ปฏิเสธ; บันทึกแทนตัวเอง → ปฏิเสธ
-- ตรวจบัญชี: กลับรายการ 30 บาททำให้ยอดคงเหลือ 495 → 465 (ไม่หักซ้ำ) และรายการเดิมยังถูกเก็บไว้
-- Export CSV ทำงาน (UTF-8 BOM, หัวตารางไทย) เฉพาะผู้ดำรงตำแหน่ง Treasurer ของห้อง; ผู้ใช้ที่ไม่ใช่เหรัญญิกได้ 403
-- `/treasury/collections` และ `/treasury/reconcile` สำหรับผู้ใช้ที่ไม่ใช่เหรัญญิก (รวม admin/ครู/หัวหน้าห้อง) → redirect ไป `/treasury?error=forbidden`
+- Sidebar การเงินเหลือ 2 เมนู: `Financial Ledger` (ทุกบทบาท) และ `Class Treasury` (เฉพาะ Treasurer)
+- หน้า `/financial-ledger` = 200 และแสดง Current Balance/Total Income/Collection Rate/My Payment Status สำหรับ Admin, ครู, เหรัญญิก และนักเรียน
+- Admin/ครู/นักเรียนทั่วไปเข้า `/treasury` และ `/treasury/fees` ไม่ได้ → redirect ไป `/financial-ledger?denied=treasury` (นักเรียนที่เข้า `/treasury/fees` ถูกพาไป `/financial-ledger/my-payments`)
+- Treasurer เปิดได้ 200: `/treasury`, `/treasury/fees`, `/treasury/fees/[studentId]`, `/treasury/collections`, `/treasury/rates`, `/treasury/reconcile` พร้อมตัวเลขจริงทั้งห้อง (expected/collected/outstanding, paid/unpaid)
+- หน้ารายละเอียดใหม่ 200: `/financial-ledger/transactions`, `/financial-ledger/expenses`, `/financial-ledger/expenses/[id]`, `/financial-ledger/voting`, `/financial-ledger/reconciliation`, `/financial-ledger/my-payments`
+- RLS: นักเรียนเห็นภาระการชำระของตน 6 แถว ของเพื่อน 0 แถว และเห็นประวัติการจ่ายเฉพาะของตน; ครูเห็น charges/payments 0 แถว (อ่านยอดรวมได้ผ่าน RPC)
+- RPC: ครูเรียก `treasury_student_board` ของนักเรียน → ถูกปฏิเสธ; ครู/นักเรียนเรียก `treasury_update_settings` → ถูกปฏิเสธ; เหรัญญิกเรียกได้ทั้งคู่
+- หน้ารายละเอียดคำขอใช้เงินแสดงเฉพาะผลรวมโหวต + สถานะของคุณเอง (RLS ของ `treasury_expense_student_votes` = `voter_id = auth.uid()`)
+- Redirect เดิมยังทำงาน: `/treasury/ledger` → `/financial-ledger/transactions`, `/treasury/expenses/[id]` → `/financial-ledger/expenses/[id]`
+- `npx tsc --noEmit` = 0, `npx eslint .` = 0 error/warning, `npm run build` ผ่าน (สร้าง 35 route รวมหน้าภายใต้ `/financial-ledger` และ `/classmates`)
 
 ตำแหน่งและความโปร่งใส (ทดสอบ HTTP/REST จริงกับ production build ล่าสุด):
 
@@ -367,8 +405,10 @@ rollback;
 - ถอดถอน: revoke คืน 204 → `special_rank_my_level` = 100 ทันที, หน้า `/admin/ranks` ถูกปฏิเสธในรอบถัดไป,
   และจำนวน assignment ที่ยังมีผลกลับไปเท่าข้อมูลตั้งต้น (3 = เหรัญญิก 3 คน)
 - หน้าเว็บ: `/admin/ranks` = 200 สำหรับ Admin/Teacher/Head และถูกปฏิเสธสำหรับนักเรียนทั่วไป/เหรัญญิก,
-  `/treasury/collections` = 200 เฉพาะเหรัญญิก, และหน้าภาพรวมแสดงการ์ด “ความโปร่งใส: การกระทบยอดเงินสด”,
-  “โหวตที่เปิดอยู่” และ “รายรับ–รายจ่ายรายเดือน” สำหรับทุกบทบาท
+  `/treasury` = 200 เฉพาะเหรัญญิก, `/financial-ledger` = 200 ทุกบทบาท และแสดงการ์ด Expense Transparency / Voting /
+  Reconciliation Summary / My Payment Status ตามสิทธิ์
+- หน้าสมาชิกในห้อง: `/classmates` = 200 และแสดงยศ “เหรัญญิก”, `/classmates/[id]` ของสมาชิกต่างห้อง/นอกขอบเขตครู = 404,
+  `/profile` แสดงการ์ด “ยศและตำแหน่งของฉัน” พร้อมยศพิเศษของผู้ใช้เอง
 - ครูเรียก RPC เงิน (`treasury_create_expense`, `treasury_record_reconciliation`, `treasury_post_adjustment`) → ถูกปฏิเสธ
   ด้วยข้อความ “เฉพาะผู้ดูแลการเงิน (Treasurer) เท่านั้น…”, ขณะที่เหรัญญิกเรียกได้
 
@@ -405,6 +445,18 @@ rollback;
 - **ค่าบำรุงที่ยังไม่ชำระไม่ถูกนับเป็นรายรับ** และคำขอที่อนุมัติแล้วแต่ยังไม่จ่ายไม่ถูกนับเป็นรายจ่าย จนกว่าจะยืนยันการจ่ายจริง
 - การยกเว้น/ปรับยอด/กลับรายการบัญชีจำกัดที่ผู้ดำรงตำแหน่ง Treasurer เท่านั้น พร้อมเหตุผลและบันทึกใน `activity_logs`
 - หลักฐานการจ่ายใช้ URL/ข้อความ (ยังไม่มี file storage) — หากต้องการอัปโหลดไฟล์จริงสามารถต่อ Supabase Storage และเก็บ path ใน `proof_url`
+
+การปรับโครงสร้างหน้า Financial Ledger / Class Treasury:
+
+- **“การเงินมี 2 เมนู” หมายถึง Sidebar มี 2 เมนูหลักเท่านั้น** ไม่ได้ยัดทุกอย่างไว้หน้าเดียว: Dashboard เก็บเฉพาะ summary/charts/ข้อมูลที่ต้องเห็นเร็ว
+  ส่วนข้อมูลจำนวนมากหรือประวัติย้อนหลังแยกเป็น route (`transactions`, `expenses/[id]`, `voting`, `reconciliation`, `my-payments`) และเข้าถึงผ่านปุ่ม/การ์ด
+- **Class Treasury เป็นพื้นที่ทำงานของ Treasurer จริง**: ทุกหน้ายึด `context.canManage` (ซ้ำกับ `treasury_is_officer` ที่ RPC/RLS) และ redirect ผู้ใช้บทบาทอื่น
+  ทำให้ Admin ไม่ได้สิทธิ์อัตโนมัติ แม้จะดูแลระบบอยู่
+- **ข้อมูลการชำระรายบุคคลไม่ถูกส่งไปยัง client ของผู้ไม่มีสิทธิ์**: RLS ถูกจำกัดที่ฐานข้อมูล (เจ้าของหรือเหรัญญิก) ไม่ใช่แค่ซ่อนด้วย CSS
+  และ Financial Ledger ของนักเรียนเรียก `treasury_student_board(auth.uid())` เท่านั้น
+- **กราฟทุกตัวมาจาก Posted Ledger จริง**: คำนวณยอดคงเหลือสะสมจาก Opening Balance + รายการก่อนช่วงเวลา + รายการในช่วงเวลา; ถ้าไม่มีข้อมูลในช่วงที่เลือกจะแสดง Empty State ไม่สร้างตัวเลขสมมติ
+- **ยศพิเศษเป็นข้อมูลที่เปิดเผยได้ภายในห้อง**: `/classmates` และ `/classmates/[id]` แสดงเฉพาะชื่อ รูป บทบาท ยศ และวันที่ได้รับ
+  ไม่มีอีเมล/ข้อมูลการเงิน/คะแนนโหวต และโปรไฟล์ของสมาชิกต่างห้องจะถูกปฏิเสธที่ RLS (404)
 
 การออกแบบระบบตำแหน่ง:
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BadgeCheck, CheckCheck, ShieldCheck, UserCog, X } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
@@ -11,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ChangeStatusBadge } from "@/components/treasury/status-badges";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
+import { TreasurySubnav } from "@/components/treasury/treasury-subnav";
 import { requireUser } from "@/lib/auth";
 import { getOfficerPageData, resolveTreasuryContext } from "@/lib/queries/treasury";
 import { decideOfficerChange } from "@/lib/actions/treasury";
@@ -40,6 +42,7 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
   if (!context.classId) {
     return <EmptyState icon={<UserCog className="size-6" />} title="ยังไม่พบห้องเรียน" />;
   }
+  if (!context.canManage) redirect("/financial-ledger?denied=treasury");
 
   const data = await getOfficerPageData(context.classId);
   const pending = data.requests.filter((request) => request.status === "pending");
@@ -61,6 +64,8 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
           </>
         }
       />
+
+      <TreasurySubnav />
 
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => {

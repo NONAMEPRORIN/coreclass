@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { SessionUser } from "@/lib/auth";
+import { RANK_LEVEL_META, rankLevelLabel } from "@/lib/ranks-ui";
 import type {
   RankAssignment,
   RankContextInfo,
@@ -9,17 +10,7 @@ import type {
   SystemRoleChange,
 } from "@/types/ranks";
 
-/** ระดับอำนาจที่ใช้แสดงผล (เลขน้อย = สูงกว่า) */
-export const RANK_LEVEL_META: Record<number, string> = {
-  1: "ผู้ดูแลระบบ",
-  2: "ครูที่ปรึกษา",
-  3: "หัวหน้าห้อง",
-};
-
-export function rankLevelLabel(level: number) {
-  if (level <= 0 || level >= 100) return "สมาชิกทั่วไป";
-  return RANK_LEVEL_META[level] ?? `ตำแหน่งระดับ ${level}`;
-}
+export { RANK_LEVEL_META, rankLevelLabel };
 
 const NONE_LEVEL = 100;
 

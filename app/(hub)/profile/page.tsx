@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { BadgeCheck, CalendarDays, Mail, ShieldCheck } from "lucide-react";
+import { Award, BadgeCheck, CalendarDays, Mail, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,10 +9,13 @@ import { Avatar } from "@/components/ui/avatar";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { PasswordForm, ProfileForm, SignOutButton } from "@/components/profile/profile-forms";
+import { RankChips } from "@/components/ranks/rank-chips";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "@/lib/actions/auth";
 import { getAllAssignments } from "@/lib/queries/assignments";
-import { ROLE_META } from "@/lib/utils";
+import { getMyRanks } from "@/lib/queries/classmates";
+import { rankLevelLabel } from "@/lib/ranks-ui";
+import { formatDate, ROLE_META } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "โปรไฟล์ของฉัน" };
 
@@ -25,7 +29,7 @@ export default function ProfilePage() {
 
 async function ProfileView() {
   const user = await requireUser();
-  const assignments = await getAllAssignments(user);
+  const [assignments, myRanks] = await Promise.all([getAllAssignments(user), getMyRanks(user.id)]);
   const roleMeta = ROLE_META[user.role];
 
   const completed =
@@ -84,6 +88,45 @@ async function ProfileView() {
               <div className="mt-5 w-full">
                 <SignOutButton action={signOut} />
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                  <Award className="size-4" />
+                </span>
+                <div>
+                  <CardTitle>ยศและตำแหน่งของฉัน</CardTitle>
+                  <p className="mt-0.5 text-[11px] text-muted">ยศพิเศษที่เพื่อนร่วมห้องเห็นได้จากหน้าสมาชิกในห้อง</p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-canvas/70 px-3 py-2 text-xs">
+                <span className="text-muted">บทบาทในระบบ</span>
+                <span className="font-medium text-ink">
+                  {roleMeta.label} · {rankLevelLabel(user.role === "admin" ? 1 : user.role === "teacher" ? 2 : 100)}
+                </span>
+              </div>
+              <RankChips ranks={myRanks} emptyLabel="ยังไม่ได้รับยศพิเศษ — ติดต่อครูที่ปรึกษาหรือหัวหน้าห้อง" />
+              {myRanks.length > 0 ? (
+                <ul className="space-y-1.5 text-[11px] text-muted">
+                  {myRanks.slice(0, 4).map((rank) => (
+                    <li key={`${rank.id}-${rank.effective_from}`} className="flex items-center justify-between gap-2">
+                      <span className="truncate">
+                        {rank.name}
+                        {rank.class_name ? ` · ${rank.class_name}` : ""}
+                      </span>
+                      <span className="shrink-0">มีผลตั้งแต่ {formatDate(rank.effective_from)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <Link href="/classmates" className="inline-flex text-xs font-semibold text-brand hover:underline">
+                ดูยศของสมาชิกในห้อง →
+              </Link>
             </CardContent>
           </Card>
 

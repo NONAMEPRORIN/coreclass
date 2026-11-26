@@ -10,8 +10,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { MemberForm } from "@/components/members/member-form";
 import { MemberActions } from "@/components/members/member-actions";
+import { RankChips } from "@/components/ranks/rank-chips";
 import { requireRole } from "@/lib/auth";
 import { getMember, listMemberOptions } from "@/lib/queries/members";
+import { getMemberRanks } from "@/lib/queries/classmates";
 import { isAdmin } from "@/lib/permissions";
 import { ASSIGNMENT_STATUS_META, formatDate, formatDateTime, ROLE_META } from "@/lib/utils";
 
@@ -32,6 +34,7 @@ async function MemberDetail({ params }: { params: Params }) {
   if (!data) notFound();
 
   const { member, progress, assignmentCount } = data;
+  const ranks = member.class_id ? await getMemberRanks(member.class_id, member.id) : [];
   const admin = isAdmin(viewer);
 
   return (
@@ -137,6 +140,26 @@ async function MemberDetail({ params }: { params: Params }) {
         </div>
 
         <div className="space-y-5">
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>ยศและตำแหน่งพิเศษ</CardTitle>
+                <p className="mt-1 text-sm text-muted">ยศที่ยังมีผลอยู่ในปัจจุบันของสมาชิก</p>
+              </div>
+              {member.class_id ? (
+                <Link
+                  href={`/admin/ranks?class=${member.class_id}`}
+                  className="text-xs font-semibold text-brand hover:underline"
+                >
+                  จัดการ →
+                </Link>
+              ) : null}
+            </CardHeader>
+            <CardContent className="pt-4">
+              <RankChips ranks={ranks} emptyLabel="ยังไม่ได้รับยศพิเศษ" />
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>ข้อมูลบัญชี</CardTitle>

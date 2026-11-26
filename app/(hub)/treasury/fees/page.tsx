@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { CalendarClock, CircleCheck, CircleDollarSign, Lock, Wallet } from "lucide-react";
+import { CalendarDays, CircleCheck, CircleDollarSign, HandCoins, ReceiptText, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
-import { ChargeBadge } from "@/components/treasury/status-badges";
+import { FeePaymentForm, GenerateWeeksForm } from "@/components/treasury/fee-forms";
+import { FeeBoardTable } from "@/components/treasury/fee-board-table";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
+import { TreasurySubnav } from "@/components/treasury/treasury-subnav";
 import { requireUser } from "@/lib/auth";
-import { getStudentFeeBoard, listClassStudents, resolveTreasuryContext } from "@/lib/queries/treasury";
-import { baht, CHARGE_STATUS_META } from "@/lib/treasury-ui";
-import { formatDate } from "@/lib/utils";
+import { getClassFeeBoard } from "@/lib/queries/finance";
+import { getCollectionData, getTreasurySettings, resolveTreasuryContext } from "@/lib/queries/treasury";
+import { baht } from "@/lib/treasury-ui";
+import { cn, formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "บอร์ดการชำระเงิน" };
+export const metadata: Metadata = { title: "Weekly Fee Board" };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -39,149 +42,137 @@ async function FeeBoard({ searchParams }: { searchParams: SearchParams }) {
   if (!context.classId) {
     return <EmptyState icon={<Wallet className="size-6" />} title="ยังไม่พบห้องเรียน" />;
   }
-
-  const isStudent = user.role === "student";
-  const students = isStudent ? [] : await listClassStudents(context.classId);
-  const targetId = isStudent ? user.id : first(params.student) ?? students[0]?.id ?? null;
-
-  if (!targetId) {
-    return <EmptyState icon={<Wallet className="size-6" />} title="ยังไม่มีนักเรียนในห้องนี้" />;
+  if (!context.canManage) {
+    redirect(user.role === "student" ? "/financial-ledger/my-payments" : "/financial-ledger?denied=treasury");
   }
 
-  const board = await getStudentFeeBoard(targetId);
+  const weekId = first(params.week);
+  const [board, settings, collection] = await Promise.all([
+    getClassFeeBoard(context.classId, weekId),
+    getTreasurySettings(context.classId),
+    getCollectionData(context.classId, weekId),
+  ]);
+  const selectedWeek = collection.selected ?? null;
+  const className = context.classes.find((room) => room.id === context.classId)?.name ?? "";
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Weekly Fee Board"
-        title="บอร์ดการชำระเงินรายสัปดาห์"
-        description={
-          isStudent
-            ? "ประวัติการชำระเงินของคุณเท่านั้น — เพื่อนร่วมห้องไม่สามารถเห็นข้อมูลนี้ได้"
-            : "มุมมองสำหรับครู/ผู้ดูแลระบบเพื่อตรวจสอบประวัติการชำระเงินของนักเรียน"
+        eyebrow="Class Treasury"
+        title={`Weekly Fee Board · ${className}`}
+        description="รายชื่อนักเรียนทั้งห้องพร้อมสถานะการชำระ — ข้อมูลภายในสำหรับเหรัญญิกเท่านั้น"
+        breadcrumbs={[{ label: "Class Treasury", href: "/treasury" }, { label: "Weekly Fee Board" }]}
+        actions={
+          <>
+            <TreasuryClassSwitcher classes={context.classes} current={context.classId} />
+            <GenerateWeeksForm classId={context.classId} />
+            <FeePaymentForm
+              classId={context.classId}
+              students={collection.students}
+              openCharges={collection.openCharges}
+              allowPartial={settings?.allow_partial_payment ?? false}
+              triggerLabel="บันทึกการรับเงิน"
+              triggerVariant="primary"
+            />
+          </>
         }
-        actions={<TreasuryClassSwitcher classes={context.classes} current={context.classId} />}
       />
 
-      {!isStudent ? (
-        <Card className="p-4">
-          <form method="get" className="flex flex-wrap items-end gap-3">
-            <label className="text-xs font-semibold text-ink-soft" htmlFor="student">
-              เลือกนักเรียน
-              <Select id="student" name="student" defaultValue={targetId} className="mt-1 min-w-[220px]">
-                {students.map((student) => (
-                  <option key={student.id} value={student.id}>
-                    {student.full_name}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <Button type="submit" size="sm">
-              แสดงบอร์ด
-            </Button>
-            <p className="text-xs text-muted">ข้อมูลการชำระเงินของนักเรียนแต่ละคนถูกจำกัดสิทธิ์ตามบทบาท</p>
-          </form>
-        </Card>
-      ) : (
-        <div className="flex items-start gap-2 rounded-xl border border-line bg-white p-3 text-xs text-muted">
-          <Lock className="mt-0.5 size-4 shrink-0 text-slate-400" />
-          ระบบแสดงเฉพาะประวัติของคุณ และไม่เปิดเผยข้อมูลการชำระเงินของสมาชิกคนอื่น
-        </div>
-      )}
+      <TreasurySubnav />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
-          label="ยอดที่ต้องชำระทั้งหมด"
-          value={baht(board.totalDue)}
+          label="Total Expected"
+          value={baht(board.summary.total_expected)}
           icon={<CircleDollarSign className="size-5" />}
           tone="brand"
-          hint={`${board.rows.length} สัปดาห์`}
+          hint={selectedWeek ? `เฉพาะสัปดาห์ที่ ${selectedWeek.week_no}` : `${board.summary.weeks} รอบสัปดาห์`}
         />
         <StatCard
-          label="ชำระแล้ว"
-          value={baht(board.totalPaid)}
-          icon={<CircleCheck className="size-5" />}
+          label="Total Collected"
+          value={baht(board.summary.total_collected)}
+          icon={<HandCoins className="size-5" />}
           tone="emerald"
-          hint={`${board.paidWeeks} สัปดาห์ที่ชำระครบ`}
+          hint="นับเฉพาะเงินที่รับจริง"
         />
         <StatCard
-          label="ยอดคงค้าง"
-          value={baht(board.outstanding)}
-          icon={<CalendarClock className="size-5" />}
+          label="Total Outstanding"
+          value={baht(board.summary.total_outstanding)}
+          icon={<ReceiptText className="size-5" />}
           tone="rose"
-          hint={`${board.openWeeks} สัปดาห์ที่ยังไม่ครบ`}
+          hint="ยังไม่ชำระหรือชำระบางส่วน"
         />
         <StatCard
-          label="ยกเว้นค่าบำรุง"
-          value={`${board.waivedWeeks} สัปดาห์`}
-          icon={<Wallet className="size-5" />}
+          label="Paid Students"
+          value={board.summary.paid_students}
+          icon={<CircleCheck className="size-5" />}
           tone="sky"
-          hint="ต้องมีผู้อนุมัติและเหตุผล"
+          hint="ชำระครบหรือได้รับการยกเว้น"
+        />
+        <StatCard
+          label="Unpaid Students"
+          value={board.summary.unpaid_students}
+          icon={<Wallet className="size-5" />}
+          tone="amber"
+          hint={`จากสมาชิก ${board.rows.length} คน`}
         />
       </div>
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-4">
-          <h2 className="text-base font-semibold text-ink">รายละเอียดรายสัปดาห์</h2>
-          <div className="flex flex-wrap gap-2 text-[11px] text-muted">
-            {(["paid", "partial", "unpaid", "overdue", "waived", "adjusted"] as const).map((status) => (
-              <span key={status} className="inline-flex items-center gap-1">
-                <span className={`size-1.5 rounded-full ${CHARGE_STATUS_META[status].dot}`} />
-                {CHARGE_STATUS_META[status].label}
-              </span>
-            ))}
-          </div>
+      <Card className="p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2 text-xs font-semibold text-muted">
+            <CalendarDays className="size-4" /> เลือกสัปดาห์
+          </span>
+          <Link
+            href={`/treasury/fees?class=${context.classId}`}
+            className={cn(
+              "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+              !weekId ? "bg-navy text-white shadow-sm" : "bg-canvas text-ink-soft hover:bg-brand-soft hover:text-brand",
+            )}
+          >
+            ทุกสัปดาห์
+          </Link>
+          {collection.weeks.length === 0 ? (
+            <span className="text-xs text-muted">ยังไม่มีรอบ — กด “สร้างรอบสัปดาห์” เพื่อเริ่มต้น</span>
+          ) : (
+            collection.weeks.map((week) => (
+              <Link
+                key={week.id}
+                href={`/treasury/fees?class=${context.classId}&week=${week.id}`}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                  weekId === week.id
+                    ? "bg-navy text-white shadow-sm"
+                    : "bg-canvas text-ink-soft hover:bg-brand-soft hover:text-brand",
+                )}
+              >
+                สัปดาห์ {week.week_no}
+              </Link>
+            ))
+          )}
+          {selectedWeek ? (
+            <span className="text-[11px] text-muted lg:ml-auto">
+              {formatDate(selectedWeek.starts_on)} – {formatDate(selectedWeek.due_on)} · สมาชิก{" "}
+              {selectedWeek.membership_snapshot} คน
+            </span>
+          ) : null}
         </div>
-        {board.rows.length === 0 ? (
-          <EmptyState
-            icon={<Wallet className="size-6" />}
-            title="ยังไม่มีภาระการชำระเงิน"
-            description="ผู้ดูแลการเงินยังไม่ได้สร้างรอบสัปดาห์สำหรับห้องนี้"
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-sm">
-              <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
-                  <th className="px-4 py-3">สัปดาห์</th>
-                  <th className="px-4 py-3">รอบ / ครบกำหนด</th>
-                  <th className="px-4 py-3">ต้องชำระ</th>
-                  <th className="px-4 py-3">ชำระแล้ว</th>
-                  <th className="px-4 py-3">คงเหลือ</th>
-                  <th className="px-4 py-3">สถานะ</th>
-                  <th className="px-4 py-3">วันที่จ่ายจริง</th>
-                  <th className="px-4 py-3">ผู้บันทึกรับเงิน</th>
-                  <th className="px-4 py-3">หมายเหตุ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {board.rows.map((row) => (
-                  <tr key={row.week_id} className="border-b border-line/70 last:border-0 hover:bg-canvas/40">
-                    <td className="px-4 py-3 font-semibold text-ink">สัปดาห์ที่ {row.week_no}</td>
-                    <td className="px-4 py-3 text-xs text-muted">
-                      <p>{formatDate(row.starts_on)}</p>
-                      <p>ครบกำหนด {formatDate(row.due_on)}</p>
-                    </td>
-                    <td className="px-4 py-3 text-ink-soft">{baht(row.amount_due)}</td>
-                    <td className="px-4 py-3 font-semibold text-emerald-700">{baht(row.amount_paid)}</td>
-                    <td className="px-4 py-3 font-semibold text-ink">{baht(Math.max(0, row.balance))}</td>
-                    <td className="px-4 py-3">
-                      <ChargeBadge status={row.status} />
-                    </td>
-                    <td className="px-4 py-3 text-xs text-muted">
-                      {row.paid_on ? formatDate(row.paid_on) : "—"}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-muted">{row.recorded_by ?? "—"}</td>
-                    <td className="px-4 py-3 text-xs text-muted">
-                      {row.waiver_reason ? `ยกเว้น: ${row.waiver_reason}` : row.note ?? "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </Card>
+
+      <Card>
+        <div className="border-b border-line p-4">
+          <h2 className="text-base font-semibold text-ink">รายชื่อสมาชิกและสถานะการชำระ</h2>
+          <p className="mt-0.5 text-xs text-muted">
+            ค้นหาชื่อ กรองสถานะ และเปิดดูประวัติรายคนได้ — ข้อมูลนี้ไม่แสดงต่อนักเรียนหรือครู
+          </p>
+        </div>
+        <FeeBoardTable rows={board.rows} classId={context.classId} />
+      </Card>
+
+      <p className="rounded-xl border border-line bg-white p-4 text-[11px] leading-6 text-muted">
+        ยอด “ต้องชำระ” คำนวณจากภาระค่าห้องที่สร้างไว้จริง · “ชำระแล้ว” มาจากการบันทึกรับเงินเท่านั้น ·
+        เงินที่ยังไม่ได้รับไม่ถูกนับเป็นรายรับของกองทุน
+      </p>
     </div>
   );
 }
