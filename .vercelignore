@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules
+.next
+out
+build
+
+# Local env (ค่าจริงตั้งใน Vercel Project Settings)
+.env*
+!.env.example
+
+# Logs & temp artifacts
+*.log
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Editor / OS
+.vscode
+.DS_Store

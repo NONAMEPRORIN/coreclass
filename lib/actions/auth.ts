@@ -1,0 +1,80 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { isStrongPassword, isValidEmail, messageFromError } from "@/lib/validation";
+import type { ActionResult } from "@/types";
+
+export async function signIn(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const next = String(formData.get("next") ?? "/dashboard");
+
+  if (!isValidEmail(email)) return { ok: false, message: "รูปแบบอีเมลไม่ถูกต้อง" };
+  if (!password) return { ok: false, message: "กรุณากรอกรหัสผ่าน" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    const message =
+      /invalid login credentials/i.test(error.message)
+        ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+        : /email not confirmed/i.test(error.message)
+          ? "อีเมลนี้ยังไม่ได้รับการยืนยัน กรุณาติดต่อผู้ดูแลระบบ"
+          : error.message;
+    return { ok: false, message };
+  }
+
+  revalidatePath("/", "layout");
+  redirect(next.startsWith("/") ? next : "/dashboard");
+}
+
+export async function signUp(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const fullName = String(formData.get("full_name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirm_password") ?? "");
+
+  if (fullName.length < 3) return { ok: false, message: "กรุณากรอกชื่อ-นามสกุลอย่างน้อย 3 ตัวอักษร" };
+  if (!isValidEmail(email)) return { ok: false, message: "รูปแบบอีเมลไม่ถูกต้อง" };
+  if (!isStrongPassword(password)) {
+    return { ok: false, message: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร และประกอบด้วยตัวอักษรกับตัวเลข" };
+  }
+  if (password !== confirmPassword) return { ok: false, message: "รหัสผ่านยืนยันไม่ตรงกัน" };
+
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName } },
+    });
+    if (error) {
+      return {
+        ok: false,
+        message: /already registered|already exists/i.test(error.message)
+          ? "อีเมลนี้ถูกใช้งานแล้ว"
+          : error.message,
+      };
+    }
+    if (!data.session) {
+      return {
+        ok: true,
+        message: "สมัครสมาชิกสำเร็จ กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ",
+      };
+    }
+  } catch (error) {
+    return { ok: false, message: messageFromError(error) };
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/login");
+}
