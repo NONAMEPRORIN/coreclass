@@ -6,12 +6,6 @@ import { Eye, EyeOff, Loader2, LockKeyhole, Mail, TriangleAlert } from "lucide-r
 import { signIn } from "@/lib/actions/auth";
 import type { ActionResult } from "@/types";
 
-const DEMO_ACCOUNTS = [
-  { label: "ผู้ดูแลระบบ", email: "admin@classroomhub.app", password: "Admin@1234" },
-  { label: "ครูผู้สอน", email: "teacher@classroomhub.app", password: "Teacher@1234" },
-  { label: "นักเรียน", email: "student1@classroomhub.app", password: "Student@1234" },
-];
-
 export function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(signIn, null);
   const [email, setEmail] = useState("");
@@ -96,27 +90,6 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
           {pending ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}
         </button>
       </form>
-
-      <div className="mt-6 rounded-2xl border border-line bg-white p-4">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">บัญชีทดลองใช้งาน</p>
-        <div className="mt-2.5 grid gap-1.5">
-          {DEMO_ACCOUNTS.map((account) => (
-            <button
-              key={account.email}
-              type="button"
-              onClick={() => {
-                setEmail(account.email);
-                setPassword(account.password);
-              }}
-              className="flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-canvas"
-            >
-              <span className="font-semibold text-ink-soft">{account.label}</span>
-              <span className="text-muted">{account.email}</span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-[11px] text-muted">คลิกเพื่อกรอกข้อมูลอัตโนมัติ (รหัสผ่านแสดงในเอกสาร README)</p>
-      </div>
 
       <p className="mt-6 text-center text-sm text-muted">
         ยังไม่มีบัญชี?{" "}

@@ -24,7 +24,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
         <div className="relative max-w-lg">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-indigo-100 ring-1 ring-inset ring-white/20">
-            <Sparkles className="size-3.5" /> ภาคเรียนที่ 1/2569
+            <Sparkles className="size-3.5" /> ระบบจัดการงานและข้อมูลสถานศึกษา
           </span>
           <h1 className="mt-5 text-4xl font-bold leading-[1.25] tracking-tight">
             งาน วิชา ตารางเรียน
@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </div>
 
         <p className="relative text-xs text-indigo-200/80">
-          © 2569 CLASSROOM HUB · ระบบต้นแบบเพื่อการจัดการเรียนรู้
+          © {new Date().getFullYear() + 543} CLASSROOM HUB · ระบบจัดการงานและข้อมูลสถานศึกษา
         </p>
       </div>
 

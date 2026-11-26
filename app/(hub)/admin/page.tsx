@@ -134,7 +134,6 @@ async function AdminView() {
         <Card>
           <CardHeader>
             <CardTitle>สถานะระบบ</CardTitle>
-            <Badge tone="success">ทำงานปกติ</Badge>
           </CardHeader>
           <CardContent className="space-y-3 pt-4">
             {[

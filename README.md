@@ -28,18 +28,15 @@
 
 ---
 
-## 2. บัญชีทดลองใช้งาน
+## 2. บัญชีผู้ดูแลระบบ
 
-| บทบาท | อีเมล | รหัสผ่าน |
-| --- | --- | --- |
-| ผู้ดูแลระบบ | `admin@classroomhub.app` | `Admin@1234` |
-| ครูผู้สอน (ครูประจำชั้น ม.1/1, ม.1/2) | `teacher@classroomhub.app` | `Teacher@1234` |
-| ครูผู้สอน (ครูประจำชั้น ม.2/1) | `teacher2@classroomhub.app` | `Teacher@1234` |
-| นักเรียน (ม.1/1) | `student1@classroomhub.app` | `Student@1234` |
-| นักเรียน (ม.1/2, ม.2/1) | `student5@classroomhub.app` … `student8@classroomhub.app` | `Student@1234` |
+| บทบาท | อีเมล |
+| --- | --- |
+| ผู้ดูแลระบบ (บัญชีทดสอบเดิม) | `admin@classroomhub.app` |
 
-หน้าล็อกอินมีปุ่มกรอกบัญชีทดลองอัตโนมัติ (ผู้ดูแลระบบ / ครู / นักเรียน)
-ข้อมูลตัวอย่าง: 3 ห้องเรียน, 8 วิชา, 8 งาน, 20 คาบเรียน, 11 บัญชี, การแจ้งเตือน และบันทึกกิจกรรม
+- บัญชีนี้เป็นบัญชีเดียวที่คงไว้หลังการล้างข้อมูลทดลอง และยังมี System Role เป็น `admin` พร้อมสิทธิ์ผู้ดูแลระบบครบถ้วน
+- รหัสผ่านไม่ได้เก็บไว้ในเอกสารนี้ ใช้รหัสผ่านเดิมของบัญชี หรือรีเซ็ตผ่าน Supabase Dashboard
+- ระบบไม่สร้างบัญชี ห้องเรียน งาน ประกาศ หรือข้อมูลการเงินตัวอย่างโดยอัตโนมัติ
 
 ---
 
@@ -66,11 +63,12 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-or-publishable-key>
 NEXT_PUBLIC_APP_TIMEZONE=Asia/Bangkok
 ```
 
-> โปรเจกต์นี้เชื่อมกับ Supabase project ที่มีสคีมาและข้อมูลตัวอย่างพร้อมใช้งานแล้ว
-> (ตาราง, RLS, ฟังก์ชัน, trigger และ Edge Functions ถูกติดตั้งบนโปรเจกต์นั้น)
+> โปรเจกต์นี้เชื่อมกับ Supabase project ที่มีสคีมา, RLS, ฟังก์ชัน, trigger และ Edge Functions ติดตั้งแล้ว
+> ฐานข้อมูลเริ่มต้นว่างเปล่า (ยกเว้นบัญชีผู้ดูแลระบบและรายการยศของระบบ) ระบบจะแสดง empty state จนกว่าจะเพิ่มข้อมูลจริง
 >
-> migration ที่ใช้: `classroom_hub_core_schema`, `classroom_hub_seed_users_and_data`,
-> `fix_profile_guard_service_context`, `grant_service_role_privileges`, `allow_teacher_directory_visibility`
+> migration ที่ใช้สร้างสคีมา: `classroom_hub_core_schema`, `fix_profile_guard_service_context`,
+> `grant_service_role_privileges`, `allow_teacher_directory_visibility`
+> (migration `classroom_hub_seed_users_and_data` เป็นประวัติการติดตั้งเดิม ข้อมูลที่สร้างถูกลบออกจากฐานข้อมูล production แล้ว)
 > พร้อม Edge Functions `admin-create-member` และ `admin-delete-member`
 
 ### การ deploy ขึ้น Vercel (production)
@@ -264,23 +262,20 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 
 > หมายเหตุ: `treasury_expense_alerts` เป็นเพียงสัญญาณให้ตรวจสอบ ไม่ได้สรุปว่าทุจริต และการอนุมัติไม่ถือเป็นการจ่ายเงิน
 
-### ตัวอย่างการทดสอบด้วย SQL (จำลองสิทธิ์จริง)
+### ตัวอย่างการทดสอบสิทธิ์ด้วย SQL
 
 ```sql
 begin;
 select set_config('request.jwt.claims',
-  json_build_object('sub', (select id from public.profiles where email = 'student4@classroomhub.app'),
-                    'role', 'authenticated', 'aud', 'authenticated')::text, true);
+  json_build_object('sub', auth.uid(), 'role', 'authenticated', 'aud', 'authenticated')::text, true);
 set local role authenticated;
--- เห็นเฉพาะภาระการชำระเงินของตนเอง
+-- ผู้ใช้ทั่วไปเห็นเฉพาะภาระการชำระเงินของตนเอง
 select count(*) from public.treasury_fee_charges where student_id = auth.uid();
-select count(*) from public.treasury_fee_charges where student_id <> auth.uid(); -- 0
 rollback;
 ```
 
-ผลทดสอบจริงของโปรเจกต์นี้: นักเรียนที่ไม่ใช่ผู้ดูแลเห็นค่าบริการของตนเอง 6/6 สัปดาห์ แต่เห็นของเพื่อน 0 แถว, เขียนตารางตรง ๆ ได้ 403,
-เรียก RPC รับเงินถูกปฏิเสธด้วยข้อความ "เฉพาะผู้ดูแลการเงินเท่านั้นที่บันทึกการรับเงินได้", แต่งตั้งผู้ดูแลคนที่ 4 ถูกปฏิเสธ,
-โหวต 2/4 ยังไม่ผ่าน (ต้อง >50%) และ 3/4 ผ่าน, ยืนยันจ่ายเงินก่อนอนุมัติถูกปฏิเสธ
+> ฐานข้อมูล production ไม่มีบัญชีทดลองหรือข้อมูลการเงินตัวอย่างแล้ว ให้ทดสอบด้วยบัญชีจริงที่สร้างผ่านระบบ
+> หรือใช้ Supabase Dashboard / SQL โดยไม่สร้างข้อมูลตัวอย่างถาวร
 
 ### การเปลี่ยนแปลงฐานข้อมูลในรอบนี้ (Financial Ledger + Class Treasury)
 
@@ -292,10 +287,10 @@ rollback;
 > หมายเหตุ: โปรเจกต์นี้ยังไม่มีโฟลเดอร์ `supabase/migrations/` ในรีโป (schema ถูกสร้างบนโปรเจกต์จริง) การเปลี่ยนแปลงข้างต้นถูก apply กับฐานข้อมูลจริงแล้ว
 > หากต้องการทำ version control ของ schema ควร `supabase link` + `supabase db pull` เพื่อเก็บ baseline ก่อนเพิ่ม migration ใหม่
 
-### ข้อมูลตัวอย่าง
+### สถานะข้อมูล
 
-ห้อง ม.1/1 มีผู้ดูแล 3 คน (กิตติภพ, ปุณยวีร์, ธัญญารัตน์), 6 รอบสัปดาห์, การชำระจริงบางส่วน, คำขอเบิก 4 สถานะ
-(จ่ายแล้ว/รอโหวตนักเรียน/รอผู้ดูแล/ถูกปฏิเสธ), ประวัติอัตรา 10 → 15 บาท และข้อเสนอ 20 บาทที่รอลงคะแนน, พร้อมผลกระทบยอดที่พบเงินขาด 15 บาท
+ฐานข้อมูล production ไม่มีข้อมูลตัวอย่าง ห้องเรียน สมาชิก งาน ประกาศ หรือรายการทางการเงินที่สร้างขึ้นเพื่อสาธิต
+ทุกหน้ารองรับ empty state และจะแสดงข้อมูลจริงทันทีเมื่อผู้ดูแลระบบเพิ่มห้องเรียน สมาชิก และรายการต่าง ๆ ผ่านระบบ
 
 ---
 
@@ -383,6 +378,9 @@ rollback;
 
 ระบบการเงิน (Financial Ledger + Class Treasury — ทดสอบกับฐานข้อมูลจริงและ dev server ล่าสุด: 46/46 PASS):
 
+> ผลทดสอบด้านล่างเป็นบันทึกการทดสอบบนชุดข้อมูลตัวอย่างก่อนการล้างข้อมูล production
+> ตัวเลขและชื่อบัญชีที่ปรากฏเป็นการทดสอบในอดีต ปัจจุบันฐานข้อมูลมีเพียงบัญชีผู้ดูแลระบบและรายการยศของระบบ
+
 - Sidebar การเงินเหลือ 2 เมนู: `Financial Ledger` (ทุกบทบาท) และ `Class Treasury` (เฉพาะ Treasurer)
 - หน้า `/financial-ledger` = 200 และแสดง Current Balance/Total Income/Collection Rate/My Payment Status สำหรับ Admin, ครู, เหรัญญิก และนักเรียน
 - Admin/ครู/นักเรียนทั่วไปเข้า `/treasury` และ `/treasury/fees` ไม่ได้ → redirect ไป `/financial-ledger?denied=treasury` (นักเรียนที่เข้า `/treasury/fees` ถูกพาไป `/financial-ledger/my-payments`)
@@ -415,7 +413,7 @@ rollback;
 การจัดการ System Role (ทดสอบ REST/RPC จริงกับฐานข้อมูลโครงการนี้ — 16/16 PASS):
 
 - `teacher` / `student` เรียก RPC `admin_set_system_role` → 400 “เฉพาะผู้ดูแลระบบเท่านั้น…”
-- Admin เปลี่ยน student4 → Teacher → Admin → Student สำเร็จ และ `rank_level_of` ของผู้ที่ได้เป็น Admin = 1 ทันที
+- Admin เปลี่ยนบัญชีนักเรียนทดสอบ → Teacher → Admin → Student สำเร็จ และ `rank_level_of` ของผู้ที่ได้เป็น Admin = 1 ทันที
 - Admin เปลี่ยน Role ของบัญชีตนเอง → 400 “ไม่สามารถเปลี่ยน System Role ของตนเองได้…”
 - ยิง `PATCH /profiles` ตรงในฐานะ Admin เพื่อลด Role ตนเอง (Admin คนสุดท้าย) → 400 “ต้องมีผู้ดูแลระบบที่ใช้งานอยู่อย่างน้อย 1 คน…” และ Role ยังเป็น admin
 - ครูยิง `PATCH /profiles` เปลี่ยน Role ตนเองเป็น admin → 400 จาก trigger; เปลี่ยน Role นักเรียน → 200 แต่ 0 แถว (RLS) และค่าจริงไม่เปลี่ยน

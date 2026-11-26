@@ -54,7 +54,7 @@ export function StudentDashboardView({ data, user }: { data: StudentDashboard; u
     <div className="space-y-6">
       <WelcomeHero
         name={user.fullName.split(" ")[0] ?? user.fullName}
-        eyebrow={`ห้อง ${data.className ?? "—"} • ภาคเรียนที่ 1/2569`}
+        eyebrow={`ห้อง ${data.className ?? "—"}`}
         title="สวัสดี"
         subtitle={
           data.dueSoon > 0

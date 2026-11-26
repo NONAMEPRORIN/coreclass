@@ -52,7 +52,7 @@ async function TimetableView({ searchParams }: { searchParams: SearchParams }) {
         eyebrow="Timetable"
         description={
           user.role === "student"
-            ? `ตารางเรียนของห้อง ${user.className ?? "—"} ภาคเรียนที่ 1/2569`
+            ? `ตารางเรียนของห้อง ${user.className ?? "—"}`
             : user.role === "teacher"
               ? "ตารางสอนทั้งหมดของคุณ พร้อมตรวจสอบห้องเรียนและวิชาที่รับผิดชอบ"
               : "จัดการตารางเรียนทุกห้องเรียน พร้อมการตรวจสอบการซ้อนทับอัตโนมัติ"

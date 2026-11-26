@@ -13,7 +13,7 @@ export function TeacherDashboardView({ data, user }: { data: TeacherDashboard; u
     <div className="space-y-6">
       <WelcomeHero
         name={user.fullName.split(" ")[0] ?? user.fullName}
-        eyebrow="ครูผู้สอน • ภาคเรียนที่ 1/2569"
+        eyebrow="ครูผู้สอน"
         title="สวัสดี"
         subtitle={`คุณดูแล ${data.assignmentCount} งาน ใน ${data.classCount} ห้องเรียน มีนักเรียนรวม ${data.studentCount} คน — ความคืบหน้ารวมของงานที่มอบหมายอยู่ที่ ${data.completionRate}%`}
         right={
