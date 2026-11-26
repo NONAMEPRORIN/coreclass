@@ -9,13 +9,18 @@ import type {
   TreasuryFeePayment,
   TreasuryFeeRate,
   TreasuryLedgerRow,
+  TreasuryMonthSummary,
   TreasuryOfficer,
   TreasuryOfficerRequest,
   TreasuryOpenCharge,
+  TreasuryOpenVote,
   TreasuryRateProposal,
   TreasuryReconciliation,
+  TreasuryReconciliationPublic,
   TreasurySettings,
   TreasurySummary,
+  TreasuryTransparencyData,
+  TreasuryVote,
   TreasuryWeek,
 } from "@/types/treasury";
 
@@ -92,7 +97,9 @@ export async function resolveTreasuryContext(
     classes,
     isOfficer,
     isAuthority,
-    canManage: isOfficer || isAuthority,
+    // สิทธิ์ปฏิบัติงานการเงิน (Collection Desk / Expense / Reconcile) เป็นของเหรัญญิกเท่านั้น
+    // ครูที่ปรึกษาและผู้ดูแลระบบเป็นเพียงผู้กำกับดูแล (isAuthority) ไม่ได้เป็นเหรัญญิกโดยอัตโนมัติ
+    canManage: isOfficer,
     isStaff: user.role !== "student",
   };
 }
@@ -587,5 +594,115 @@ export async function getReconciliationData(classId: string) {
       difference: num(row.difference),
     })),
     alerts: (alerts.data ?? []) as TreasuryAlert[],
+  };
+}
+
+/**
+ * ข้อมูลความโปร่งใสสำหรับสมาชิกทุกคน: สรุปการกระทบยอด, รายการที่อาจเกี่ยวข้อง,
+ * โหวตที่เปิดอยู่ (ผลรวมเท่านั้น + คะแนนของตัวเอง) และสรุปรายรับ–รายจ่ายรายเดือน
+ */
+export async function getTransparencyData(
+  classId: string,
+  viewerId: string,
+): Promise<TreasuryTransparencyData> {
+  const supabase = await createClient();
+  const today = new Date();
+  const to = today.toISOString().slice(0, 10);
+  const from = new Date(today.getTime() - 182 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const firstOfMonth = new Date(today.getFullYear(), today.getMonth() - 5, 1).toISOString().slice(0, 10);
+
+  const [reconciliations, alerts, votes, entries] = await Promise.all([
+    supabase
+      .from("treasury_reconciliation_public")
+      .select("id, class_id, checked_on, system_balance, cash_counted, difference, notes, resolved, resolved_at")
+      .eq("class_id", classId)
+      .order("checked_on", { ascending: false })
+      .limit(6),
+    supabase.rpc("treasury_expense_alerts", { p_class: classId, p_from: from, p_to: to }),
+    supabase
+      .from("treasury_expense_requests")
+      .select(
+        `id, title, amount, status, membership_snapshot, treasurer_approved, treasurer_rejected,
+         student_approved, student_rejected, student_abstained, student_vote_deadline`,
+      )
+      .eq("class_id", classId)
+      .eq("status", "pending_student_vote")
+      .order("created_at", { ascending: false })
+      .limit(6),
+    supabase
+      .from("treasury_ledger_public")
+      .select("entry_type, amount, entry_date")
+      .eq("class_id", classId)
+      .gte("entry_date", firstOfMonth)
+      .order("entry_date", { ascending: true })
+      .limit(500),
+  ]);
+
+  const voteRows = (votes.data ?? []) as unknown as {
+    id: string;
+    title: string;
+    amount: number;
+    status: TreasuryOpenVote["status"];
+    membership_snapshot: number;
+    treasurer_approved: number;
+    treasurer_rejected: number;
+    student_approved: number;
+    student_rejected: number;
+    student_abstained: number;
+    student_vote_deadline: string | null;
+  }[];
+
+  const myVotes = new Map<string, TreasuryVote>();
+  if (voteRows.length > 0) {
+    const { data } = await supabase
+      .from("treasury_expense_student_votes")
+      .select("request_id, vote")
+      .eq("voter_id", viewerId)
+      .in(
+        "request_id",
+        voteRows.map((row) => row.id),
+      );
+    ((data ?? []) as { request_id: string; vote: TreasuryVote }[]).forEach((row) => {
+      myVotes.set(row.request_id, row.vote);
+    });
+  }
+
+  const buckets = new Map<string, TreasuryMonthSummary>();
+  ((entries.data ?? []) as { entry_type: string; amount: number; entry_date: string }[]).forEach((entry) => {
+    const month = entry.entry_date.slice(0, 7);
+    const bucket =
+      buckets.get(month) ?? { month, income: 0, expense: 0, adjustment: 0, reversal: 0, net: 0 };
+    const amount = num(entry.amount);
+    if (entry.entry_type === "income") bucket.income += amount;
+    else if (entry.entry_type === "expense") bucket.expense += amount;
+    else if (entry.entry_type === "adjustment") bucket.adjustment += amount;
+    else if (entry.entry_type === "reversal") bucket.reversal += amount;
+    buckets.set(month, bucket);
+  });
+
+  const months = Array.from(buckets.values())
+    .map((bucket) => ({ ...bucket, net: bucket.income - bucket.expense + bucket.adjustment + bucket.reversal }))
+    .sort((a, b) => a.month.localeCompare(b.month));
+
+  return {
+    reconciliations: ((reconciliations.data ?? []) as unknown as TreasuryReconciliationPublic[]).map((row) => ({
+      ...row,
+      system_balance: num(row.system_balance),
+      cash_counted: num(row.cash_counted),
+      difference: num(row.difference),
+    })),
+    alerts: (alerts.data ?? []) as TreasuryAlert[],
+    openVotes: voteRows.map((row) => ({
+      ...row,
+      amount: num(row.amount),
+      membership_snapshot: num(row.membership_snapshot),
+      treasurer_approved: num(row.treasurer_approved),
+      treasurer_rejected: num(row.treasurer_rejected),
+      student_approved: num(row.student_approved),
+      student_rejected: num(row.student_rejected),
+      student_abstained: num(row.student_abstained),
+      my_vote: myVotes.get(row.id) ?? null,
+    })),
+    months,
   };
 }

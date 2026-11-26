@@ -238,6 +238,50 @@ export type TreasuryReconciliation = {
   checker: { full_name: string } | null;
 };
 
+/** สรุปการกระทบยอดที่เปิดเผยให้นักเรียนในห้องเห็น (ไม่มีบันทึกภายใน) */
+export type TreasuryReconciliationPublic = {
+  id: string;
+  class_id: string;
+  checked_on: string;
+  system_balance: number;
+  cash_counted: number;
+  difference: number;
+  notes: string | null;
+  resolved: boolean;
+  resolved_at: string | null;
+};
+
+export type TreasuryOpenVote = {
+  id: string;
+  title: string;
+  amount: number;
+  status: TreasuryExpenseStatus;
+  membership_snapshot: number;
+  treasurer_approved: number;
+  treasurer_rejected: number;
+  student_approved: number;
+  student_rejected: number;
+  student_abstained: number;
+  student_vote_deadline: string | null;
+  my_vote: TreasuryVote | null;
+};
+
+export type TreasuryMonthSummary = {
+  month: string;
+  income: number;
+  expense: number;
+  adjustment: number;
+  reversal: number;
+  net: number;
+};
+
+export type TreasuryTransparencyData = {
+  reconciliations: TreasuryReconciliationPublic[];
+  alerts: TreasuryAlert[];
+  openVotes: TreasuryOpenVote[];
+  months: TreasuryMonthSummary[];
+};
+
 export type TreasuryAlert = {
   request_a: string;
   request_b: string;

@@ -17,6 +17,7 @@ export function SidebarContent({
   pending,
   mobile,
   isTreasurer = false,
+  canManageRanks = false,
 }: {
   user: SessionUser;
   unreadCount: number;
@@ -26,9 +27,10 @@ export function SidebarContent({
   pending: boolean;
   mobile?: boolean;
   isTreasurer?: boolean;
+  canManageRanks?: boolean;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
-  const sections = navForRole(user.role, isTreasurer);
+  const sections = navForRole(user.role, { treasurer: isTreasurer, ranks: canManageRanks });
   const roleMeta = ROLE_META[user.role];
 
   return (

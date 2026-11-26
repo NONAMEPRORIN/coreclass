@@ -23,9 +23,10 @@ import { Avatar } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
 import { TreasurySettingsForm } from "@/components/treasury/fee-forms";
+import { TreasuryTransparency } from "@/components/treasury/transparency";
 import { ExpenseBadge, LedgerBadge } from "@/components/treasury/status-badges";
 import { requireUser } from "@/lib/auth";
-import { getTreasuryOverview, resolveTreasuryContext } from "@/lib/queries/treasury";
+import { getTransparencyData, getTreasuryOverview, resolveTreasuryContext } from "@/lib/queries/treasury";
 import { baht } from "@/lib/treasury-ui";
 import { formatDate } from "@/lib/utils";
 import type { TreasuryExpenseStatus } from "@/types/treasury";
@@ -65,6 +66,8 @@ async function TreasuryOverview({ searchParams }: { searchParams: SearchParams }
   if (!data || !data.summary) {
     return <EmptyState icon={<Wallet className="size-6" />} title="ไม่พบข้อมูลกองทุน" />;
   }
+
+  const transparency = await getTransparencyData(context.classId, user.id);
 
   const { summary } = data;
   const currentRate = data.rates[0]?.amount ?? data.settings?.default_fee_amount ?? 0;
@@ -204,6 +207,8 @@ async function TreasuryOverview({ searchParams }: { searchParams: SearchParams }
           </div>
         </SectionCard>
       </div>
+
+      <TreasuryTransparency data={transparency} canManage={data.canManage} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">

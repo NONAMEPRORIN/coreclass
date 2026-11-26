@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import {
   ArrowUpRight,
+  Award,
   BookOpen,
   CalendarClock,
   ClipboardList,
@@ -20,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { StatCard } from "@/components/ui/stat-card";
+import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { AnnouncementForm } from "@/components/admin/announcement-form";
@@ -53,6 +55,9 @@ async function AdminView() {
         actions={
           <div className="flex flex-wrap gap-2">
             <AnnouncementForm />
+            <ButtonLink href="/admin/ranks" variant="secondary" size="md">
+              <Award className="size-4" /> ตำแหน่งและสิทธิ์
+            </ButtonLink>
             <Link
               href="/members"
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink-soft shadow-sm transition hover:text-brand"

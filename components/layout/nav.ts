@@ -1,4 +1,5 @@
 import {
+  Award,
   Banknote,
   Bell,
   BookOpen,
@@ -28,9 +29,19 @@ export type NavItem = {
   match?: string;
   /** แสดงเฉพาะผู้ดูแลการเงิน/ครูที่ปรึกษา/ผู้ดูแลระบบ */
   treasurerOnly?: boolean;
+  /** แสดงเฉพาะผู้มีอำนาจแต่งตั้งตำแหน่ง (Admin/Teacher/Head) */
+  ranksOnly?: boolean;
 };
 
 export type NavSection = { title: string; items: NavItem[] };
+
+export type NavAccess = {
+  /** ดำรงตำแหน่งเหรัญญิกที่ยังมีผล (หรือเป็นผู้มีอำนาจจัดการกองทุนเดิม) */
+  treasurer?: boolean;
+  /** มีสิทธิ์เข้าถึง Role & Rank Management */
+  ranks?: boolean;
+};
+
 
 export const NAV_SECTIONS: NavSection[] = [
   {
@@ -56,7 +67,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "คำขอเบิกจ่าย", href: "/treasury/expenses", icon: ReceiptText, roles: ["admin", "teacher", "student"] },
       { label: "สมุดบัญชี", href: "/treasury/ledger", icon: BookOpen, roles: ["admin", "teacher", "student"] },
       { label: "อัตราค่าใช้จ่าย", href: "/treasury/rates", icon: SlidersHorizontal, roles: ["admin", "teacher", "student"] },
-      { label: "ผู้ดูแลการเงิน", href: "/treasury/officers", icon: UserCog, roles: ["admin", "teacher", "student"] },
+      { label: "ประวัติผู้ดูแลการเงิน", href: "/treasury/officers", icon: UserCog, roles: ["admin", "teacher", "student"] },
       {
         label: "แดชบอร์ดเก็บเงิน",
         href: "/treasury/collections",
@@ -82,6 +93,18 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "ตำแหน่งและสิทธิ์",
+    items: [
+      {
+        label: "ตำแหน่งและลำดับอำนาจ",
+        href: "/admin/ranks",
+        icon: Award,
+        roles: ["admin", "teacher", "student"],
+        ranksOnly: true,
+      },
+    ],
+  },
+  {
     title: "ผู้ดูแลระบบ",
     items: [
       { label: "ศูนย์ควบคุม", href: "/admin", icon: ShieldCheck, roles: ["admin"] },
@@ -90,11 +113,14 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ];
 
-export function navForRole(role: UserRole, canManageTreasury = false) {
+export function navForRole(role: UserRole, access: NavAccess = {}) {
   return NAV_SECTIONS.map((section) => ({
     ...section,
     items: section.items.filter(
-      (item) => item.roles.includes(role) && (!item.treasurerOnly || canManageTreasury),
+      (item) =>
+        item.roles.includes(role) &&
+        (!item.treasurerOnly || access.treasurer) &&
+        (!item.ranksOnly || access.ranks),
     ),
   })).filter((section) => section.items.length > 0);
 }

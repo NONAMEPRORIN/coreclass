@@ -6,10 +6,10 @@ import { Card, SectionCard } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { ActionButton } from "@/components/ui/action-button";
+import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { ChangeStatusBadge } from "@/components/treasury/status-badges";
-import { OfficerChangeForm } from "@/components/treasury/governance-forms";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
 import { requireUser } from "@/lib/auth";
 import { getOfficerPageData, resolveTreasuryContext } from "@/lib/queries/treasury";
@@ -49,12 +49,14 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
       <PageHeader
         eyebrow="Treasurer Governance"
         title="ผู้ดูแลการเงินของห้อง"
-        description="ผู้ดูแลสูงสุด 3 คน ไม่มีลำดับชั้น ห้ามแต่งตั้งตัวเอง และทุกการเปลี่ยนตัวต้องได้รับอนุมัติพร้อมวันที่มีผล"
+        description="ประวัติวาระของผู้ดูแลการเงิน — การแต่งตั้งและถอดถอนทำได้ที่หน้า Role & Rank Management เท่านั้น"
         actions={
           <>
             <TreasuryClassSwitcher classes={context.classes} current={context.classId} />
-            {context.canManage ? (
-              <OfficerChangeForm classId={context.classId} students={data.students} officers={data.active} />
+            {context.canManage || context.isAuthority ? (
+              <ButtonLink href="/admin/ranks" variant="primary" size="sm">
+                <UserCog className="size-4" /> จัดการตำแหน่ง
+              </ButtonLink>
             ) : null}
           </>
         }

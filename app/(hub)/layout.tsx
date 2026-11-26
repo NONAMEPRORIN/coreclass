@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { requireUser } from "@/lib/auth";
 import { getUnreadNotificationCount } from "@/lib/queries/notifications";
 import { isTreasuryOfficer } from "@/lib/queries/treasury";
+import { isRankManager } from "@/lib/queries/ranks";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HubLayout({ children }: { children: ReactNode }) {
@@ -30,12 +31,18 @@ export default function HubLayout({ children }: { children: ReactNode }) {
 async function AuthenticatedShell({ children }: { children: ReactNode }) {
   await connection();
   const user = await requireUser();
-  const [unreadCount, officer] = await Promise.all([
+  const [unreadCount, officer, rankManager] = await Promise.all([
     getUnreadNotificationCount(user.id),
     isTreasuryOfficer(user),
+    isRankManager(user),
   ]);
   return (
-    <AppShell user={user} unreadCount={unreadCount} isTreasurer={officer || user.role !== "student"}>
+    <AppShell
+      user={user}
+      unreadCount={unreadCount}
+      isTreasurer={officer}
+      canManageRanks={rankManager}
+    >
       {children}
     </AppShell>
   );

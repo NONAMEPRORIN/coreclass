@@ -15,11 +15,13 @@ export function AppShell({
   user,
   unreadCount,
   isTreasurer = false,
+  canManageRanks = false,
   children,
 }: {
   user: SessionUser;
   unreadCount: number;
   isTreasurer?: boolean;
+  canManageRanks?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -43,6 +45,7 @@ export function AppShell({
           onSignOut={handleSignOut}
           pending={pending}
           isTreasurer={isTreasurer}
+          canManageRanks={canManageRanks}
         />
       </aside>
 
@@ -64,6 +67,7 @@ export function AppShell({
               pending={pending}
               mobile
               isTreasurer={isTreasurer}
+              canManageRanks={canManageRanks}
             />
           </div>
         </div>
