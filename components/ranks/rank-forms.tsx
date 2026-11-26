@@ -1,12 +1,90 @@
 "use client";
 
 import { useState } from "react";
-import { Award, Ban, Medal, Replace, ShieldPlus } from "lucide-react";
+import { Award, Ban, Medal, Replace, ShieldPlus, UserCog } from "lucide-react";
 import { ActionModal } from "@/components/treasury/action-form";
+import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { APP_TIMEZONE, cn } from "@/lib/utils";
-import { appointRank, replaceRank, revokeRank, saveRankDefinition } from "@/lib/actions/ranks";
+import { appointRank, changeSystemRole, replaceRank, revokeRank, saveRankDefinition } from "@/lib/actions/ranks";
 import type { RankAssignment, RankMember, SpecialRankDefinition } from "@/types/ranks";
+
+const ROLE_LABEL: Record<"admin" | "teacher" | "student", string> = {
+  admin: "Admin · ผู้ดูแลระบบ",
+  teacher: "Teacher · ครูผู้สอน",
+  student: "Student · นักเรียน",
+};
+
+type RoleSubject = {
+  id: string;
+  full_name: string;
+  role: "admin" | "teacher" | "student";
+  status: string;
+  ranks: { name: string; rank_level: number }[];
+};
+
+/**
+ * เปลี่ยน System Role — แสดงเฉพาะ Admin
+ * ถ้าเป็นบัญชีของตัวเองหรือ Admin คนสุดท้าย ระบบจะปิดปุ่มไว้ (ฐานข้อมูลกันซ้ำอีกชั้น)
+ */
+export function SystemRoleForm({ member, disabledReason }: { member: RoleSubject; disabledReason?: string }) {
+  if (disabledReason) {
+    return (
+      <Button type="button" variant="ghost" size="sm" disabled title={disabledReason}>
+        <UserCog className="size-3.5" />
+        {disabledReason}
+      </Button>
+    );
+  }
+
+  return (
+    <ActionModal
+      action={changeSystemRole}
+      title="เปลี่ยน System Role"
+      description="เปลี่ยนบทบาทหลักของบัญชี — ไม่เกี่ยวกับ Special Rank และมีผลกับการเข้าถึงทันที"
+      trigger="เปลี่ยน Role"
+      triggerVariant="ghost"
+      triggerSize="sm"
+      triggerIcon={<UserCog className="size-3.5" />}
+      submitLabel="ยืนยันการเปลี่ยน Role"
+      size="sm"
+    >
+      <input type="hidden" name="user_id" value={member.id} />
+      <div className="rounded-xl border border-line bg-canvas/60 p-3 text-xs leading-5 text-ink-soft">
+        <p className="text-sm font-semibold text-ink">{member.full_name}</p>
+        <p>บทบาทปัจจุบัน: {ROLE_LABEL[member.role]}</p>
+        <p>
+          ตำแหน่งพิเศษ:{" "}
+          {member.ranks.length
+            ? member.ranks.map((rank) => `${rank.name} (ระดับ ${rank.rank_level})`).join(", ")
+            : "ไม่มี"}
+        </p>
+      </div>
+      <Field label="System Role ใหม่" htmlFor={`role-${member.id}`} required>
+        <Select id={`role-${member.id}`} name="role" defaultValue={member.role} required>
+          <option value="student">Student · นักเรียน</option>
+          <option value="teacher">Teacher · ครูผู้สอน</option>
+          <option value="admin">Admin · ผู้ดูแลระบบ</option>
+        </Select>
+      </Field>
+      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+        การเปลี่ยน Role มีผลทันทีเมื่อผู้ใช้รีเฟรช/ล็อกอินใหม่ และไม่เปลี่ยน Special Rank ที่ถืออยู่
+        ระบบจะบันทึกผู้ดำเนินการ บทบาทเดิม บทบาทใหม่ และเหตุผลไว้ในประวัติ
+      </p>
+      <Field label="เหตุผลการเปลี่ยนบทบาท" htmlFor={`role-reason-${member.id}`} required>
+        <Textarea
+          id={`role-reason-${member.id}`}
+          name="reason"
+          rows={3}
+          required
+          minLength={5}
+          placeholder="เช่น แต่งตั้งเป็นผู้ดูแลระบบคนที่สองตามมติที่ประชุม"
+        />
+      </Field>
+    </ActionModal>
+  );
+}
+
 
 function todayInput() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIMEZONE }).format(new Date());

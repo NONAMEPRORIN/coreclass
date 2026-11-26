@@ -39,6 +39,7 @@ export type RankMember = {
   avatar_url: string | null;
   role: "admin" | "teacher" | "student";
   status: string;
+  created_at: string;
   ranks: { id: string; assignment_id: string; code: string; name: string; rank_level: number; effective_from: string }[];
   /** ระดับอำนาจต่ำสุด (เลขน้อย = สูงกว่า), 100 = ไม่มีตำแหน่ง */
   level: number;
@@ -51,6 +52,18 @@ export type RankContextInfo = {
   canManage: boolean;
   isAdmin: boolean;
   isStaff: boolean;
+};
+
+export type SystemRoleChange = {
+  id: string;
+  user_id: string;
+  actor_id: string | null;
+  old_role: "admin" | "teacher" | "student";
+  new_role: "admin" | "teacher" | "student";
+  reason: string | null;
+  created_at: string;
+  user: { full_name: string } | null;
+  actor: { full_name: string } | null;
 };
 
 export type RankPageData = {

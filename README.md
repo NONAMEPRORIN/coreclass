@@ -139,6 +139,7 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | จัดการสมาชิก | ✅ | ดูเฉพาะห้องที่ดูแล | ❌ |
 | ประกาศ / บันทึกกิจกรรม | ✅ | ❌ | ❌ |
 | จัดการตำแหน่ง (Role & Rank Management) | ✅ ทุกห้อง | ✅ เฉพาะห้องที่ตนเป็นครูที่ปรึกษา | ✅ เฉพาะหัวหน้าห้อง (แต่งตั้งระดับ 4 ขึ้นไป) |
+| เปลี่ยน System Role ของสมาชิก | ✅ เท่านั้น (ห้ามเปลี่ยนบัญชีตนเอง) | ❌ | ❌ |
 | แต่งตั้ง/ถอดถอนตำแหน่ง | ระดับ 3 ขึ้นไป | ระดับ 3 ขึ้นไป (ห้องตน) | ระดับ 4 ขึ้นไป (ห้องตน) |
 | ดูภาพรวม/บัญชี/คำขอเบิกของห้อง | ✅ | ✅ (ห้องที่ดูแล) | ✅ (ห้องของตน) |
 | บอร์ดการชำระเงินรายสัปดาห์ | ✅ (ทุกคน) | ✅ (ห้องที่ดูแล) | ✅ เฉพาะของตนเอง |
@@ -169,6 +170,7 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | `special_rank_definitions` | ประเภทตำแหน่งพิเศษ (code, ชื่อ, Rank Level, จำนวนสูงสุด, เปิด/ปิด, system flag) |
 | `special_rank_assignments` | ประวัติการดำรงตำแหน่ง (ผู้ได้รับ, ผู้แต่งตั้ง, เหตุผล, วันที่มีผล, ผู้ถอดถอน, เหตุผลสิ้นสุด) |
 | `special_rank_current` (view) | ตำแหน่งที่ยังมีผล ณ วันนี้ + ชื่อตำแหน่ง (กรองด้วย `can_access_class`) |
+| `system_role_changes` | ประวัติเปลี่ยน System Role (ผู้ดำเนินการ ผู้ถูกเปลี่ยน บทบาทเดิม→ใหม่ เหตุผล เวลา) — append-only |
 | `treasury_reconciliation_public` (view) | สรุปการกระทบยอดที่เปิดเผยให้นักเรียนเห็น (ไม่มีบันทึกภายใน) |
 | `treasury_officers` / `treasury_officer_requests` | วาระผู้ดูแลการเงิน (≤3, มีวันที่มีผล) + คำขอเปลี่ยนตัวที่ต้องอนุมัติ |
 | `treasury_fee_rate_proposals` / `_votes` / `treasury_fee_rates` | ข้อเสนออัตราค่าใช้จ่าย + คะแนน 2/3 + ประวัติอัตราที่มีผล |
@@ -213,7 +215,7 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | `/treasury/officers` | ทุกบทบาท (อ่านอย่างเดียว) | ประวัติวาระผู้ดูแล — การแต่งตั้ง/ถอดถอนทำที่ `/admin/ranks` |
 | `/treasury/ledger` | ทุกบทบาท (รายละเอียดเต็มเฉพาะ Treasurer) | บัญชี + รายงานรายเดือน + กลับรายการ |
 | `/treasury/reconcile` | เฉพาะผู้ดำรงตำแหน่ง Treasurer | กระทบยอดเงินสด + แจ้งเตือนรายการเบิกที่เกี่ยวข้อง |
-| `/admin/ranks` | Admin / Teacher (ห้องที่ปรึกษา) / Head | Role & Rank Management: สมาชิก ตำแหน่ง แต่งตั้ง ถอดถอน เปลี่ยนตัว ประวัติ (หัวข้อ 8) |
+| `/admin/ranks` | Admin / Teacher (ห้องที่ปรึกษา) / Head | Role & Rank Management: เปลี่ยน System Role (Admin), สมาชิก ตำแหน่ง แต่งตั้ง ถอดถอน เปลี่ยนตัว ประวัติ (หัวข้อ 8) |
 
 ### กฎที่บังคับใช้และตำแหน่งที่บังคับ
 
@@ -291,9 +293,26 @@ rollback;
 | Client เขียนตารางตรงไม่ได้ | `revoke all` + `grant select` เฉพาะ `authenticated`; RLS select ตาม `can_access_class` |
 | เก็บประวัติทุกครั้ง | `special_rank_assignments` (ผู้ได้รับ/ผู้แต่งตั้ง/เหตุผล/วันที่มีผล/ผู้ถอดถอน/เหตุผลสิ้นสุด) + `activity_logs` |
 
+### System Role Management (Admin เท่านั้น)
+
+การเปลี่ยนบทบาทหลัก **ไม่ใช่การแต่งตั้งยศ** และไม่แตะ `special_rank_assignments` เลย
+
+| กฎ | กลไก |
+| --- | --- |
+| เปลี่ยน System Role ได้เฉพาะ Admin | RPC `admin_set_system_role` (ตรวจ `is_admin()`) + trigger `guard_system_role_change` |
+| Admin ห้ามเปลี่ยนบทบาทของบัญชีตนเอง | RPC ตรวจ `p_user = auth.uid()` เพื่อกันการล็อกตัวเองออกโดยไม่ตั้งใจ |
+| ต้องมี Admin ที่ใช้งานอยู่อย่างน้อย 1 คนเสมอ | trigger นับ Admin ที่เหลือ (ยกเว้นเป้าหมาย) และบล็อกทั้งการลด Role และการปิดใช้งานบัญชี Admin คนสุดท้าย |
+| Teacher/Student เปลี่ยน Role หรือสถานะเองไม่ได้ | RLS `profiles_update` + trigger `guard_profile_update` + RPC ที่ตรวจสิทธิ์ซ้ำ |
+| การเปลี่ยนต้องมีเหตุผลและเก็บประวัติ | `system_role_changes` (actor, target, old→new, reason, created_at) แบบ append-only และ `activity_logs` |
+| RLS ของประวัติ | Admin เห็นทั้งหมด · ผู้ใช้อ่านได้เฉพาะประวัติของตนเอง · ไม่มี policy insert/update/delete สำหรับ client |
+| การเปลี่ยน Role ไม่เปลี่ยน Special Rank | RPC อัปเดตเฉพาะ `profiles.role`; สิทธิ์การเงินยังอิงตำแหน่ง TREASURER ที่ยังมีผล |
+
 ### หน้า `/admin/ranks`
 
-- **สมาชิกและตำแหน่งปัจจุบัน** — ค้นหา แสดง System Role คู่กับ Special Rank และสถานะตำแหน่ง
+- **สมาชิกและตำแหน่งปัจจุบัน** — ค้นหา แสดง System Role คู่กับ Special Rank สถานะบัญชี วันที่เข้าร่วม
+- **จัดการ System Role (Admin)** — ปุ่มต่อสมาชิก เปิด modal เลือกบทบาทใหม่ + เหตุผล (ปิดปุ่มสำหรับบัญชีตนเองและ Admin คนสุดท้าย)
+- **ผู้ดูแลระบบและครู** — รวมบุคลากรนอกห้องเรียน เพื่อแต่งตั้ง Admin คนใหม่/ปรับบทบาทครูได้จากหน้าเดียว
+- **ประวัติการเปลี่ยน System Role** — แสดงผู้ดำเนินการ ผู้ถูกเปลี่ยน บทบาทเดิม→ใหม่ เหตุผล และวันเวลา (Admin เท่านั้น)
 - **แต่งตั้งตำแหน่ง** — เลือกได้เฉพาะตำแหน่งที่ Rank Level ต่ำกว่าผู้ใช้ (กรองจาก `rank_level_of`) พร้อมเหตุผลและวันที่มีผล
 - **ถอดถอน / เปลี่ยนผู้ดำรงตำแหน่ง** — แสดงเฉพาะตำแหน่งที่ผู้ใช้มีอำนาจเหนือกว่า และเก็บประวัติเดิม
 - **ประเภทตำแหน่งพิเศษ** — Admin เพิ่ม/แก้ชื่อ/คำอธิบาย/Level (≥ 4)/จำนวนสูงสุด/เปิด-ปิด
@@ -353,6 +372,18 @@ rollback;
 - ครูเรียก RPC เงิน (`treasury_create_expense`, `treasury_record_reconciliation`, `treasury_post_adjustment`) → ถูกปฏิเสธ
   ด้วยข้อความ “เฉพาะผู้ดูแลการเงิน (Treasurer) เท่านั้น…”, ขณะที่เหรัญญิกเรียกได้
 
+การจัดการ System Role (ทดสอบ REST/RPC จริงกับฐานข้อมูลโครงการนี้ — 16/16 PASS):
+
+- `teacher` / `student` เรียก RPC `admin_set_system_role` → 400 “เฉพาะผู้ดูแลระบบเท่านั้น…”
+- Admin เปลี่ยน student4 → Teacher → Admin → Student สำเร็จ และ `rank_level_of` ของผู้ที่ได้เป็น Admin = 1 ทันที
+- Admin เปลี่ยน Role ของบัญชีตนเอง → 400 “ไม่สามารถเปลี่ยน System Role ของตนเองได้…”
+- ยิง `PATCH /profiles` ตรงในฐานะ Admin เพื่อลด Role ตนเอง (Admin คนสุดท้าย) → 400 “ต้องมีผู้ดูแลระบบที่ใช้งานอยู่อย่างน้อย 1 คน…” และ Role ยังเป็น admin
+- ครูยิง `PATCH /profiles` เปลี่ยน Role ตนเองเป็น admin → 400 จาก trigger; เปลี่ยน Role นักเรียน → 200 แต่ 0 แถว (RLS) และค่าจริงไม่เปลี่ยน
+- `system_role_changes` บันทึก 3 รายการ (student→teacher, teacher→admin, admin→student) พร้อมผู้ดำเนินการและเหตุผล
+- ครูอ่าน `system_role_changes` ได้ 0 แถว; นักเรียนเห็นเฉพาะประวัติของตนเอง 3 แถว
+- การเปลี่ยน Role ไม่กระทบ assignment ที่ยังมีผล (3 = เหรัญญิก 3 คน) และข้อมูลทดสอบถูกล้างกลับ baseline (Admin 1 คน)
+- `npx tsc --noEmit` = 0, `npx eslint` (ไฟล์ที่แก้) = 0, `npm run build` ผ่าน
+
 ---
 
 ## 10. หมายเหตุและการตัดสินใจ
@@ -379,6 +410,9 @@ rollback;
 
 - **ไม่สร้างตารางซ้ำ**: System Role ยังอยู่ที่ `profiles.role` ส่วนตำแหน่งพิเศษใช้ `special_rank_definitions` + `special_rank_assignments`
   และตำแหน่ง TREASURER ถูก sync กับ `treasury_officers` (ตารางเดิม) ด้วย trigger สองทาง จึงรักษาประวัติและสิทธิ์การเงินเดิมไว้ทั้งหมด
+- **System Role กับ Special Rank แยกกันโดยสิ้นเชิง**: การเปลี่ยน Role ใช้ RPC `admin_set_system_role` + trigger `guard_system_role_change`
+  (ห้ามเปลี่ยนบัญชีตนเอง, กัน Admin คนสุดท้าย, บันทึกลง `system_role_changes` แบบ append-only) และไม่แตะตารางตำแหน่งเลย
+  ทำให้การถูกถอดจาก Admin ไม่ทำให้เสียยศ Treasurer และการได้ยศไม่ทำให้มีสิทธิ์แก้ System Role
 - **ประวัติย้อนหลังย้อนกลับได้**: การถอดถอนไม่ลบแถว แต่ปิดด้วย `ended_at/ended_on/ended_by/end_reason` และห้ามแก้ Rank Level ของตำแหน่งระบบ
 - **ครูมีสิทธิ์เฉพาะห้องที่ตนเป็นครูที่ปรึกษา** (`classes.homeroom_teacher_id = auth.uid()`) ส่วน Admin ครอบทุกห้อง และ Head ครอบเฉพาะห้องของตน — ตรวจที่ `rank_level_of()` ไม่ใช่ค่าจาก client
 - **วันสิ้นสุดสิทธิ์เป็นแบบ exclusive**: `treasury_is_officer()` ใช้ `effective_to > current_date` ทำให้การถอดถอนมีผลทันทีในวันเดียวกัน

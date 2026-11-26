@@ -6,6 +6,7 @@ import type {
   RankMember,
   RankPageData,
   SpecialRankDefinition,
+  SystemRoleChange,
 } from "@/types/ranks";
 
 /** ระดับอำนาจที่ใช้แสดงผล (เลขน้อย = สูงกว่า) */
@@ -105,7 +106,7 @@ export async function getRankPageData(classId: string): Promise<RankPageData> {
       .order("appointed_at", { ascending: false }),
     supabase
       .from("profiles")
-      .select("id, full_name, avatar_url, role, status")
+      .select("id, full_name, avatar_url, role, status, created_at")
       .eq("class_id", classId)
       .order("full_name"),
   ]);
@@ -136,7 +137,14 @@ export async function getRankPageData(classId: string): Promise<RankPageData> {
   });
 
   const members: RankMember[] = (
-    (membersResult.data ?? []) as { id: string; full_name: string; avatar_url: string | null; role: RankMember["role"]; status: string }[]
+    (membersResult.data ?? []) as {
+      id: string;
+      full_name: string;
+      avatar_url: string | null;
+      role: RankMember["role"];
+      status: string;
+      created_at: string;
+    }[]
   ).map((profile) => {
     const ranks = current
       .filter((row) => row.user_id === profile.id && row.rank)
@@ -154,4 +162,50 @@ export async function getRankPageData(classId: string): Promise<RankPageData> {
   });
 
   return { members, current, history, definitions };
+}
+
+export type StaffMember = {
+  id: string;
+  full_name: string;
+  avatar_url: string | null;
+  role: "admin" | "teacher";
+  status: string;
+  created_at: string;
+};
+
+/** ผู้ดูแลระบบและครู (รวมคนที่อยู่นอกห้องเรียน) — ใช้เฉพาะหน้าจอ Admin */
+export async function getStaffMembers(): Promise<StaffMember[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select("id, full_name, avatar_url, role, status, created_at")
+    .in("role", ["admin", "teacher"])
+    .order("role")
+    .order("full_name");
+  return (data ?? []) as StaffMember[];
+}
+
+type RoleChangeRow = Omit<SystemRoleChange, "user" | "actor"> & {
+  user: { full_name: string } | { full_name: string }[] | null;
+  actor: { full_name: string } | { full_name: string }[] | null;
+};
+
+/** ประวัติเปลี่ยน System Role — RLS อนุญาตเฉพาะ Admin และเจ้าของบัญชี */
+export async function getSystemRoleChanges(limit = 15): Promise<SystemRoleChange[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("system_role_changes")
+    .select(
+      "id, user_id, actor_id, old_role, new_role, reason, created_at," +
+        " user:profiles!system_role_changes_user_id_fkey(full_name)," +
+        " actor:profiles!system_role_changes_actor_id_fkey(full_name)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  return ((data ?? []) as unknown as RoleChangeRow[]).map((row) => ({
+    ...row,
+    user: one(row.user),
+    actor: one(row.actor),
+  }));
 }

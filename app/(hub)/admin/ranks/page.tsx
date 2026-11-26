@@ -10,10 +10,16 @@ import { StatCard } from "@/components/ui/stat-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { TreasuryClassSwitcher } from "@/components/treasury/class-switcher";
-import { AppointRankForm, RankDefinitionForm, ReplaceRankForm, RevokeRankForm } from "@/components/ranks/rank-forms";
+import { AppointRankForm, RankDefinitionForm, ReplaceRankForm, RevokeRankForm, SystemRoleForm } from "@/components/ranks/rank-forms";
 import { requireUser } from "@/lib/auth";
-import { getRankPageData, rankLevelLabel, resolveRankContext } from "@/lib/queries/ranks";
-import { formatDate } from "@/lib/utils";
+import {
+  getRankPageData,
+  getStaffMembers,
+  getSystemRoleChanges,
+  rankLevelLabel,
+  resolveRankContext,
+} from "@/lib/queries/ranks";
+import { formatDate, formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "ตำแหน่งและลำดับอำนาจ" };
 
@@ -56,6 +62,10 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
   if (!context.canManage) redirect("/dashboard?error=forbidden");
 
   const data = await getRankPageData(context.classId);
+  const [staff, roleHistory] = context.isAdmin
+    ? await Promise.all([getStaffMembers(), getSystemRoleChanges(20)])
+    : [[], []];
+  const activeAdmins = staff.filter((member) => member.role === "admin" && member.status === "active").length;
   const query = (first(params.q) ?? "").trim().toLowerCase();
   const members = query ? data.members.filter((member) => member.full_name.toLowerCase().includes(query)) : data.members;
 
@@ -136,13 +146,15 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
           <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ไม่พบสมาชิกที่ตรงกับคำค้น</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-[900px] text-sm">
               <thead>
                 <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-3 py-2">สมาชิก</th>
                   <th className="px-3 py-2">System Role</th>
                   <th className="px-3 py-2">Special Rank</th>
-                  <th className="px-3 py-2">สถานะตำแหน่ง</th>
+                  <th className="px-3 py-2">สถานะบัญชี</th>
+                  <th className="px-3 py-2">เข้าร่วมเมื่อ</th>
+                  {context.isAdmin ? <th className="px-3 py-2">จัดการ System Role</th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -172,13 +184,26 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-muted">
-                      {member.ranks.length
-                        ? `มีผล ${formatDate(member.ranks[0].effective_from)}`
-                        : member.status === "active"
-                          ? "สมาชิกทั่วไป"
-                          : "บัญชีไม่ใช้งาน"}
+                    <td className="px-3 py-2.5">
+                      <Badge tone={member.status === "active" ? "success" : "neutral"}>
+                        {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
+                      </Badge>
                     </td>
+                    <td className="px-3 py-2.5 text-xs text-muted">{formatDate(member.created_at)}</td>
+                    {context.isAdmin ? (
+                      <td className="px-3 py-2.5">
+                        <SystemRoleForm
+                          member={member}
+                          disabledReason={
+                            member.id === user.id
+                              ? "บัญชีของคุณ"
+                              : member.role === "admin" && activeAdmins <= 1
+                                ? "Admin คนสุดท้าย"
+                                : undefined
+                          }
+                        />
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
@@ -186,6 +211,99 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
           </div>
         )}
       </SectionCard>
+
+      {context.isAdmin ? (
+        <>
+          <SectionCard
+            title="ผู้ดูแลระบบและครู"
+            description="System Role ของบุคลากรทั้งระบบ — เฉพาะ Admin เท่านั้นที่เปลี่ยนได้ และต้องมี Admin ที่ใช้งานอยู่อย่างน้อย 1 คนเสมอ"
+            action={
+              <Badge tone="brand">
+                Admin ที่ใช้งาน {activeAdmins} คน
+              </Badge>
+            }
+          >
+            {staff.length === 0 ? (
+              <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่พบบัญชีผู้ดูแลระบบหรือครู</p>
+            ) : (
+              <ul className="divide-y divide-line/70">
+                {staff.map((member) => (
+                  <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar name={member.full_name} src={member.avatar_url} size="xs" />
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{member.full_name}</p>
+                        <p className="text-[11px] text-muted">
+                          เข้าร่วม {formatDate(member.created_at)} ·{" "}
+                          {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge tone={member.role === "admin" ? "brand" : "info"}>
+                        {member.role === "admin" ? "Admin" : "Teacher"}
+                      </Badge>
+                      <SystemRoleForm
+                        member={{ ...member, ranks: [] }}
+                        disabledReason={
+                          member.id === user.id
+                            ? "บัญชีของคุณ"
+                            : member.role === "admin" && activeAdmins <= 1
+                              ? "Admin คนสุดท้าย"
+                              : undefined
+                        }
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SectionCard>
+
+          <SectionCard
+            title="ประวัติการเปลี่ยน System Role"
+            description="บันทึกผู้ดำเนินการ ผู้ถูกเปลี่ยน บทบาทเดิม บทบาทใหม่ เหตุผล และวันเวลา — ลบหรือแก้ไขไม่ได้"
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-sm">
+                <thead>
+                  <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                    <th className="px-3 py-2">สมาชิก</th>
+                    <th className="px-3 py-2">บทบาทเดิม → ใหม่</th>
+                    <th className="px-3 py-2">ผู้ดำเนินการ</th>
+                    <th className="px-3 py-2">เหตุผล</th>
+                    <th className="px-3 py-2">วันเวลา</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {roleHistory.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-3 py-6 text-center text-sm text-muted">
+                        ยังไม่มีประวัติการเปลี่ยน System Role
+                      </td>
+                    </tr>
+                  ) : (
+                    roleHistory.map((row) => (
+                      <tr key={row.id} className="border-b border-line/70 last:border-0">
+                        <td className="px-3 py-2.5 font-medium text-ink">{row.user?.full_name ?? "—"}</td>
+                        <td className="px-3 py-2.5 text-xs text-ink-soft">
+                          {rankLevelLabel(row.old_role === "admin" ? 1 : row.old_role === "teacher" ? 2 : 3)} →{" "}
+                          <span className="font-semibold text-ink">
+                            {rankLevelLabel(row.new_role === "admin" ? 1 : row.new_role === "teacher" ? 2 : 3)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 text-xs text-muted">{row.actor?.full_name ?? "ระบบ"}</td>
+                        <td className="px-3 py-2.5 text-xs text-muted">{row.reason ?? "—"}</td>
+                        <td className="px-3 py-2.5 text-xs text-muted">{formatDateTime(row.created_at)}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </SectionCard>
+        </>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <SectionCard

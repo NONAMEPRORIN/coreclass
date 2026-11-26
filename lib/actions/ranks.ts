@@ -2,16 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin, requireUser } from "@/lib/auth";
 import { formString } from "@/lib/actions/helpers";
-import { messageFromError } from "@/lib/validation";
+import { isRole, messageFromError } from "@/lib/validation";
 import type { ActionResult } from "@/types";
 
 type RankClient = Awaited<ReturnType<typeof createClient>>;
 type RpcResult = { error: { message: string } | null };
 
+const ROLE_LABEL = { admin: "ผู้ดูแลระบบ", teacher: "ครูผู้สอน", student: "นักเรียน" } as const;
+
 function revalidateRanks() {
-  ["/admin/ranks", "/treasury", "/treasury/officers", "/dashboard"].forEach((path) => revalidatePath(path));
+  ["/admin/ranks", "/admin", "/members", "/classes", "/treasury", "/treasury/officers", "/dashboard"].forEach((path) =>
+    revalidatePath(path),
+  );
 }
 
 async function callRpc(
@@ -114,7 +118,12 @@ export async function saveRankDefinition(formData: FormData): Promise<ActionResu
   const max = maxRaw ? Number(maxRaw) : null;
 
   if (name.length < 2) return { ok: false, message: "กรุณาระบุชื่อตำแหน่งอย่างน้อย 2 ตัวอักษร" };
-  if (!Number.isInteger(level) || level < 3 || level > 99) return { ok: false, message: "Rank Level ไม่ถูกต้อง" };
+  if (!Number.isInteger(level) || level < (id ? 3 : 4) || level > 99) {
+    return {
+      ok: false,
+      message: id ? "Rank Level ไม่ถูกต้อง" : "ตำแหน่งพิเศษใหม่ต้องมี Rank Level ตั้งแต่ 4 ขึ้นไป",
+    };
+  }
   if (max !== null && (!Number.isInteger(max) || max < 1)) return { ok: false, message: "จำนวนสูงสุดไม่ถูกต้อง" };
   if (id && !uuid(id)) return { ok: false, message: "ไม่พบตำแหน่งที่ต้องการแก้ไข" };
 
@@ -130,5 +139,31 @@ export async function saveRankDefinition(formData: FormData): Promise<ActionResu
         p_is_active: active === "false" ? false : true,
       }),
     id ? "บันทึกประเภทตำแหน่งแล้ว" : "เพิ่มประเภทตำแหน่งแล้ว",
+  );
+}
+
+/**
+ * เปลี่ยน System Role — สิทธิ์ของ Admin เท่านั้น
+ * ตรวจซ้ำที่ฐานข้อมูล (admin_set_system_role): admin-only, ห้ามเปลี่ยนตัวเอง,
+ * กันไม่ให้เหลือ Admin คนสุดท้าย 0 คน และบันทึกประวัติการเปลี่ยนแปลง
+ */
+export async function changeSystemRole(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const userId = formString(formData, "user_id");
+  const role = formString(formData, "role");
+  const reason = reasonOf(formData, "เหตุผลการเปลี่ยนบทบาท");
+
+  if (!uuid(userId)) return { ok: false, message: "ไม่พบสมาชิกที่ต้องการเปลี่ยนบทบาท" };
+  if (!isRole(role)) return { ok: false, message: "บทบาทไม่ถูกต้อง" };
+  if (reason.error) return { ok: false, message: reason.error };
+
+  return callRpc(
+    (supabase) =>
+      supabase.rpc("admin_set_system_role", {
+        p_user: userId,
+        p_role: role,
+        p_reason: reason.value,
+      }),
+    `เปลี่ยน System Role เป็น ${ROLE_LABEL[role]} แล้ว`,
   );
 }
