@@ -14,7 +14,7 @@ import { SubjectActions } from "@/components/subjects/subject-actions";
 import { requireUser } from "@/lib/auth";
 import { getSubject, getSubjectOptions } from "@/lib/queries/subjects";
 import { canManageSubject } from "@/lib/permissions";
-import { DAY_NAMES, dueMeta, formatDateTime } from "@/lib/utils";
+import { DAY_NAMES, dueMeta, formatDateTime, subjectColor } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
 
@@ -66,14 +66,14 @@ async function SubjectDetail({ params }: { params: Params }) {
           <Card>
             <CardHeader>
               <CardTitle>ข้อมูลรายวิชา</CardTitle>
-              <span className="size-4 rounded-full" style={{ backgroundColor: subject.color }} />
+              <span className="size-4 border border-ink" style={{ backgroundColor: subjectColor(subject.color) }} />
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <p className="whitespace-pre-line text-sm leading-7 text-ink-soft">
                 {subject.description || "ยังไม่มีคำอธิบายรายวิชา"}
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-canvas/70 p-3">
+                <div className="border border-line bg-surface-muted p-3">
                   <p className="text-[11px] text-muted">ครูผู้สอน</p>
                   <div className="mt-2 flex items-center gap-2">
                     {subject.teacher ? (
@@ -86,7 +86,7 @@ async function SubjectDetail({ params }: { params: Params }) {
                     )}
                   </div>
                 </div>
-                <div className="rounded-xl bg-canvas/70 p-3">
+                <div className="border border-line bg-surface-muted p-3">
                   <p className="text-[11px] text-muted">ห้องเรียน • นักเรียน</p>
                   <p className="mt-2 text-sm font-medium text-ink">
                     {subject.class?.name ?? "—"} • {memberCount} คน
@@ -116,7 +116,7 @@ async function SubjectDetail({ params }: { params: Params }) {
                       <Link
                         key={assignment.id}
                         href={`/assignments/${assignment.id}`}
-                        className="flex items-center gap-3 py-3 transition hover:bg-canvas/60"
+                        className="flex items-center gap-3 py-3 transition hover:bg-surface-muted"
                       >
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
                           <ClipboardList className="size-4" />
@@ -148,7 +148,7 @@ async function SubjectDetail({ params }: { params: Params }) {
                 <p className="text-sm text-muted">ยังไม่มีคาบเรียนในตาราง</p>
               ) : (
                 timetable.map((entry) => (
-                  <div key={entry.id} className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2 text-sm">
+                  <div key={entry.id} className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2 text-sm">
                     <span className="font-medium text-ink">{DAY_NAMES[entry.day_of_week]}</span>
                     <span className="text-muted">
                       {entry.start_time.slice(0, 5)}–{entry.end_time.slice(0, 5)}
@@ -168,15 +168,15 @@ async function SubjectDetail({ params }: { params: Params }) {
               <CardTitle>สรุปรายวิชา</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 pt-4 text-sm">
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">นักเรียน</span>
                 <span className="font-semibold text-ink">{memberCount} คน</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">คาบเรียน</span>
                 <span className="font-semibold text-ink">{timetable.length} คาบ</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">งานทั้งหมด</span>
                 <span className="font-semibold text-ink">{assignments.length} งาน</span>
               </div>

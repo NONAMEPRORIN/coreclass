@@ -15,7 +15,7 @@ import { requireRole } from "@/lib/auth";
 import { getMember, listMemberOptions } from "@/lib/queries/members";
 import { getMemberRanks } from "@/lib/queries/classmates";
 import { isAdmin } from "@/lib/permissions";
-import { ASSIGNMENT_STATUS_META, formatDate, formatDateTime, ROLE_META } from "@/lib/utils";
+import { ASSIGNMENT_STATUS_META, formatDate, formatDateTime, ROLE_META, subjectColor } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
 
@@ -113,13 +113,13 @@ async function MemberDetail({ params }: { params: Params }) {
                     <Link
                       key={`${item.assignment?.id}-${item.updated_at}`}
                       href={item.assignment ? `/assignments/${item.assignment.id}` : "/assignments"}
-                      className="flex items-center gap-3 py-3 transition hover:bg-canvas/60"
+                      className="flex items-center gap-3 py-3 transition hover:bg-surface-muted"
                     >
                       <span
                         className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
                         style={{
-                          backgroundColor: `${item.assignment?.subject?.color ?? "#6366f1"}18`,
-                          color: item.assignment?.subject?.color ?? "#6366f1",
+                          backgroundColor: `${subjectColor(item.assignment?.subject?.color)}18`,
+                          color: "#111111",
                         }}
                       >
                         {(item.assignment?.subject?.name ?? "งาน").slice(0, 3)}
@@ -165,15 +165,15 @@ async function MemberDetail({ params }: { params: Params }) {
               <CardTitle>ข้อมูลบัญชี</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 pt-4 text-sm">
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">บทบาท</span>
                 <span className="font-medium text-ink">{ROLE_META[member.role].label}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">ห้องเรียน</span>
                 <span className="font-medium text-ink">{member.class?.name ?? "—"}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="flex items-center gap-1.5 text-muted">
                   <CalendarDays className="size-3.5" /> เข้าร่วมเมื่อ
                 </span>

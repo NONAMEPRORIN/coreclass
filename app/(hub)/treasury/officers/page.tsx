@@ -102,11 +102,11 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
 
       <SectionCard title="คำขอที่รออนุมัติ" description="ผู้เสนอไม่สามารถอนุมัติคำขอของตนเองได้">
         {pending.length === 0 ? (
-          <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ไม่มีคำขอที่รออนุมัติ</p>
+          <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ไม่มีคำขอที่รออนุมัติ</p>
         ) : (
           <ul className="space-y-3">
             {pending.map((request) => (
-              <li key={request.id} className="rounded-xl border border-line p-4">
+              <li key={request.id} className="border border-line p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -157,7 +157,7 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </ul>
         )}
-        <p className="mt-4 flex items-start gap-2 rounded-xl bg-canvas p-3 text-[11px] leading-5 text-muted">
+        <p className="mt-4 flex items-start gap-2 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
           ระบบบังคับใช้ที่ฐานข้อมูล: ผู้ดูแลไม่เกิน 3 คน, ห้ามแต่งตั้งตัวเอง, ต้องเป็นนักเรียนที่ใช้งานอยู่ในห้อง,
           และผู้เสนอต้องไม่ใช่ผู้อนุมัติ
@@ -167,7 +167,7 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-sm">
             <thead>
-              <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+              <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                 <th className="px-3 py-2">ผู้ดูแล</th>
                 <th className="px-3 py-2">ประเภท</th>
                 <th className="px-3 py-2">วันที่มีผล</th>
@@ -211,7 +211,7 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
           </table>
         </div>
         {data.history.length === 0 && data.requests.length === 0 ? (
-          <p className="mt-3 rounded-xl bg-canvas p-3 text-sm text-muted">ยังไม่มีประวัติการเปลี่ยนแปลง</p>
+          <p className="mt-3 border border-line bg-surface-muted p-3 text-sm text-muted">ยังไม่มีประวัติการเปลี่ยนแปลง</p>
         ) : null}
       </SectionCard>
     </div>

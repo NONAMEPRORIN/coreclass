@@ -4,7 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AssignmentStatusMeta } from "@/components/dashboard/status-meta";
-import { NOTIFICATION_META } from "@/lib/utils";
+import { NotificationIcon } from "@/components/notifications/notification-icon";
+import { NOTIFICATION_META, subjectColor } from "@/lib/utils";
 import type { AssignmentListItem } from "@/lib/queries/assignments";
 import type { Notification } from "@/types";
 
@@ -45,12 +46,12 @@ export function UpcomingAssignments({
               const summary = row.progress_summary;
               const rate = summary.total ? Math.round((summary.completed / summary.total) * 100) : 0;
               return (
-                <Link key={row.id} href={`/assignments/${row.id}`} className="flex items-center gap-3 py-3 transition hover:bg-canvas/60">
+                <Link key={row.id} href={`/assignments/${row.id}`} className="flex items-center gap-3 py-3 transition hover:bg-surface-muted">
                   <span
-                    className="flex size-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold"
+                    className="flex size-9 shrink-0 items-center justify-center border border-ink/20 text-[9px] font-bold"
                     style={{
-                      backgroundColor: `${row.subject?.color ?? "#6366f1"}18`,
-                      color: row.subject?.color ?? "#6366f1",
+                      backgroundColor: `${subjectColor(row.subject?.color)}18`,
+                      color: "#111111",
                     }}
                   >
                     {row.subject?.code.slice(0, 4) ?? "งาน"}
@@ -101,16 +102,18 @@ export function NotificationsPanel({ items }: { items: Notification[] }) {
               <Link
                 key={item.id}
                 href={item.link ?? "/notifications"}
-                className="flex items-start gap-2.5 rounded-xl p-2 transition hover:bg-canvas/70"
+                className="flex items-start gap-2.5 border border-transparent p-2 transition hover:border-ink/15 hover:bg-surface-muted"
               >
-                <span className="text-base">{NOTIFICATION_META[item.type].emoji}</span>
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-line bg-surface-muted">
+                  <NotificationIcon type={item.type} className="size-3.5 text-ink" />
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className={`truncate text-[13px] ${item.read_at ? "font-medium text-ink-soft" : "font-semibold text-ink"}`}>
                     {item.title}
                   </p>
                   <p className="text-[11px] text-muted">{NOTIFICATION_META[item.type].label}</p>
                 </div>
-                {!item.read_at ? <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" /> : null}
+                {!item.read_at ? <span className="mt-1.5 size-1.5 shrink-0 border border-ink bg-brand" /> : null}
               </Link>
             ))}
           </div>

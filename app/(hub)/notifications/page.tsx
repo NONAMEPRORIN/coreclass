@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ActionButton } from "@/components/ui/action-button";
+import { NotificationIcon } from "@/components/notifications/notification-icon";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
@@ -66,16 +67,16 @@ async function NotificationsView({ searchParams }: { searchParams: SearchParams 
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href="/notifications"
-          className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition ${
-            !unreadOnly ? "bg-brand text-white shadow-brand" : "border border-line bg-white text-ink-soft hover:text-brand"
+          className={`inline-flex h-10 items-center gap-1.5 rounded-md border-2 px-3.5 text-[12px] font-semibold transition ${
+            !unreadOnly ? "border-ink bg-brand text-ink" : "border-ink/25 bg-white text-ink-soft hover:border-ink"
           }`}
         >
           <Bell className="size-4" /> ทั้งหมด
         </Link>
         <Link
           href="/notifications?unread=1"
-          className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition ${
-            unreadOnly ? "bg-brand text-white shadow-brand" : "border border-line bg-white text-ink-soft hover:text-brand"
+          className={`inline-flex h-10 items-center gap-1.5 rounded-md border-2 px-3.5 text-[12px] font-semibold transition ${
+            unreadOnly ? "border-ink bg-brand text-ink" : "border-ink/25 bg-white text-ink-soft hover:border-ink"
           }`}
         >
           <BellRing className="size-4" /> ยังไม่อ่าน {result.unread > 0 ? `(${result.unread})` : ""}
@@ -85,7 +86,7 @@ async function NotificationsView({ searchParams }: { searchParams: SearchParams 
           <select
             name="type"
             defaultValue={first(params.type) ?? ""}
-            className="h-10 rounded-xl border border-line bg-white px-3 text-sm text-ink-soft"
+            className="h-10 rounded-md border-2 border-ink/45 bg-white px-3 text-[12px] text-ink-soft"
             aria-label="กรองตามประเภท"
           >
             <option value="">ทุกประเภท</option>
@@ -95,7 +96,10 @@ async function NotificationsView({ searchParams }: { searchParams: SearchParams 
               </option>
             ))}
           </select>
-          <button type="submit" className="h-10 rounded-xl bg-navy px-4 text-xs font-semibold text-white">
+          <button
+            type="submit"
+            className="h-10 rounded-md border-2 border-ink bg-ink px-4 text-[11px] font-bold text-[#FFF8E8] transition hover:bg-[#2b2b2b]"
+          >
             กรอง
           </button>
         </form>
@@ -116,21 +120,21 @@ async function NotificationsView({ searchParams }: { searchParams: SearchParams 
               return (
                 <div
                   key={notification.id}
-                  className={`flex gap-3 p-4 transition sm:p-5 ${unread ? "bg-brand-soft/40" : "hover:bg-canvas/50"}`}
+                  className={`flex gap-3 p-4 transition sm:p-5 ${unread ? "bg-brand-soft/50" : "hover:bg-surface-muted"}`}
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-sm ring-1 ring-line">
-                    {meta.emoji}
+                  <span className="flex size-9 shrink-0 items-center justify-center border-2 border-line bg-white">
+                    <NotificationIcon type={notification.type} className="size-4 text-ink-soft" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       {notification.link ? (
-                        <Link href={notification.link} className="text-sm font-semibold text-ink hover:text-brand">
+                        <Link href={notification.link} className="text-sm font-semibold text-ink hover:underline">
                           {notification.title}
                         </Link>
                       ) : (
                         <p className="text-sm font-semibold text-ink">{notification.title}</p>
                       )}
-                      {unread ? <span className="size-2 rounded-full bg-brand" aria-label="ยังไม่อ่าน" /> : null}
+                      {unread ? <span className="size-2 border border-ink bg-brand" aria-label="ยังไม่อ่าน" /> : null}
                       <Badge tone="neutral">{meta.label}</Badge>
                     </div>
                     {notification.body ? <p className="mt-1 text-[13px] leading-6 text-muted">{notification.body}</p> : null}
@@ -145,7 +149,7 @@ async function NotificationsView({ searchParams }: { searchParams: SearchParams 
                         payload={{ id: notification.id }}
                         variant="ghost"
                         size="icon"
-                        className="text-muted hover:text-brand"
+                        className="text-muted hover:text-ink"
                         icon={<CheckCheck className="size-4" />}
                         successMessage="อ่านแล้ว"
                       >

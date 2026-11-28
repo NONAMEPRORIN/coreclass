@@ -61,10 +61,10 @@ export function OfficerChangeForm({
             type="button"
             onClick={() => setKind(value)}
             className={cn(
-              "rounded-xl border px-3 py-2 text-sm font-semibold transition",
+              "rounded border-2 px-3 py-2 text-[12px] font-semibold transition",
               kind === value
-                ? "border-brand bg-brand-soft text-brand"
-                : "border-line bg-white text-ink-soft hover:border-brand/30",
+                ? "border-ink bg-brand text-ink"
+                : "border-line bg-white text-ink-soft hover:border-ink",
             )}
           >
             {value === "appoint" ? "แต่งตั้งผู้ดูแล" : "เปลี่ยนตัวผู้ดูแล"}
@@ -108,7 +108,7 @@ export function OfficerChangeForm({
           placeholder="เช่น นักเรียนย้ายห้อง / ต้องการกระจายงาน"
         />
       </Field>
-      <p className="rounded-xl bg-canvas p-3 text-xs leading-5 text-muted">
+      <p className="border border-line bg-surface-muted p-3 text-xs leading-5 text-muted">
         ผู้เสนอคำขอไม่สามารถอนุมัติคำขอของตนเองได้ และระบบจะปฏิเสธการแต่งตั้งผู้ดูแลคนที่ 4
       </p>
     </ActionModal>
@@ -138,7 +138,7 @@ export function RateProposalForm({
     >
       <input type="hidden" name="class_id" value={classId} />
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-canvas p-3">
+        <div className="border border-line bg-surface-muted p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">อัตราปัจจุบัน</p>
           <p className="mt-1 text-lg font-bold text-ink">{baht(currentRate)}</p>
         </div>
@@ -183,7 +183,7 @@ export function LedgerAdjustmentForm({ classId }: { classId: string }) {
       <Field label="เหตุผล" htmlFor="adjustment_reason" required>
         <Textarea id="adjustment_reason" name="reason" rows={3} required minLength={5} />
       </Field>
-      <p className="rounded-xl bg-canvas p-3 text-xs text-muted">
+      <p className="border border-line bg-surface-muted p-3 text-xs text-muted">
         รายการที่บันทึกแล้วจะลบไม่ได้ ต้องใช้รายการกลับรายการ (REVERSAL) เท่านั้น
       </p>
     </ActionModal>
@@ -204,7 +204,7 @@ export function ReverseLedgerForm({ entry }: { entry: { id: string; description:
       size="sm"
     >
       <input type="hidden" name="entry_id" value={entry.id} />
-      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+      <p className="border-2 border-ink/20 bg-brand-soft p-3 text-xs leading-5 text-amber-800">
         ระบบจะสร้างรายการ REVERSAL จำนวน {baht(entry.amount)} และคงรายการเดิมไว้เพื่อการตรวจสอบย้อนหลัง
       </p>
       <Field label="เหตุผลการกลับรายการ" htmlFor={`reverse-${entry.id}`} required>
@@ -228,7 +228,7 @@ export function ReconcileForm({ classId, systemBalance }: { classId: string; sys
       size="sm"
     >
       <input type="hidden" name="class_id" value={classId} />
-      <div className="rounded-xl bg-canvas p-3">
+      <div className="border border-line bg-surface-muted p-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">ยอดตามระบบ ณ ขณะนี้</p>
         <p className="mt-1 text-lg font-bold text-ink">{baht(systemBalance)}</p>
       </div>

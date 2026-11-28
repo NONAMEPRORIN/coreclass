@@ -134,7 +134,7 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
           {from || to || type ? (
             <Link
               href={`/financial-ledger/transactions?class=${context.classId}`}
-              className="text-xs font-semibold text-muted hover:text-brand"
+              className="text-xs font-semibold text-muted hover:underline"
             >
               ล้างตัวกรอง
             </Link>
@@ -150,10 +150,10 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
               from ? `&from=${from}` : ""
             }${to ? `&to=${to}` : ""}`}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+              "rounded-md border-2 px-3 py-1.5 text-xs font-semibold transition",
               type === option.value
-                ? "bg-brand text-white shadow-sm"
-                : "bg-white text-ink-soft ring-1 ring-line hover:text-brand",
+                ? "border-ink bg-brand text-ink shadow-[2px_2px_0_#111111]"
+                : "border-ink/20 bg-white text-ink-soft hover:border-ink hover:bg-brand-soft",
             )}
           >
             {option.label}
@@ -170,7 +170,7 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-4 py-2">เดือน</th>
                   <th className="px-4 py-2 text-right">รายรับ</th>
                   <th className="px-4 py-2 text-right">รายจ่าย</th>
@@ -213,7 +213,7 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-3 py-2">วันที่</th>
                   <th className="px-3 py-2">ประเภท</th>
                   <th className="px-3 py-2">รายละเอียด</th>
@@ -254,7 +254,7 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
             </table>
           </div>
         )}
-        <p className="mt-4 flex items-start gap-1.5 rounded-xl bg-canvas p-3 text-[11px] leading-5 text-muted">
+        <p className="mt-4 flex items-start gap-1.5 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
           <Wallet className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
           รายการที่ post แล้วจะไม่ถูกแก้ไขโดยตรง — การแก้ไขต้องทำผ่าน Adjustment หรือ Reversal พร้อมเหตุผลและอ้างอิงรายการเดิม
         </p>

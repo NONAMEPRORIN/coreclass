@@ -24,7 +24,7 @@ export async function saveSubject(_prev: ActionResult | null, formData: FormData
   const code = formString(formData, "code").toUpperCase();
   const description = formString(formData, "description");
   const classId = formString(formData, "class_id");
-  const color = formString(formData, "color") || "#6366f1";
+  const color = formString(formData, "color") || "#111111";
   const teacherId = user.role === "admin" ? formString(formData, "teacher_id") || null : user.id;
 
   const fieldErrors: Record<string, string> = {};

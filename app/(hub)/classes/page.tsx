@@ -44,7 +44,7 @@ async function ClassesView() {
       />
 
       {classes.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-surface shadow-card">
+        <div className="border-[3px] border-ink bg-surface">
           <EmptyState
             icon={<School className="size-6" />}
             title="ยังไม่มีห้องเรียน"
@@ -55,10 +55,10 @@ async function ClassesView() {
       ) : (
         <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {classes.map((room) => (
-            <Card key={room.id} className="group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-              <div className="flex items-start justify-between gap-2 border-b border-line bg-gradient-to-br from-brand-soft/70 to-white p-5">
+            <Card key={room.id} className="group overflow-hidden">
+              <div className="flex items-start justify-between gap-2 border-b-2 border-ink bg-surface-muted p-5">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-white text-brand shadow-sm">
+                  <span className="flex size-10 items-center justify-center border-2 border-ink bg-brand text-ink">
                     <School className="size-5" />
                   </span>
                   <div className="min-w-0">
@@ -86,26 +86,26 @@ async function ClassesView() {
                 </div>
 
                 <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl bg-canvas/80 p-2.5">
-                    <Users className="mx-auto size-4 text-sky-500" />
-                    <p className="mt-1 text-sm font-bold text-ink">{room.memberCount}</p>
-                    <p className="text-[10px] text-muted">สมาชิก</p>
+                  <div className="border border-line bg-surface-muted p-2.5">
+                    <Users className="mx-auto size-4 text-ink" />
+                    <p className="mt-1 text-sm font-bold text-ink tabular-nums">{room.memberCount}</p>
+                    <p className="text-[9.5px] text-muted">สมาชิก</p>
                   </div>
-                  <div className="rounded-xl bg-canvas/80 p-2.5">
-                    <BookOpen className="mx-auto size-4 text-violet-500" />
-                    <p className="mt-1 text-sm font-bold text-ink">{room.subjectCount}</p>
-                    <p className="text-[10px] text-muted">วิชา</p>
+                  <div className="border border-line bg-surface-muted p-2.5">
+                    <BookOpen className="mx-auto size-4 text-ink" />
+                    <p className="mt-1 text-sm font-bold text-ink tabular-nums">{room.subjectCount}</p>
+                    <p className="text-[9.5px] text-muted">วิชา</p>
                   </div>
-                  <div className="rounded-xl bg-canvas/80 p-2.5">
-                    <ClipboardList className="mx-auto size-4 text-emerald-500" />
-                    <p className="mt-1 text-sm font-bold text-ink">{room.assignmentCount}</p>
-                    <p className="text-[10px] text-muted">งาน</p>
+                  <div className="border border-line bg-surface-muted p-2.5">
+                    <ClipboardList className="mx-auto size-4 text-ink" />
+                    <p className="mt-1 text-sm font-bold text-ink tabular-nums">{room.assignmentCount}</p>
+                    <p className="text-[9.5px] text-muted">งาน</p>
                   </div>
                 </div>
 
                 <Link
                   href={`/classes/${room.id}`}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand transition hover:gap-2.5"
+                  className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold underline-offset-4 hover:underline"
                 >
                   ดูรายละเอียดห้องเรียน <ArrowUpRight className="size-3.5" />
                 </Link>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ActionButton } from "@/components/ui/action-button";
 import { TimetableForm } from "@/components/timetable/timetable-form";
 import { deleteTimetableEntry } from "@/lib/actions/timetable";
-import { DAY_NAMES, DAY_SHORT, formatTime, todayDayOfWeek } from "@/lib/utils";
+import { DAY_NAMES, DAY_SHORT, formatTime, subjectColor, todayDayOfWeek } from "@/lib/utils";
 import type { TimetableRow } from "@/types";
 
 type Room = { id: string; name: string };
@@ -42,12 +42,12 @@ export function TimetableGrid({
       .sort((a, b) => a.start_time.localeCompare(b.start_time));
 
   const renderCard = (row: TimetableRow) => {
-    const color = row.subject?.color ?? "#6366f1";
+    const color = subjectColor(row.subject?.color);
     const canManage = canManageAll || row.teacher_id === userId;
     return (
       <div
         key={row.id}
-        className="rounded-xl border border-line/80 border-l-4 bg-white p-3 shadow-sm transition hover:shadow-md"
+        className="border-2 border-l-4 border-ink bg-white p-3"
         style={{ borderLeftColor: color, backgroundColor: `${color}0a` }}
       >
         <div className="flex items-center justify-between gap-1">
@@ -95,7 +95,7 @@ export function TimetableGrid({
               confirmLabel="ลบคาบเรียน"
               variant="ghost"
               size="icon"
-              className="text-muted hover:bg-rose-50 hover:text-rose-600"
+              className="text-muted hover:bg-coral-soft hover:text-rose-700"
               icon={<span className="text-[10px] font-bold">ลบ</span>}
             >
               <span className="sr-only">ลบ</span>
@@ -124,14 +124,14 @@ export function TimetableGrid({
 
       <div className="hidden gap-3 lg:grid" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
         {days.map((day) => (
-          <div key={day} className="rounded-2xl border border-line bg-canvas/50 p-2.5">
+          <div key={day} className="border-2 border-ink bg-surface-muted p-2.5">
             <div className="mb-2 flex items-center justify-between px-1">
               <p className="text-xs font-bold text-ink">{DAY_NAMES[day]}</p>
               {day === today ? <Badge tone="brand">วันนี้</Badge> : null}
             </div>
             <div className="space-y-2">
               {byDay(day).length === 0 ? (
-                <p className="rounded-lg border border-dashed border-line py-6 text-center text-[11px] text-muted">
+                <p className="border border-dashed border-ink/30 py-6 text-center text-[11px] text-muted">
                   ไม่มีคาบเรียน
                 </p>
               ) : (
@@ -149,7 +149,7 @@ export function TimetableGrid({
         </div>
         <div className="space-y-2">
           {byDay(selectedDay).length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line py-10 text-center text-sm text-muted">ว่าง</p>
+            <p className="border-2 border-dashed border-ink/20 py-10 text-center text-sm text-muted">ว่าง</p>
           ) : (
             byDay(selectedDay).map(renderCard)
           )}

@@ -2,11 +2,11 @@ import { cn, percent } from "@/lib/utils";
 
 const TONES = {
   brand: "bg-brand",
-  emerald: "bg-emerald-500",
-  amber: "bg-amber-500",
-  sky: "bg-sky-500",
-  rose: "bg-rose-500",
-  violet: "bg-violet-500",
+  emerald: "bg-ink",
+  amber: "bg-brand",
+  sky: "bg-accent",
+  rose: "bg-coral",
+  violet: "bg-ink",
 } as const;
 
 export function Progress({
@@ -20,9 +20,9 @@ export function Progress({
 }) {
   const safe = Math.min(100, Math.max(0, value));
   return (
-    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-slate-100", className)}>
+    <div className={cn("h-2 w-full overflow-hidden border border-ink/30 bg-surface-muted", className)}>
       <div
-        className={cn("h-full rounded-full transition-all duration-500", TONES[tone])}
+        className={cn("h-full transition-all duration-500", TONES[tone])}
         style={{ width: `${safe}%` }}
       />
     </div>
@@ -35,7 +35,7 @@ export function Donut({
   size = 132,
   label,
   sublabel,
-  color = "#4f46e5",
+  color = "#111111",
 }: {
   value: number;
   total: number;
@@ -52,7 +52,7 @@ export function Donut({
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#eef0f7" strokeWidth={12} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#d6d0c3" strokeWidth={12} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -60,7 +60,7 @@ export function Donut({
           fill="none"
           stroke={color}
           strokeWidth={12}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           className="transition-all duration-700"
@@ -74,14 +74,14 @@ export function Donut({
   );
 }
 
-export function MiniBars({ values, color = "#4f46e5" }: { values: number[]; color?: string }) {
+export function MiniBars({ values, color = "#111111" }: { values: number[]; color?: string }) {
   const max = Math.max(1, ...values);
   return (
     <div className="flex h-16 items-end gap-1.5">
       {values.map((value, index) => (
         <div
           key={index}
-          className="flex-1 rounded-t-md transition-all duration-500"
+          className="flex-1 transition-all duration-500"
           style={{
             height: `${Math.max(8, (value / max) * 100)}%`,
             backgroundColor: color,

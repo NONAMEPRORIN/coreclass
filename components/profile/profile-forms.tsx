@@ -46,7 +46,7 @@ export function ProfileForm({
       </Field>
 
       {state && !state.ok ? (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+        <div className="flex items-start gap-2 border-2 border-coral bg-coral-soft p-3 text-xs text-rose-700">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           {state.message}
         </div>
@@ -85,7 +85,7 @@ export function PasswordForm() {
       </div>
 
       {state && !state.ok ? (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+        <div className="flex items-start gap-2 border-2 border-coral bg-coral-soft p-3 text-xs text-rose-700">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           {state.message}
         </div>

@@ -127,7 +127,7 @@ async function Classmates({ searchParams }: { searchParams: SearchParams }) {
 
       <ClassmateDirectory members={directory.members} />
 
-      <p className="flex items-start gap-2 rounded-xl border border-line bg-white p-4 text-[11px] leading-6 text-muted">
+      <p className="flex items-start gap-2 border border-line bg-white p-4 text-[11px] leading-6 text-muted">
         <Wallet className="mt-0.5 size-4 shrink-0 text-slate-400" />
         หน้านี้ไม่แสดงข้อมูลการชำระเงินหรือข้อมูลติดต่อส่วนบุคคลของสมาชิก — การเห็นยศพิเศษของเพื่อนร่วมห้องเป็นข้อมูลที่เปิดเผยได้ตามนโยบายของห้อง
       </p>

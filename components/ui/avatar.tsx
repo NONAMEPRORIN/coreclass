@@ -1,9 +1,9 @@
-import { avatarGradient, cn, initials } from "@/lib/utils";
+import { avatarTone, cn, initials } from "@/lib/utils";
 
 const SIZES = {
   xs: "size-7 text-[10px]",
   sm: "size-9 text-xs",
-  md: "size-11 text-sm",
+  md: "size-11 text-[13px]",
   lg: "size-16 text-lg",
   xl: "size-24 text-2xl",
 } as const;
@@ -25,7 +25,7 @@ export function Avatar({
       <img
         src={src}
         alt={name}
-        className={cn("shrink-0 rounded-full object-cover ring-2 ring-white", SIZES[size], className)}
+        className={cn("shrink-0 rounded-md border-2 border-ink object-cover", SIZES[size], className)}
       />
     );
   }
@@ -34,8 +34,8 @@ export function Avatar({
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-bold text-white ring-2 ring-white",
-        avatarGradient(name),
+        "inline-flex shrink-0 items-center justify-center rounded-md border-2 border-ink font-bold",
+        avatarTone(name),
         SIZES[size],
         className,
       )}

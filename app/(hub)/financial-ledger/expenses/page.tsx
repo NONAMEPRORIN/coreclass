@@ -114,10 +114,10 @@ async function ExpensesTransparency({ searchParams }: { searchParams: SearchPara
             key={filter.value}
             href={`/financial-ledger/expenses?class=${context.classId}${filter.value ? `&status=${filter.value}` : ""}`}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+              "rounded-md border-2 px-3 py-1.5 text-xs font-semibold transition",
               status === filter.value
-                ? "bg-brand text-white shadow-sm"
-                : "bg-white text-ink-soft ring-1 ring-line hover:text-brand",
+                ? "border-ink bg-brand text-ink shadow-[2px_2px_0_#111111]"
+                : "border-ink/20 bg-white text-ink-soft hover:border-ink hover:bg-brand-soft",
             )}
           >
             {filter.label}
@@ -143,7 +143,7 @@ async function ExpensesTransparency({ searchParams }: { searchParams: SearchPara
               <Link
                 key={expense.id}
                 href={`/financial-ledger/expenses/${expense.id}`}
-                className="group rounded-2xl border border-line bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-pop"
+                className="group border-[3px] border-ink bg-surface p-5 shadow-[2px_2px_0_#111111] transition hover:border-ink hover:shadow-[3px_3px_0_#111111]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -155,16 +155,16 @@ async function ExpensesTransparency({ searchParams }: { searchParams: SearchPara
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-muted sm:grid-cols-4">
-                  <span className="rounded-lg bg-canvas px-2 py-1">
+                  <span className="border border-line bg-surface-muted px-2 py-1">
                     ผู้ดูแล {expense.treasurer_approved}/{treasurerThreshold}
                   </span>
-                  <span className="rounded-lg bg-canvas px-2 py-1">
+                  <span className="border border-line bg-surface-muted px-2 py-1">
                     เห็นชอบ {expense.student_approved}/{requiredVotes}
                   </span>
-                  <span className="rounded-lg bg-canvas px-2 py-1">
+                  <span className="border border-line bg-surface-muted px-2 py-1">
                     โหวตแล้ว {voted}/{expense.membership_snapshot}
                   </span>
-                  <span className="rounded-lg bg-canvas px-2 py-1">
+                  <span className="border border-line bg-surface-muted px-2 py-1">
                     {expense.requires_student_vote
                       ? `${percent(expense.student_approved, expense.membership_snapshot)}%`
                       : "ไม่ต้องโหวต"}
@@ -194,7 +194,7 @@ async function ExpensesTransparency({ searchParams }: { searchParams: SearchPara
         </div>
       )}
 
-      <p className="rounded-xl border border-line bg-white p-4 text-[11px] leading-6 text-muted">
+      <p className="border border-line bg-white p-4 text-[11px] leading-6 text-muted">
         สถานะ PAID จะแสดงเฉพาะเมื่อเหรัญญิกยืนยันการจ่ายเงินจริงพร้อมหลักฐานแล้วเท่านั้น — การอนุมัติคำขอไม่ถือเป็นการจ่ายเงิน
         และระบบจะไม่สร้างรายการ EXPENSE ในบัญชีจนกว่าจะยืนยันการจ่ายจริง
       </p>

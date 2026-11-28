@@ -3,7 +3,7 @@ import { CalendarDays, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { DAY_NAMES, formatFullDate, formatTime, todayDayOfWeek } from "@/lib/utils";
+import { DAY_NAMES, formatFullDate, formatTime, subjectColor, todayDayOfWeek } from "@/lib/utils";
 import type { ScheduleItem } from "@/lib/queries/dashboard";
 
 export function WelcomeHero({
@@ -20,25 +20,23 @@ export function WelcomeHero({
   right?: React.ReactNode;
 }) {
   return (
-    <div className="hero-grid relative overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
-      <div className="absolute -right-10 -top-16 size-56 rounded-full bg-white/10 blur-2xl" />
-      <div className="absolute -bottom-20 left-1/3 size-64 rounded-full bg-violet-400/20 blur-3xl" />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <section className="relative overflow-hidden rounded-lg border-[3px] border-ink bg-brand p-5 shadow-[6px_6px_0_#111111] sm:p-7">
+      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-indigo-100 ring-1 ring-inset ring-white/20">
+          <p className="inline-flex items-center gap-1.5 border border-ink bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink">
             <Sparkles className="size-3.5" /> {eyebrow}
           </p>
-          <h1 className="mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+          <h1 className="mt-3 text-[26px] font-bold leading-[1.1] tracking-[-0.04em] text-ink sm:text-[32px]">
             {title} {name}
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-indigo-100/90">{subtitle}</p>
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-indigo-200">
+          <p className="mt-2 max-w-xl text-[13px] leading-6 text-ink/75">{subtitle}</p>
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-ink/65">
             <CalendarDays className="size-3.5" /> {formatFullDate()}
           </p>
         </div>
         {right ? <div className="shrink-0">{right}</div> : null}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -67,8 +65,8 @@ export function TodaySchedule({ items, showClass = false }: { items: ScheduleIte
             {items.map((entry) => (
               <li key={entry.id} className="relative">
                 <span
-                  className="absolute -left-[21px] top-1.5 size-2.5 rounded-full ring-4 ring-white"
-                  style={{ backgroundColor: entry.subject?.color ?? "#6366f1" }}
+                  className="absolute -left-[21px] top-1.5 size-2.5 border border-ink"
+                  style={{ backgroundColor: subjectColor(entry.subject?.color) }}
                 />
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">

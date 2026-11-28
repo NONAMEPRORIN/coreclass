@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 export type BadgeTone = "neutral" | "brand" | "success" | "warning" | "danger" | "info";
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: "bg-slate-100 text-slate-600 ring-slate-200",
-  brand: "bg-brand-soft text-brand ring-indigo-200",
-  success: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  warning: "bg-amber-50 text-amber-700 ring-amber-200",
-  danger: "bg-rose-50 text-rose-700 ring-rose-200",
-  info: "bg-sky-50 text-sky-700 ring-sky-200",
+  neutral: "border-line bg-surface-muted text-ink-soft",
+  brand: "border-ink bg-brand text-ink",
+  success: "border-ink bg-ink text-[#FFF8E8]",
+  warning: "border-ink/20 bg-brand-soft text-ink",
+  danger: "border-coral/50 bg-coral-soft text-rose-700",
+  info: "border-accent/30 bg-accent-soft text-accent",
 };
 
 export function Badge({
@@ -20,7 +20,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
+        "inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10.5px] font-bold tracking-[0.01em]",
         TONES[tone],
         className,
       )}
@@ -30,5 +30,5 @@ export function Badge({
 }
 
 export function Dot({ className }: { className?: string }) {
-  return <span className={cn("size-1.5 rounded-full", className)} />;
+  return <span className={cn("size-1.5 border border-ink", className)} />;
 }

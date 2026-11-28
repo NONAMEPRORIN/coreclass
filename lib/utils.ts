@@ -93,13 +93,13 @@ export const ROLE_META: Record<UserRole, { label: string; tone: "danger" | "info
   student: { label: "นักเรียน", tone: "neutral" },
 };
 
-export const NOTIFICATION_META: Record<NotificationType, { label: string; emoji: string }> = {
-  assignment_new: { label: "งานใหม่", emoji: "📌" },
-  assignment_updated: { label: "งานถูกแก้ไข", emoji: "✏️" },
-  assignment_due_soon: { label: "ใกล้ถึงกำหนด", emoji: "⏰" },
-  timetable_update: { label: "ตารางเรียน", emoji: "🗓️" },
-  announcement: { label: "ประกาศ", emoji: "📢" },
-  account: { label: "บัญชีผู้ใช้", emoji: "👤" },
+export const NOTIFICATION_META: Record<NotificationType, { label: string }> = {
+  assignment_new: { label: "งานใหม่" },
+  assignment_updated: { label: "งานถูกแก้ไข" },
+  assignment_due_soon: { label: "ใกล้ถึงกำหนด" },
+  timetable_update: { label: "ตารางเรียน" },
+  announcement: { label: "ประกาศ" },
+  account: { label: "บัญชีผู้ใช้" },
 };
 
 export const DAY_NAMES = ["", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
@@ -119,19 +119,47 @@ export function initials(name: string) {
   return parts.map((part) => part.charAt(0)).join("").toUpperCase() || "CH";
 }
 
-const AVATAR_GRADIENTS = [
-  "from-indigo-500 to-violet-500",
-  "from-sky-500 to-cyan-500",
-  "from-emerald-500 to-teal-500",
-  "from-amber-500 to-orange-500",
-  "from-rose-500 to-pink-500",
-  "from-fuchsia-500 to-purple-500",
+const AVATAR_TONES = [
+  "bg-brand text-ink",
+  "bg-accent text-white",
+  "bg-coral text-ink",
+  "bg-ink text-[#FFF8E8]",
+  "bg-brand-soft text-ink",
+  "bg-surface-muted text-ink",
 ];
 
-export function avatarGradient(seed: string) {
+const SUBJECT_COLOR_ALIASES: Record<string, string> = {
+  "#6366f1": "#111111",
+  "#4f46e5": "#111111",
+  "#818cf8": "#111111",
+  "#10b981": "#111111",
+  "#059669": "#111111",
+  "#14b8a6": "#111111",
+  "#0d9488": "#111111",
+  "#f59e0b": "#E0B400",
+  "#d97706": "#E0B400",
+  "#fbbf24": "#E0B400",
+  "#3b82f6": "#4D77FF",
+  "#2563eb": "#304FB0",
+  "#0ea5e9": "#4D77FF",
+  "#a855f7": "#4D77FF",
+  "#8b5cf6": "#4D77FF",
+  "#ec4899": "#FF6B6B",
+  "#db2777": "#B83D3D",
+  "#ef4444": "#FF6B6B",
+  "#dc2626": "#B83D3D",
+};
+
+/** Maps legacy subject accents onto the CLASSROOM HUB palette without touching stored data. */
+export function subjectColor(color?: string | null) {
+  if (!color) return "#111111";
+  return SUBJECT_COLOR_ALIASES[color.toLowerCase()] ?? color;
+}
+
+export function avatarTone(seed: string) {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) % 997;
-  return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
+  return AVATAR_TONES[hash % AVATAR_TONES.length];
 }
 
 /** Converts an ISO date to a value usable by <input type="datetime-local"> in the app timezone. */

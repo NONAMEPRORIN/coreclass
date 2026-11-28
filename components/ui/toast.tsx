@@ -16,10 +16,10 @@ type ToastApi = {
 
 const ToastContext = createContext<ToastApi | null>(null);
 
-const TONE_STYLES: Record<ToastTone, { icon: ReactNode; ring: string }> = {
-  success: { icon: <CheckCircle2 className="size-5 text-emerald-600" />, ring: "border-emerald-200" },
-  error: { icon: <TriangleAlert className="size-5 text-rose-600" />, ring: "border-rose-200" },
-  info: { icon: <Info className="size-5 text-indigo-600" />, ring: "border-indigo-200" },
+const TONE_STYLES: Record<ToastTone, { icon: ReactNode; tile: string }> = {
+  success: { icon: <CheckCircle2 className="size-4 text-ink" />, tile: "border-ink bg-brand" },
+  error: { icon: <TriangleAlert className="size-4 text-coral" />, tile: "border-coral/40 bg-coral-soft" },
+  info: { icon: <Info className="size-4 text-accent" />, tile: "border-accent/30 bg-accent-soft" },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -55,15 +55,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border bg-white/95 p-4 shadow-pop backdrop-blur animate-scale-in ${TONE_STYLES[toast.tone].ring}`}
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border-2 border-ink bg-white p-3.5 shadow-[4px_4px_0_#111111] animate-scale-in"
             role="status"
           >
-            <span className="mt-0.5 shrink-0">{TONE_STYLES[toast.tone].icon}</span>
-            <p className="flex-1 text-sm font-medium leading-6 text-ink">{toast.message}</p>
+            <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded border ${TONE_STYLES[toast.tone].tile}`}>
+              {TONE_STYLES[toast.tone].icon}
+            </span>
+            <p className="flex-1 text-[13px] font-medium leading-6 text-ink">{toast.message}</p>
             <button
               type="button"
               onClick={() => remove(toast.id)}
-              className="rounded-lg p-1 text-muted transition hover:bg-canvas hover:text-ink"
+              className="rounded p-1 text-muted transition hover:bg-surface-muted hover:text-ink"
               aria-label="ปิดการแจ้งเตือน"
             >
               <X className="size-4" />

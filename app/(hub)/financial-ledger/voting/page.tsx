@@ -40,7 +40,7 @@ function VoteCard({ vote }: { vote: TreasuryOpenVote }) {
   const passed = vote.student_approved >= required;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+    <div className="border-[3px] border-ink bg-surface p-4 shadow-[2px_2px_0_#111111]">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-ink">{vote.title}</h3>
@@ -60,16 +60,16 @@ function VoteCard({ vote }: { vote: TreasuryOpenVote }) {
           { label: "REJECT", value: vote.student_rejected, tone: "text-rose-700 bg-rose-50" },
           { label: "ABSTAIN", value: vote.student_abstained, tone: "text-slate-600 bg-slate-100" },
         ].map((item) => (
-          <div key={item.label} className={`rounded-lg p-2 ${item.tone}`}>
+          <div key={item.label} className={`border border-line p-2 ${item.tone}`}>
             <p className="text-[10px] font-semibold">{item.label}</p>
             <p className="text-base font-bold">{item.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-canvas">
+      <div className="mt-3 h-2 overflow-hidden border border-ink/20 bg-surface-muted">
         <div
-          className={passed ? "h-full rounded-full bg-emerald-500" : "h-full rounded-full bg-sky-500"}
+          className={passed ? "h-full bg-ink" : "h-full bg-accent"}
           style={{ width: `${Math.min(100, percent(vote.student_approved, required))}%` }}
         />
       </div>
@@ -170,7 +170,7 @@ async function Voting({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </div>
         )}
-        <p className="mt-4 flex items-start gap-1.5 rounded-xl bg-canvas p-3 text-[11px] leading-5 text-muted">
+        <p className="mt-4 flex items-start gap-1.5 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
           <Lock className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
           คะแนนของแต่ละคนถูกเก็บเป็นความลับ — ระบบแสดงเฉพาะยอดรวม APPROVE / REJECT / ABSTAIN
           และสถานะการลงคะแนนของบัญชีคุณเอง
@@ -192,7 +192,7 @@ async function Voting({ searchParams }: { searchParams: SearchParams }) {
                 <Link
                   key={vote.id}
                   href={`/financial-ledger/expenses/${vote.id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2.5 transition hover:border-brand/30 hover:bg-brand-soft/30"
+                  className="flex flex-wrap items-center justify-between gap-2 border border-line px-3 py-2.5 transition hover:border-ink hover:bg-brand-soft/30"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-ink">{vote.title}</p>

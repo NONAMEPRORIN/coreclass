@@ -17,11 +17,11 @@ export function TeacherDashboardView({ data, user }: { data: TeacherDashboard; u
         title="สวัสดี"
         subtitle={`คุณดูแล ${data.assignmentCount} งาน ใน ${data.classCount} ห้องเรียน มีนักเรียนรวม ${data.studentCount} คน — ความคืบหน้ารวมของงานที่มอบหมายอยู่ที่ ${data.completionRate}%`}
         right={
-          <div className="rounded-2xl bg-white/10 px-5 py-4 text-center backdrop-blur-sm">
-            <p className="text-3xl font-bold text-white">{data.completionRate}%</p>
-            <p className="mt-1 text-[11px] text-indigo-100">ความคืบหน้ารวม</p>
-            <div className="mt-2 h-1.5 w-32 overflow-hidden rounded-full bg-white/20">
-              <div className="h-full rounded-full bg-white" style={{ width: `${data.completionRate}%` }} />
+          <div className="border-2 border-ink bg-white px-5 py-4 text-center">
+            <p className="text-3xl font-bold tracking-[-0.05em] text-ink tabular-nums">{data.completionRate}%</p>
+            <p className="mt-1 text-[10px] font-semibold text-muted">ความคืบหน้ารวม</p>
+            <div className="mt-2 h-2 w-32 overflow-hidden border border-ink/30 bg-surface-muted">
+              <div className="h-full bg-ink" style={{ width: `${data.completionRate}%` }} />
             </div>
           </div>
         }
@@ -62,7 +62,7 @@ export function TeacherDashboardView({ data, user }: { data: TeacherDashboard; u
               data.classPerformance.map((room) => (
                 <div key={room.id}>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <Link href={`/classes/${room.id}`} className="font-semibold text-ink hover:text-brand">
+                    <Link href={`/classes/${room.id}`} className="font-semibold text-ink hover:underline">
                       {room.name}
                     </Link>
                     <span className="text-muted">

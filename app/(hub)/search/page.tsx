@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth";
 import { searchAll } from "@/lib/queries/search";
-import { ASSIGNMENT_STATUS_META, dueMeta, formatDateTime, ROLE_META } from "@/lib/utils";
+import { ASSIGNMENT_STATUS_META, dueMeta, formatDateTime, ROLE_META, subjectColor } from "@/lib/utils";
 import type { UserRole } from "@/types";
 
 export const metadata: Metadata = { title: "ค้นหา" };
@@ -36,7 +36,7 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
     <div className="space-y-6">
       <PageHeader title="ค้นหา" eyebrow="Search" description="ค้นหางาน วิชา และสมาชิกจากทุกส่วนของระบบ" />
 
-      <div className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <div className="border-[3px] border-ink bg-surface p-4 shadow-[2px_2px_0_#111111]">
         <SearchInput placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร เช่น 'คณิต' หรือ 'สมการ'…" className="w-full" />
         <p className="mt-2 text-xs text-muted">
           {q.length >= 2 ? `ผลการค้นหาสำหรับ “${q}” ทั้งหมด ${results.total} รายการ` : "พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อเริ่มค้นหา"}
@@ -54,7 +54,7 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-3 rounded-xl border border-line p-4 text-sm font-semibold text-ink-soft transition hover:border-brand/30 hover:text-brand"
+                className="flex items-center gap-3 border border-line p-4 text-sm font-semibold text-ink-soft transition hover:border-ink hover:bg-brand-soft/40"
               >
                 <item.icon className="size-5 text-brand" /> {item.label}
                 <span className="ml-auto text-xs text-muted">ไป →</span>
@@ -83,12 +83,12 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
                   const meta = ASSIGNMENT_STATUS_META[assignment.status];
                   const due = dueMeta(assignment.due_date);
                   return (
-                    <Link key={assignment.id} href={`/assignments/${assignment.id}`} className="flex items-center gap-3 py-3 hover:text-brand">
+                    <Link key={assignment.id} href={`/assignments/${assignment.id}`} className="flex items-center gap-3 py-3 transition hover:bg-surface-muted">
                       <span
                         className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
                         style={{
-                          backgroundColor: `${assignment.subject?.color ?? "#6366f1"}18`,
-                          color: assignment.subject?.color ?? "#6366f1",
+                          backgroundColor: `${subjectColor(assignment.subject?.color)}18`,
+                          color: "#111111",
                         }}
                       >
                         {assignment.subject?.code.slice(0, 4) ?? "งาน"}
@@ -119,11 +119,11 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
                   <Link
                     key={subject.id}
                     href={`/subjects/${subject.id}`}
-                    className="flex items-center gap-3 rounded-xl border border-line p-3 transition hover:border-brand/30"
+                    className="flex items-center gap-3 border border-line p-3 transition hover:border-ink"
                   >
                     <span
                       className="flex size-9 items-center justify-center rounded-lg text-[10px] font-bold"
-                      style={{ backgroundColor: `${subject.color}18`, color: subject.color }}
+                      style={{ backgroundColor: `${subjectColor(subject.color)}18`, color: "#111111" }}
                     >
                       {subject.code.slice(0, 4)}
                     </span>
@@ -147,7 +147,7 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
               </CardHeader>
               <CardContent className="divide-y divide-line/70 pt-2">
                 {results.members.map((member) => (
-                  <Link key={member.id} href={`/members/${member.id}`} className="flex items-center gap-3 py-3 hover:text-brand">
+                  <Link key={member.id} href={`/members/${member.id}`} className="flex items-center gap-3 py-3 transition hover:bg-surface-muted">
                     <Avatar name={member.full_name} src={member.avatar_url} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">{member.full_name}</p>

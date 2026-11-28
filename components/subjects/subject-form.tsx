@@ -127,8 +127,8 @@ export function SubjectForm({
               id="color"
               name="color"
               type="color"
-              defaultValue={subject?.color ?? "#6366f1"}
-              className="h-11 w-20 cursor-pointer rounded-xl border border-line bg-white p-1"
+              defaultValue={subject?.color ?? "#111111"}
+              className="h-11 w-20 cursor-pointer border border-line bg-white p-1"
             />
           </Field>
 
@@ -143,7 +143,7 @@ export function SubjectForm({
           </Field>
 
           {state && !state.ok ? (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+            <div className="flex items-start gap-2 border-2 border-coral bg-coral-soft p-3 text-xs text-rose-700">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               {state.message}
             </div>

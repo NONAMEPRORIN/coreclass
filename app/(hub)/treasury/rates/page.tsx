@@ -126,7 +126,7 @@ async function Rates({ searchParams }: { searchParams: SearchParams }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-3 py-2">อัตรา</th>
                   <th className="px-3 py-2">วันที่มีผล</th>
                   <th className="px-3 py-2">บันทึกเมื่อ</th>
@@ -161,7 +161,7 @@ function ProposalCard({
   const myVote = proposal.votes.find((vote) => vote.voter_id === viewerId)?.vote ?? null;
 
   return (
-    <div className="rounded-2xl border border-line p-4">
+    <div className="border-2 border-ink p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -186,7 +186,7 @@ function ProposalCard({
           {proposal.votes.map((vote) => (
             <li
               key={vote.voter_id}
-              className="flex items-center gap-1.5 rounded-lg bg-canvas px-2 py-1 text-[11px] text-ink-soft"
+              className="flex items-center gap-1.5 border border-line bg-surface-muted px-2 py-1 text-[11px] text-ink-soft"
             >
               <Avatar name={vote.voter?.full_name ?? "?"} size="xs" />
               {vote.voter?.full_name ?? "—"}

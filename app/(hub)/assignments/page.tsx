@@ -60,7 +60,7 @@ async function AssignmentsView({ searchParams }: { searchParams: SearchParams })
           canCreateAssignment(user) && options.subjects.length > 0 ? (
             <AssignmentForm subjects={options.subjects} />
           ) : canCreateAssignment(user) ? (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            <p className="border-2 border-ink/20 bg-brand-soft px-3 py-2 text-[11px] font-semibold text-ink">
               ยังไม่มีวิชาที่คุณสอน — สร้างวิชาก่อนมอบหมายงาน
             </p>
           ) : null

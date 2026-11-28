@@ -18,7 +18,7 @@ export function TreasurySubnav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="เมนู Class Treasury" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1.5 shadow-sm">
+    <nav aria-label="เมนู Class Treasury" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b-2 border-ink/15 px-1">
       {ITEMS.map((item) => {
         const active = item.href === "/treasury" ? pathname === item.href : pathname.startsWith(item.href);
         const Icon = item.icon;
@@ -27,8 +27,10 @@ export function TreasurySubnav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition",
-              active ? "bg-navy text-white shadow-sm" : "text-ink-soft hover:bg-canvas hover:text-brand",
+              "flex shrink-0 items-center gap-1.5 border-b-[3px] px-3 py-2.5 text-[11px] font-semibold transition",
+              active
+                ? "border-ink bg-brand/45 text-ink"
+                : "border-transparent text-muted hover:border-ink/25 hover:text-ink",
             )}
           >
             <Icon className="size-3.5" />

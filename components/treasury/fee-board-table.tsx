@@ -44,14 +44,14 @@ export function FeeBoardTable({ rows, classId }: { rows: ClassFeeBoardRow[]; cla
             onChange={(event) => setQuery(event.target.value)}
             placeholder="ค้นหาชื่อนักเรียน…"
             aria-label="ค้นหาชื่อนักเรียน"
-            className="h-11 w-full rounded-xl border border-line bg-white pl-10 pr-3 text-sm text-ink shadow-sm outline-none transition placeholder:text-muted/70 hover:border-slate-300 focus:border-brand focus:ring-4 focus:ring-brand/10"
+            className="h-11 w-full rounded-md border-2 border-ink/55 bg-white pl-10 pr-3 text-sm text-ink outline-none transition placeholder:text-muted/65 hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand"
           />
         </div>
         <select
           value={status}
           onChange={(event) => setStatus(event.target.value)}
           aria-label="กรองสถานะการชำระ"
-          className="h-11 rounded-xl border border-line bg-white px-3 pr-8 text-sm font-medium text-ink-soft shadow-sm outline-none transition hover:border-slate-300 focus:border-brand"
+          className="h-11 rounded-md border-2 border-ink/55 bg-white px-3 pr-8 text-[13px] font-semibold text-ink outline-none transition hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand"
         >
           {STATUS_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -60,10 +60,10 @@ export function FeeBoardTable({ rows, classId }: { rows: ClassFeeBoardRow[]; cla
           ))}
         </select>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted lg:ml-auto">
-          <span className="rounded-lg bg-canvas px-2.5 py-1 font-semibold text-ink-soft">
+          <span className="border border-line bg-surface-muted px-2.5 py-1 font-semibold text-ink-soft">
             {filtered.length}/{rows.length} คน
           </span>
-          <span className="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-700">
+          <span className="border border-coral/30 bg-coral-soft px-2.5 py-1 font-semibold text-rose-700">
             ค้างในมุมมองนี้ {baht(filteredOutstanding)}
           </span>
         </div>
@@ -79,7 +79,7 @@ export function FeeBoardTable({ rows, classId }: { rows: ClassFeeBoardRow[]; cla
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+              <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                 <th className="px-4 py-3">นักเรียน</th>
                 <th className="px-4 py-3">สัปดาห์ที่ชำระ</th>
                 <th className="px-4 py-3 text-right">ต้องชำระ</th>
@@ -92,7 +92,7 @@ export function FeeBoardTable({ rows, classId }: { rows: ClassFeeBoardRow[]; cla
             </thead>
             <tbody>
               {filtered.map((row) => (
-                <tr key={row.student_id} className="border-b border-line/70 last:border-0 hover:bg-canvas/40">
+                <tr key={row.student_id} className="border-b border-line/70 last:border-0 hover:bg-surface-muted">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       <Avatar name={row.full_name} src={row.avatar_url} size="xs" />

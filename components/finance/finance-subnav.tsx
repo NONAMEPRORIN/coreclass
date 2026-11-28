@@ -17,7 +17,7 @@ export function FinanceSubnav({ showPayments }: { showPayments: boolean }) {
   const items = showPayments ? [...ITEMS, { href: "/financial-ledger/my-payments", label: "การชำระของฉัน" }] : ITEMS;
 
   return (
-    <nav aria-label="เมนูย่อยการเงิน" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto rounded-2xl border border-line bg-white p-1.5 shadow-sm">
+    <nav aria-label="เมนูย่อยการเงิน" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b-2 border-ink/15 px-1">
       {items.map((item) => {
         const active = item.href === "/financial-ledger" ? pathname === item.href : pathname.startsWith(item.href);
         return (
@@ -25,8 +25,10 @@ export function FinanceSubnav({ showPayments }: { showPayments: boolean }) {
             key={item.href}
             href={item.href}
             className={cn(
-              "shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition",
-              active ? "bg-brand text-white shadow-brand" : "text-ink-soft hover:bg-canvas hover:text-brand",
+              "shrink-0 border-b-[3px] px-3 py-2.5 text-[11.5px] font-semibold transition",
+              active
+                ? "border-ink bg-brand/45 text-ink"
+                : "border-transparent text-muted hover:border-ink/25 hover:text-ink",
             )}
           >
             {item.label}

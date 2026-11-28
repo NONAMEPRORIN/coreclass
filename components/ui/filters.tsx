@@ -47,10 +47,10 @@ export function SearchInput({
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-11 w-full rounded-xl border border-line bg-white pl-10 pr-9 text-sm text-ink shadow-sm outline-none transition placeholder:text-muted/70 hover:border-slate-300 focus:border-brand focus:ring-4 focus:ring-brand/10"
+        className="h-11 w-full rounded-md border-2 border-ink/55 bg-white pl-10 pr-9 text-sm text-ink outline-none transition placeholder:text-muted/65 hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand"
       />
       {pending ? (
-        <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand" />
+        <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-ink" />
       ) : value ? (
         <button
           type="button"
@@ -102,7 +102,7 @@ export function FilterSelect({
         value={current}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          "h-11 rounded-xl border border-line bg-white px-3 pr-8 text-sm font-medium text-ink-soft shadow-sm outline-none transition hover:border-slate-300 focus:border-brand",
+          "h-11 rounded-md border-2 border-ink/55 bg-white px-3 pr-8 text-[13px] font-semibold text-ink outline-none transition hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand",
           pending && "opacity-60",
           className,
         )}

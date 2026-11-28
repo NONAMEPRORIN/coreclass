@@ -40,7 +40,7 @@ export function StatusControl({
   };
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl border border-line bg-white p-1" role="group" aria-label="สถานะงาน">
+    <div className="inline-flex items-center gap-1 border border-line bg-white p-1" role="group" aria-label="สถานะงาน">
       {ORDER.map((status) => {
         const meta = ASSIGNMENT_STATUS_META[status];
         const Icon = ICONS[status];

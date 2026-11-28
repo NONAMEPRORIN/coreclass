@@ -50,7 +50,7 @@ export function SystemRoleForm({ member, disabledReason }: { member: RoleSubject
       size="sm"
     >
       <input type="hidden" name="user_id" value={member.id} />
-      <div className="rounded-xl border border-line bg-canvas/60 p-3 text-xs leading-5 text-ink-soft">
+      <div className="border border-line bg-surface-muted p-3 text-xs leading-5 text-ink-soft">
         <p className="text-sm font-semibold text-ink">{member.full_name}</p>
         <p>บทบาทปัจจุบัน: {ROLE_LABEL[member.role]}</p>
         <p>
@@ -67,7 +67,7 @@ export function SystemRoleForm({ member, disabledReason }: { member: RoleSubject
           <option value="admin">Admin · ผู้ดูแลระบบ</option>
         </Select>
       </Field>
-      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+      <p className="border-2 border-ink/20 bg-brand-soft p-3 text-xs leading-5 text-amber-800">
         การเปลี่ยน Role มีผลทันทีเมื่อผู้ใช้รีเฟรช/ล็อกอินใหม่ และไม่เปลี่ยน Special Rank ที่ถืออยู่
         ระบบจะบันทึกผู้ดำเนินการ บทบาทเดิม บทบาทใหม่ และเหตุผลไว้ในประวัติ
       </p>
@@ -171,7 +171,7 @@ export function AppointRankForm({
         />
       </Field>
       {selected ? (
-        <p className="rounded-xl bg-canvas p-3 text-xs leading-5 text-muted">
+        <p className="border border-line bg-surface-muted p-3 text-xs leading-5 text-muted">
           {selected.description ?? "ไม่มีคำอธิบายตำแหน่ง"}
           <br />
           ระดับอำนาจ {selected.rank_level} · ผู้ดำรงตำแหน่ง {selected.holders}
@@ -196,7 +196,7 @@ export function RevokeRankForm({ assignment }: { assignment: RankAssignment }) {
       size="sm"
     >
       <input type="hidden" name="assignment_id" value={assignment.id} />
-      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+      <p className="border-2 border-ink/20 bg-brand-soft p-3 text-xs leading-5 text-amber-800">
         สิทธิ์ที่ผูกกับตำแหน่งจะถูกตัดทันที (รวมถึงสิทธิ์เข้าถึง Class Treasury หากเป็นเหรัญญิก) และประวัติเดิมจะถูกเก็บไว้
       </p>
       <Field label="เหตุผลการถอดถอน" htmlFor={`revoke-${assignment.id}`} required>
@@ -343,10 +343,10 @@ export function RankDefinitionForm({
             type="button"
             onClick={() => setActive(value)}
             className={cn(
-              "rounded-xl border px-3 py-2 text-sm font-semibold transition",
+              "rounded border-2 px-3 py-2 text-[12px] font-semibold transition",
               active === value
-                ? "border-brand bg-brand-soft text-brand"
-                : "border-line bg-white text-ink-soft hover:border-brand/30",
+                ? "border-ink bg-brand text-ink"
+                : "border-line bg-white text-ink-soft hover:border-ink",
             )}
           >
             {value ? "เปิดใช้งาน" : "ปิดใช้งาน"}
@@ -354,7 +354,7 @@ export function RankDefinitionForm({
         ))}
       </div>
       {rank?.is_system ? (
-        <p className="rounded-xl bg-canvas p-3 text-xs leading-5 text-muted">
+        <p className="border border-line bg-surface-muted p-3 text-xs leading-5 text-muted">
           <Award className="mr-1 inline size-3.5" />
           ตำแหน่งระบบ: แก้ได้เฉพาะชื่อและคำอธิบาย ส่วน Rank Level และจำนวนสูงสุดถูกล็อกตามกฎความปลอดภัย
         </p>

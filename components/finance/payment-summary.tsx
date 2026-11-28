@@ -53,12 +53,12 @@ export function StudentPaymentSummary({
 
       {showRows ? (
         board.rows.length === 0 ? (
-          <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่มีรอบการชำระเงินของคุณ</p>
+          <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ยังไม่มีรอบการชำระเงินของคุณ</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-3 py-2">สัปดาห์</th>
                   <th className="px-3 py-2">ครบกำหนด</th>
                   <th className="px-3 py-2 text-right">ต้องชำระ</th>

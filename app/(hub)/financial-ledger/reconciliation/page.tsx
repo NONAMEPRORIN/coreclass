@@ -97,7 +97,7 @@ async function Reconciliation({ searchParams }: { searchParams: SearchParams }) 
           description="ยอดตามระบบคำนวณจากรายการที่ post แล้วเท่านั้น"
         >
           {latest ? (
-            <div className="rounded-xl border border-line p-4">
+            <div className="border border-line p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-ink">ตรวจเมื่อ {formatDate(latest.checked_on)}</p>
                 <Badge tone={latest.resolved ? "success" : "warning"}>
@@ -114,7 +114,7 @@ async function Reconciliation({ searchParams }: { searchParams: SearchParams }) 
                     tone: latest.difference === 0 ? "text-emerald-700" : "text-rose-600",
                   },
                 ].map((item) => (
-                  <div key={item.label} className="rounded-lg bg-canvas p-2.5">
+                  <div key={item.label} className="border border-line bg-surface-muted p-2.5">
                     <p className="text-[10px] leading-4 text-muted">{item.label}</p>
                     <p className={`mt-0.5 text-base font-bold ${item.tone}`}>{baht(item.value)}</p>
                   </div>
@@ -132,7 +132,7 @@ async function Reconciliation({ searchParams }: { searchParams: SearchParams }) 
               description="เมื่อเหรัญญิกบันทึกผลการตรวจนับเงินสด ข้อมูลสรุปจะแสดงที่นี่"
             />
           )}
-          <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-canvas p-3 text-[11px] leading-5 text-muted">
+          <p className="mt-3 flex items-start gap-1.5 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
             หากมีผลต่าง ระบบจะแสดงสถานะอย่างเป็นกลางและติดตามการแก้ไข — ไม่เปิดเผยบันทึกภายในหรือหลักฐานส่วนตัวของผู้เกี่ยวข้อง
           </p>
@@ -140,11 +140,11 @@ async function Reconciliation({ searchParams }: { searchParams: SearchParams }) 
 
         <SectionCard title="ประวัติการตรวจสอบ" description="ย้อนหลังสูงสุด 20 ครั้ง">
           {data.rows.length === 0 ? (
-            <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่มีประวัติ</p>
+            <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ยังไม่มีประวัติ</p>
           ) : (
             <ul className="space-y-2">
               {data.rows.slice(0, 8).map((row) => (
-                <li key={row.id} className="rounded-xl border border-line px-3 py-2">
+                <li key={row.id} className="border border-line px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-ink">{formatDate(row.checked_on)}</span>
                     <Badge tone={row.difference === 0 ? "success" : row.resolved ? "info" : "warning"}>
@@ -173,7 +173,7 @@ async function Reconciliation({ searchParams }: { searchParams: SearchParams }) 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+              <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                 <th className="px-4 py-3">วันที่ตรวจ</th>
                 <th className="px-4 py-3 text-right">ยอดตามระบบ</th>
                 <th className="px-4 py-3 text-right">เงินสดที่ตรวจพบ</th>

@@ -134,21 +134,21 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
               name="q"
               defaultValue={first(params.q) ?? ""}
               placeholder="ค้นหาชื่อสมาชิก…"
-              className="h-9 w-40 rounded-lg border border-line bg-white px-2.5 text-xs text-ink outline-none focus:border-brand sm:w-52"
+              className="h-9 w-40 border border-line bg-white px-2.5 text-xs text-ink outline-none focus:border-brand sm:w-52"
             />
-            <button type="submit" className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white">
+            <button type="submit" className="rounded border-2 border-ink bg-brand px-3 py-1.5 text-xs font-bold text-ink">
               ค้นหา
             </button>
           </form>
         }
       >
         {members.length === 0 ? (
-          <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ไม่พบสมาชิกที่ตรงกับคำค้น</p>
+          <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ไม่พบสมาชิกที่ตรงกับคำค้น</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-3 py-2">สมาชิก</th>
                   <th className="px-3 py-2">System Role</th>
                   <th className="px-3 py-2">Special Rank</th>
@@ -224,7 +224,7 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
             }
           >
             {staff.length === 0 ? (
-              <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่พบบัญชีผู้ดูแลระบบหรือครู</p>
+              <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ยังไม่พบบัญชีผู้ดูแลระบบหรือครู</p>
             ) : (
               <ul className="divide-y divide-line/70">
                 {staff.map((member) => (
@@ -267,7 +267,7 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
-                  <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                  <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                     <th className="px-3 py-2">สมาชิก</th>
                     <th className="px-3 py-2">บทบาทเดิม → ใหม่</th>
                     <th className="px-3 py-2">ผู้ดำเนินการ</th>
@@ -312,13 +312,13 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
           className="lg:col-span-2"
         >
           {appointable.length === 0 ? (
-            <p className="rounded-xl bg-canvas p-4 text-sm text-muted">
+            <p className="border border-line bg-surface-muted p-4 text-sm text-muted">
               ไม่มีตำแหน่งที่คุณมีอำนาจแต่งตั้ง — ตำแหน่งที่แสดงต้องมี Rank Level มากกว่าระดับของคุณ
             </p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {appointable.map((rank) => (
-                <div key={rank.id} className="rounded-xl border border-line bg-canvas/40 p-3">
+                <div key={rank.id} className="border border-line bg-surface-muted p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-ink">{rank.name}</p>
                     <Badge tone={rankTone(rank.rank_level)}>ระดับ {rank.rank_level}</Badge>
@@ -357,7 +357,7 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
         description="ถอดถอนได้เฉพาะตำแหน่งที่ระดับอำนาจต่ำกว่าคุณ และต้องระบุเหตุผลทุกครั้ง"
       >
         {revocable.length === 0 ? (
-          <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ไม่มีตำแหน่งที่คุณสามารถถอดถอนได้ในขณะนี้</p>
+          <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ไม่มีตำแหน่งที่คุณสามารถถอดถอนได้ในขณะนี้</p>
         ) : (
           <ul className="divide-y divide-line/70">
             {revocable.map((assignment) => (
@@ -388,7 +388,7 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
       >
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {data.definitions.map((rank) => (
-            <div key={rank.id} className="rounded-xl border border-line bg-canvas/40 p-3">
+            <div key={rank.id} className="border border-line bg-surface-muted p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">{rank.name}</p>
@@ -419,7 +419,7 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+              <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                 <th className="px-3 py-2">ผู้ได้รับตำแหน่ง</th>
                 <th className="px-3 py-2">ตำแหน่ง</th>
                 <th className="px-3 py-2">ผู้แต่งตั้ง</th>
@@ -466,7 +466,7 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
         </div>
       </SectionCard>
 
-      <p className="flex items-start gap-2 rounded-xl border border-line bg-white p-4 text-xs leading-5 text-muted">
+      <p className="flex items-start gap-2 border border-line bg-white p-4 text-xs leading-5 text-muted">
         <Crown className="mt-0.5 size-4 shrink-0 text-amber-500" />
         การแต่งตั้งตำแหน่งไม่เปลี่ยน System Role — Admin และ Teacher ยังคงเป็น System Role และไม่กลายเป็นเหรัญญิกโดยอัตโนมัติ
         การเข้าถึง Class Treasury ตรวจจากตำแหน่ง TREASURER ที่ยังมีผล ณ วันปัจจุบันเท่านั้น

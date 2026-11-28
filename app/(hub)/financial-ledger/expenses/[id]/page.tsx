@@ -114,17 +114,17 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
             </div>
             <div className="p-5">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl bg-canvas p-3">
+                <div className="border border-line bg-surface-muted p-3">
                   <p className="text-[11px] text-muted">เห็นชอบ (ผู้ดูแล)</p>
                   <p className="text-lg font-bold text-emerald-700">
                     {request.treasurer_approved}/{treasurerThreshold}
                   </p>
                 </div>
-                <div className="rounded-xl bg-canvas p-3">
+                <div className="border border-line bg-surface-muted p-3">
                   <p className="text-[11px] text-muted">ไม่เห็นชอบ</p>
                   <p className="text-lg font-bold text-rose-600">{request.treasurer_rejected}</p>
                 </div>
-                <div className="rounded-xl bg-canvas p-3">
+                <div className="border border-line bg-surface-muted p-3">
                   <p className="text-[11px] text-muted">นักเรียนเห็นชอบ</p>
                   <p className="text-lg font-bold text-ink">
                     {request.student_approved}
@@ -137,7 +137,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                 </div>
               </div>
               {request.decision_note ? (
-                <p className="mt-4 rounded-xl border border-line bg-canvas/60 p-3 text-xs leading-5 text-ink-soft">
+                <p className="mt-4 border border-line bg-surface-muted p-3 text-xs leading-5 text-ink-soft">
                   {request.decision_note}
                 </p>
               ) : null}
@@ -150,13 +150,13 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
             action={<Badge tone="neutral">{request.votes.length} คนลงคะแนน</Badge>}
           >
             {request.votes.length === 0 ? (
-              <p className="rounded-xl bg-canvas p-3 text-sm text-muted">ยังไม่มีการลงคะแนน</p>
+              <p className="border border-line bg-surface-muted p-3 text-sm text-muted">ยังไม่มีการลงคะแนน</p>
             ) : (
               <ul className="space-y-2">
                 {request.votes.map((vote) => (
                   <li
                     key={vote.voter_id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 border border-line px-3 py-2"
                   >
                     <span className="flex items-center gap-2 text-sm text-ink">
                       <Avatar name={vote.voter?.full_name ?? "?"} src={vote.voter?.avatar_url} size="xs" />
@@ -174,7 +174,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
 
             {request.status === "pending_approval" && context.isOfficer ? (
               myTreasurerVote ? (
-                <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-canvas p-3 text-xs text-muted">
+                <p className="mt-3 flex items-center gap-1.5 border border-line bg-surface-muted p-3 text-xs text-muted">
                   <CheckCheck className="size-4 text-emerald-600" /> คุณลงคะแนนแล้ว (
                   {myTreasurerVote === "approve" ? "เห็นชอบ" : "ไม่เห็นชอบ"})
                 </p>
@@ -227,8 +227,8 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                   <span
                     className={
                       step.done
-                        ? "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
-                        : "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-500"
+                        ? "mt-0.5 flex size-5 shrink-0 items-center justify-center border border-ink/20 bg-brand-soft text-emerald-700"
+                        : "mt-0.5 flex size-5 shrink-0 items-center justify-center border border-ink/20 bg-surface-muted text-[10px] font-bold text-slate-500"
                     }
                   >
                     {step.done ? <CheckCheck className="size-3.5" /> : index + 1}
@@ -240,7 +240,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                 </li>
               ))}
             </ol>
-            <div className="mt-4 space-y-2 rounded-xl bg-canvas p-3 text-xs text-muted">
+            <div className="mt-4 space-y-2 border border-line bg-surface-muted p-3 text-xs text-muted">
               <p className="flex items-center gap-1.5">
                 <CalendarClock className="size-3.5" /> หมดเขตผู้ดูแล {formatDateTime(request.treasurer_deadline)}
               </p>
@@ -279,15 +279,15 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
             ) : (
               <div className="space-y-3 p-4">
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl bg-emerald-50 p-2">
+                  <div className="border border-line bg-surface-muted p-2">
                     <p className="text-[10px] text-emerald-700">เห็นชอบ</p>
                     <p className="text-base font-bold text-emerald-700">{request.student_approved}</p>
                   </div>
-                  <div className="rounded-xl bg-rose-50 p-2">
+                  <div className="border border-coral/30 bg-coral-soft p-2">
                     <p className="text-[10px] text-rose-700">ไม่เห็นชอบ</p>
                     <p className="text-base font-bold text-rose-700">{request.student_rejected}</p>
                   </div>
-                  <div className="rounded-xl bg-slate-100 p-2">
+                  <div className="border border-line bg-surface-muted p-2">
                     <p className="text-[10px] text-slate-600">งดออกเสียง</p>
                     <p className="text-base font-bold text-slate-600">{request.student_abstained}</p>
                   </div>
@@ -298,7 +298,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                 </p>
 
                 {myStudentVote ? (
-                  <p className="flex items-center gap-2 rounded-xl bg-canvas p-3 text-xs text-muted">
+                  <p className="flex items-center gap-2 border border-line bg-surface-muted p-3 text-xs text-muted">
                     คุณลงคะแนนแล้ว: <VoteBadge vote={myStudentVote} />
                   </p>
                 ) : user.role === "student" && request.status === "pending_student_vote" && iAmEligible ? (
@@ -335,10 +335,10 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                       </ActionButton>
                     </div>
                   ) : (
-                    <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-700">หมดเวลาลงคะแนนแล้ว</p>
+                    <p className="border border-ink/20 bg-brand-soft p-3 text-xs text-amber-700">หมดเวลาลงคะแนนแล้ว</p>
                   )
                 ) : (
-                  <p className="rounded-xl bg-canvas p-3 text-xs text-muted">
+                  <p className="border border-line bg-surface-muted p-3 text-xs text-muted">
                     {request.status === "pending_student_vote"
                       ? "คุณไม่มีสิทธิ์ลงคะแนนในคำขอนี้"
                       : "ยังไม่เปิดให้ลงคะแนน"}
@@ -362,7 +362,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                     {formatDate(payment.paid_on)}
                   </p>
                   <p className="text-xs text-muted">ผู้ดำเนินการ: {payment.payer?.full_name ?? "—"}</p>
-                  <p className="rounded-xl bg-canvas p-3 text-xs leading-5 text-ink-soft">
+                  <p className="border border-line bg-surface-muted p-3 text-xs leading-5 text-ink-soft">
                     หลักฐาน: {payment.proof_note ?? "—"}
                     {payment.proof_url ? (
                       <a
@@ -380,23 +380,23 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
               ) : request.status === "approved" ? (
                 context.canManage ? (
                   <>
-                    <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+                    <p className="border border-ink/20 bg-brand-soft p-3 text-xs text-amber-800">
                       อนุมัติแล้วแต่ยังไม่ได้จ่ายเงิน กรุณายืนยันการจ่ายจริงพร้อมหลักฐาน
                     </p>
                     <ExpensePaymentForm requestId={request.id} approvedAmount={request.amount} />
                   </>
                 ) : (
-                  <p className="rounded-xl bg-canvas p-3 text-xs text-muted">รอเหรัญญิกยืนยันการจ่ายเงิน</p>
+                  <p className="border border-line bg-surface-muted p-3 text-xs text-muted">รอเหรัญญิกยืนยันการจ่ายเงิน</p>
                 )
               ) : (
-                <p className="rounded-xl bg-canvas p-3 text-xs text-muted">
+                <p className="border border-line bg-surface-muted p-3 text-xs text-muted">
                   ต้องผ่านการอนุมัติครบทุกขั้นตอนก่อนจึงจะบันทึกการจ่ายเงินได้
                 </p>
               )}
             </div>
           </Card>
 
-          <div className="flex items-start gap-2 rounded-xl border border-line bg-white p-3 text-[11px] leading-5 text-muted">
+          <div className="flex items-start gap-2 border border-line bg-white p-3 text-[11px] leading-5 text-muted">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
             ระบบตรวจสิทธิ์ทุกคำสั่งที่ฐานข้อมูล ไม่สามารถข้ามขั้นตอนอนุมัติ ลงคะแนนซ้ำ หรือยืนยันการจ่ายเงินก่อนอนุมัติได้
           </div>

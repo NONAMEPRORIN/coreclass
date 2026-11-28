@@ -59,7 +59,7 @@ async function ProfileView() {
                 <Badge tone="success">ใช้งาน</Badge>
               </div>
 
-              <div className="mt-5 w-full rounded-xl bg-canvas/70 p-4 text-left">
+              <div className="mt-5 w-full border border-line bg-surface-muted p-4 text-left">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted">{user.role === "student" ? "ความคืบหน้าของฉัน" : "ความคืบหน้ารวม"}</span>
                   <span className="font-bold text-ink">{rate}%</span>
@@ -71,13 +71,13 @@ async function ProfileView() {
               </div>
 
               <div className="mt-4 w-full space-y-2 text-left text-xs">
-                <p className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+                <p className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                   <span className="flex items-center gap-1.5 text-muted">
                     <BadgeCheck className="size-3.5" /> บทบาท
                   </span>
                   <span className="font-medium text-ink">{roleMeta.label}</span>
                 </p>
-                <p className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+                <p className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                   <span className="flex items-center gap-1.5 text-muted">
                     <CalendarDays className="size-3.5" /> งานในระบบ
                   </span>
@@ -104,7 +104,7 @@ async function ProfileView() {
               </div>
             </CardHeader>
             <CardContent className="space-y-3 pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-canvas/70 px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border border-line bg-surface-muted/70 px-3 py-2 text-xs">
                 <span className="text-muted">บทบาทในระบบ</span>
                 <span className="font-medium text-ink">
                   {roleMeta.label} · {rankLevelLabel(user.role === "admin" ? 1 : user.role === "teacher" ? 2 : 100)}
@@ -168,19 +168,19 @@ async function ProfileView() {
               <CardTitle>ข้อมูลบัญชี</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-2 pt-4 text-sm sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">บทบาท</span>
                 <span className="font-medium text-ink">{roleMeta.label}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">ห้องเรียน</span>
                 <span className="font-medium text-ink">{user.className ?? "—"}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">ระดับชั้น</span>
                 <span className="font-medium text-ink">{user.gradeLevel ?? "—"}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">เขตเวลา</span>
                 <span className="font-medium text-ink">Asia/Bangkok</span>
               </div>

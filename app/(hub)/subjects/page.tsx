@@ -65,7 +65,7 @@ async function SubjectsView({ searchParams }: { searchParams: SearchParams }) {
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-surface shadow-card">
+        <div className="border-[3px] border-ink bg-surface">
           <EmptyState
             icon={<BookOpen className="size-6" />}
             title={first(params.q) ? "ไม่พบวิชาที่ค้นหา" : "ยังไม่มีรายวิชา"}

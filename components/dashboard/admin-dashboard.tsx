@@ -22,7 +22,7 @@ export function AdminDashboardView({ data, user }: { data: AdminDashboard; user:
         right={
           <Link
             href="/admin"
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand shadow-sm transition hover:bg-indigo-50"
+            className="inline-flex items-center gap-2 border-2 border-ink bg-white px-4 py-3 text-[12px] font-bold text-ink transition hover:bg-brand-soft"
           >
             <ShieldCheck className="size-4" /> ไปที่ศูนย์ควบคุม <ArrowRight className="size-4" />
           </Link>
@@ -54,7 +54,7 @@ export function AdminDashboardView({ data, user }: { data: AdminDashboard; user:
               data.classOverview.map((room) => (
                 <div key={room.id}>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <Link href={`/classes/${room.id}`} className="font-semibold text-ink hover:text-brand">
+                    <Link href={`/classes/${room.id}`} className="font-semibold text-ink hover:underline">
                       {room.name}
                     </Link>
                     <span className="text-muted">
@@ -87,7 +87,7 @@ export function AdminDashboardView({ data, user }: { data: AdminDashboard; user:
             ) : (
               data.recentActivity.slice(0, 6).map((log) => (
                 <div key={log.id} className="flex items-start gap-2">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
+                  <span className="mt-1.5 size-1.5 shrink-0 border border-ink bg-brand" />
                   <div className="min-w-0">
                     <p className="text-[12.5px] leading-5 text-ink-soft">{log.summary}</p>
                     <p className="text-[11px] text-muted">

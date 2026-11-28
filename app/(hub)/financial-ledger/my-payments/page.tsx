@@ -95,11 +95,11 @@ async function MyPayments({ searchParams }: { searchParams: SearchParams }) {
         action={<ReceiptText className="size-4 text-muted" />}
       >
         {history.payments.length === 0 ? (
-          <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่มีประวัติการชำระเงิน</p>
+          <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ยังไม่มีประวัติการชำระเงิน</p>
         ) : (
           <div className="space-y-3">
             {history.payments.map((payment) => (
-              <div key={payment.id} className="rounded-xl border border-line p-3">
+              <div key={payment.id} className="border border-line p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-ink">รับเงิน {baht(payment.amount)}</p>
                   <p className="text-[11px] text-muted">
@@ -111,7 +111,7 @@ async function MyPayments({ searchParams }: { searchParams: SearchParams }) {
                     {payment.allocations.map((allocation) => (
                       <span
                         key={allocation.charge_id}
-                        className="rounded-lg bg-canvas px-2 py-1 text-[11px] text-ink-soft"
+                        className="border border-line bg-surface-muted px-2 py-1 text-[11px] text-ink-soft"
                       >
                         สัปดาห์ที่ {allocation.week_no} · {baht(allocation.amount)}
                       </span>
@@ -125,7 +125,7 @@ async function MyPayments({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </div>
         )}
-        <p className="mt-4 flex items-start gap-1.5 rounded-xl bg-canvas p-3 text-[11px] leading-5 text-muted">
+        <p className="mt-4 flex items-start gap-1.5 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
           <Lock className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
           ข้อมูลนี้แสดงเฉพาะบัญชีของคุณ — หากพบความคลาดเคลื่อน กรุณาติดต่อเหรัญญิกของห้องโดยตรง
         </p>

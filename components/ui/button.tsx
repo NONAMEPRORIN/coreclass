@@ -6,23 +6,24 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "soft" | "dark";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition duration-200 disabled:pointer-events-none disabled:opacity-50 select-none";
+  "inline-flex select-none items-center justify-center gap-2 rounded-md font-semibold tracking-[-0.01em] transition duration-150 disabled:pointer-events-none disabled:translate-x-0 disabled:translate-y-0 disabled:opacity-45 disabled:shadow-none";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-brand text-white shadow-brand hover:bg-brand-dark active:scale-[0.985]",
+    "border-2 border-ink bg-brand text-ink shadow-[3px_3px_0_#111111] hover:bg-brand-dark hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
   secondary:
-    "border border-line bg-white text-ink-soft shadow-sm hover:border-brand/30 hover:text-brand",
-  ghost: "text-muted hover:bg-canvas hover:text-ink",
-  danger: "bg-rose-600 text-white shadow-sm hover:bg-rose-700 active:scale-[0.985]",
-  soft: "bg-brand-soft text-brand hover:bg-indigo-100",
-  dark: "bg-navy text-white shadow-sm hover:bg-slate-800",
+    "border-2 border-ink bg-white text-ink hover:bg-surface-muted active:translate-y-px",
+  ghost: "border-2 border-transparent text-ink-soft hover:border-ink/15 hover:bg-brand-soft/60 hover:text-ink",
+  danger:
+    "border-2 border-ink bg-coral text-ink shadow-[3px_3px_0_#111111] hover:bg-[#ff5252] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+  soft: "border border-ink/20 bg-brand-soft text-ink hover:border-ink/60",
+  dark: "border-2 border-ink bg-ink text-[#FFF8E8] hover:bg-[#2b2b2b]",
 };
 
 const SIZES: Record<Size, string> = {
   sm: "h-9 px-3 text-xs",
-  md: "h-10 px-4 text-sm",
-  lg: "h-12 px-6 text-[15px]",
+  md: "h-10 px-4 text-[13px]",
+  lg: "h-11 px-5 text-sm",
   icon: "size-10",
 };
 

@@ -126,8 +126,10 @@ async function FeeBoard({ searchParams }: { searchParams: SearchParams }) {
           <Link
             href={`/treasury/fees?class=${context.classId}`}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
-              !weekId ? "bg-navy text-white shadow-sm" : "bg-canvas text-ink-soft hover:bg-brand-soft hover:text-brand",
+              "rounded-md border-2 px-3 py-1.5 text-xs font-semibold transition",
+              !weekId
+                ? "border-ink bg-brand text-ink shadow-[2px_2px_0_#111111]"
+                : "border-ink/20 bg-white text-ink-soft hover:border-ink hover:bg-brand-soft",
             )}
           >
             ทุกสัปดาห์
@@ -140,10 +142,10 @@ async function FeeBoard({ searchParams }: { searchParams: SearchParams }) {
                 key={week.id}
                 href={`/treasury/fees?class=${context.classId}&week=${week.id}`}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                  "rounded-md border-2 px-3 py-1.5 text-xs font-semibold transition",
                   weekId === week.id
-                    ? "bg-navy text-white shadow-sm"
-                    : "bg-canvas text-ink-soft hover:bg-brand-soft hover:text-brand",
+                    ? "border-ink bg-brand text-ink shadow-[2px_2px_0_#111111]"
+                    : "border-ink/20 bg-white text-ink-soft hover:border-ink hover:bg-brand-soft",
                 )}
               >
                 สัปดาห์ {week.week_no}
@@ -169,7 +171,7 @@ async function FeeBoard({ searchParams }: { searchParams: SearchParams }) {
         <FeeBoardTable rows={board.rows} classId={context.classId} />
       </Card>
 
-      <p className="rounded-xl border border-line bg-white p-4 text-[11px] leading-6 text-muted">
+      <p className="border border-line bg-white p-4 text-[11px] leading-6 text-muted">
         ยอด “ต้องชำระ” คำนวณจากภาระค่าห้องที่สร้างไว้จริง · “ชำระแล้ว” มาจากการบันทึกรับเงินเท่านั้น ·
         เงินที่ยังไม่ได้รับไม่ถูกนับเป็นรายรับของกองทุน
       </p>

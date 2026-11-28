@@ -30,8 +30,8 @@ export function Pagination({
   );
 
   return (
-    <nav className="flex items-center justify-between gap-3 border-t border-line px-5 py-3" aria-label="การแบ่งหน้า">
-      <p className="text-xs font-medium text-muted">
+    <nav className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/15 px-5 py-3" aria-label="การแบ่งหน้า">
+      <p className="text-[11px] font-semibold text-muted">
         หน้า {page} จาก {pageCount}
       </p>
       <div className="flex items-center gap-1">
@@ -39,7 +39,7 @@ export function Pagination({
           href={href(Math.max(1, page - 1))}
           aria-disabled={page === 1}
           className={cn(
-            "flex size-8 items-center justify-center rounded-lg border border-line bg-white text-muted transition hover:text-brand",
+            "flex size-8 items-center justify-center rounded border border-ink/25 bg-white text-ink-soft transition hover:border-ink hover:bg-brand",
             page === 1 && "pointer-events-none opacity-40",
           )}
         >
@@ -53,10 +53,10 @@ export function Pagination({
               <Link
                 href={href(value)}
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-lg text-xs font-semibold transition",
+                  "flex size-8 items-center justify-center rounded border text-[11px] font-bold transition tabular-nums",
                   value === page
-                    ? "bg-brand text-white shadow-brand"
-                    : "border border-line bg-white text-ink-soft hover:text-brand",
+                    ? "border-ink bg-brand text-ink"
+                    : "border-ink/25 bg-white text-ink-soft hover:border-ink hover:bg-surface-muted",
                 )}
               >
                 {value}
@@ -68,7 +68,7 @@ export function Pagination({
           href={href(Math.min(pageCount, page + 1))}
           aria-disabled={page === pageCount}
           className={cn(
-            "flex size-8 items-center justify-center rounded-lg border border-line bg-white text-muted transition hover:text-brand",
+            "flex size-8 items-center justify-center rounded border border-ink/25 bg-white text-ink-soft transition hover:border-ink hover:bg-brand",
             page === pageCount && "pointer-events-none opacity-40",
           )}
         >

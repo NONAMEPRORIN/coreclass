@@ -111,7 +111,7 @@ export function GenerateWeeksForm({ classId }: { classId: string }) {
           ))}
         </Select>
       </Field>
-      <p className="rounded-xl bg-canvas p-3 text-xs leading-5 text-muted">
+      <p className="border border-line bg-surface-muted p-3 text-xs leading-5 text-muted">
         อัตราที่ใช้คืออัตราที่อนุมัติและมีผล ณ วันเริ่มรอบนั้น ๆ หากไม่มีจะใช้อัตราเริ่มต้นจากการตั้งค่ากองทุน
       </p>
     </ActionModal>
@@ -187,7 +187,7 @@ export function FeePaymentForm({
       <div className="space-y-2">
         <p className="text-[13px] font-semibold text-ink-soft">เลือกรอบสัปดาห์ที่ชำระ</p>
         {charges.length === 0 ? (
-          <p className="rounded-xl bg-canvas p-3 text-xs text-muted">
+          <p className="border border-line bg-surface-muted p-3 text-xs text-muted">
             {studentId ? "ไม่มีรอบที่ค้างชำระสำหรับนักเรียนคนนี้" : "กรุณาเลือกนักเรียนก่อน"}
           </p>
         ) : (
@@ -197,7 +197,7 @@ export function FeePaymentForm({
               return (
                 <label
                   key={charge.id}
-                  className="flex items-center gap-3 rounded-xl border border-line bg-canvas/40 px-3 py-2 text-sm"
+                  className="flex items-center gap-3 border border-line bg-surface-muted px-3 py-2 text-sm"
                 >
                   <input
                     type="checkbox"
@@ -242,7 +242,7 @@ export function FeePaymentForm({
         </Field>
       </div>
       {!allowPartial ? (
-        <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-700">
+        <p className="border border-ink/20 bg-brand-soft p-3 text-xs text-amber-700">
           ห้องนี้ยังไม่เปิดให้จ่ายบางส่วน ต้องชำระเต็มจำนวนของทุกสัปดาห์ที่เลือก
         </p>
       ) : null}
@@ -276,7 +276,7 @@ export function ChargeAdjustForm({
         size="sm"
       >
         <input type="hidden" name="charge_id" value={charge.id} />
-        <p className="rounded-xl bg-canvas p-3 text-xs leading-5 text-muted">
+        <p className="border border-line bg-surface-muted p-3 text-xs leading-5 text-muted">
           ยอดคงค้าง {baht(charge.amountDue - charge.amountPaid)} จะถูกยกเว้นพร้อมบันทึกผู้อนุมัติและเหตุผลไว้ตรวจสอบ
         </p>
         <Field label="เหตุผลการยกเว้น" htmlFor={`waive-${charge.id}`} required>
@@ -313,7 +313,7 @@ export function ChargeAdjustForm({
       <Field label="เหตุผลการปรับยอด" htmlFor={`adjust-reason-${charge.id}`} required>
         <Textarea id={`adjust-reason-${charge.id}`} name="reason" rows={3} required minLength={5} />
       </Field>
-      <p className="rounded-xl bg-canvas p-3 text-xs text-muted">
+      <p className="border border-line bg-surface-muted p-3 text-xs text-muted">
         การแก้ไขจะถูกบันทึกในประวัติ (Audit) และต้องมีผู้อนุมัติทุกครั้ง
       </p>
     </ActionModal>

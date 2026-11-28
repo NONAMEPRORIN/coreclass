@@ -86,7 +86,7 @@ async function ClassmateDetail({ params }: { params: Params }) {
             action={<Award className="size-4 text-muted" />}
           >
             {member.ranks.length === 0 ? (
-              <p className="rounded-xl bg-canvas p-4 text-sm text-muted">สมาชิกคนนี้ยังไม่ได้รับยศพิเศษ</p>
+              <p className="border border-line bg-surface-muted p-4 text-sm text-muted">สมาชิกคนนี้ยังไม่ได้รับยศพิเศษ</p>
             ) : (
               <div className="space-y-3">
                 <RankChips ranks={member.ranks} />
@@ -117,15 +117,15 @@ async function ClassmateDetail({ params }: { params: Params }) {
               <h2 className="text-sm font-semibold text-ink">ข้อมูลที่เปิดเผยได้</h2>
             </div>
             <div className="space-y-2 p-4 text-sm">
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">บทบาทในระบบ</span>
                 <span className="font-medium text-ink">{ROLE_META[member.role].label}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">สถานะบัญชี</span>
                 <span className="font-medium text-ink">{member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="flex items-center gap-1.5 text-muted">
                   <GraduationCap className="size-3.5" /> ระดับยศสูงสุด
                 </span>
@@ -136,7 +136,7 @@ async function ClassmateDetail({ params }: { params: Params }) {
             </div>
           </Card>
 
-          <div className="flex items-start gap-2 rounded-xl border border-line bg-white p-4 text-[11px] leading-6 text-muted">
+          <div className="flex items-start gap-2 border border-line bg-white p-4 text-[11px] leading-6 text-muted">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
             หน้านี้ไม่แสดงอีเมล เบอร์โทร ข้อมูลการชำระเงิน หรือคะแนนโหวตของสมาชิก — ข้อมูลเหล่านั้นถูกจำกัดสิทธิ์ที่ฐานข้อมูล
           </div>

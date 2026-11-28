@@ -31,7 +31,7 @@ export function ClassmateDirectory({ members }: { members: ClassmateProfile[] })
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-2 border-ink bg-white p-4 sm:flex-row sm:items-center">
         <div className="relative sm:max-w-xs sm:flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input
@@ -39,14 +39,14 @@ export function ClassmateDirectory({ members }: { members: ClassmateProfile[] })
             onChange={(event) => setQuery(event.target.value)}
             placeholder="ค้นหาชื่อเพื่อนร่วมห้อง…"
             aria-label="ค้นหาสมาชิกในห้อง"
-            className="h-11 w-full rounded-xl border border-line bg-white pl-10 pr-3 text-sm text-ink shadow-sm outline-none transition placeholder:text-muted/70 hover:border-slate-300 focus:border-brand focus:ring-4 focus:ring-brand/10"
+            className="h-11 w-full rounded-md border-2 border-ink/55 bg-white pl-10 pr-3 text-sm text-ink outline-none transition placeholder:text-muted/65 hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand"
           />
         </div>
         <select
           value={rankId}
           onChange={(event) => setRankId(event.target.value)}
           aria-label="กรองตามยศ"
-          className="h-11 rounded-xl border border-line bg-white px-3 pr-8 text-sm font-medium text-ink-soft shadow-sm outline-none transition hover:border-slate-300 focus:border-brand"
+          className="h-11 rounded-md border-2 border-ink/55 bg-white px-3 pr-8 text-[13px] font-semibold text-ink outline-none transition hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand"
         >
           <option value="">ทุกยศ / ตำแหน่ง</option>
           {rankOptions.map((rank) => (
@@ -61,7 +61,7 @@ export function ClassmateDirectory({ members }: { members: ClassmateProfile[] })
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white">
+        <div className="border-2 border-ink bg-white">
           <EmptyState
             icon={<Users className="size-6" />}
             title="ไม่พบสมาชิก"
@@ -74,12 +74,12 @@ export function ClassmateDirectory({ members }: { members: ClassmateProfile[] })
             <Link
               key={member.id}
               href={`/classmates/${member.id}`}
-              className="group rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-pop"
+              className="group border-[3px] border-ink bg-surface p-4 shadow-[2px_2px_0_#111111] transition hover:border-ink hover:shadow-[3px_3px_0_#111111]"
             >
               <div className="flex items-start gap-3">
                 <Avatar name={member.full_name} src={member.avatar_url} size="md" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink group-hover:text-brand">{member.full_name}</p>
+                  <p className="truncate text-sm font-semibold text-ink group-hover:underline">{member.full_name}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <Badge tone={ROLE_META[member.role].tone}>{ROLE_META[member.role].label}</Badge>
                     {member.status !== "active" ? <Badge tone="neutral">ปิดใช้งาน</Badge> : null}

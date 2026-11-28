@@ -30,9 +30,9 @@ export function MonthlyFlowChart({ months }: { months: FinanceTrendMonth[] }) {
             ].map((row) => (
               <div key={row.label} className="flex items-center gap-2">
                 <span className={`w-14 shrink-0 text-[10px] ${row.text}`}>{row.label}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-canvas">
+                <div className="h-2 flex-1 overflow-hidden border border-ink/20 bg-surface-muted">
                   <div
-                    className={`h-full rounded-full ${row.bar}`}
+                    className={`h-full ${row.bar}`}
                     style={{ width: `${Math.max((row.value / max) * 100, row.value > 0 ? 4 : 0)}%` }}
                   />
                 </div>
@@ -72,12 +72,6 @@ export function BalanceTrendChart({ months }: { months: FinanceTrendMonth[] }) {
         aria-label={`แนวโน้มยอดเงินคงเหลือ ${months.length} เดือนล่าสุด`}
         className="h-auto w-full"
       >
-        <defs>
-          <linearGradient id="finance-balance-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#6366f1" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#6366f1" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
         {[0, 0.5, 1].map((ratio) => (
           <line
             key={ratio}
@@ -85,16 +79,16 @@ export function BalanceTrendChart({ months }: { months: FinanceTrendMonth[] }) {
             x2={width - padX}
             y1={padTop + ratio * (height - padTop - padBottom)}
             y2={padTop + ratio * (height - padTop - padBottom)}
-            stroke="#e2e8f0"
+            stroke="#d6d0c3"
             strokeWidth="1"
             strokeDasharray="4 6"
           />
         ))}
-        <polygon points={area} fill="url(#finance-balance-fill)" />
+        <polygon points={area} fill="#fff2b8" />
         <polyline
           points={points}
           fill="none"
-          stroke="#6366f1"
+          stroke="#111111"
           strokeWidth="2.5"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -106,7 +100,7 @@ export function BalanceTrendChart({ months }: { months: FinanceTrendMonth[] }) {
             cy={y(month.balance)}
             r="3.5"
             fill="#ffffff"
-            stroke="#6366f1"
+            stroke="#111111"
             strokeWidth="2"
           />
         ))}
@@ -142,7 +136,7 @@ export function CollectionTrendChart({ months }: { months: FinanceTrendMonth[] }
           <div key={month.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <span className="text-[9px] text-muted">{formatTHB(month.income)}</span>
             <div
-              className="w-full max-w-10 rounded-t-md bg-sky-500/80"
+              className="w-full max-w-10 border border-ink bg-accent"
               style={{ height: `${Math.max((month.income / max) * 92, month.income > 0 ? 4 : 0)}px` }}
               title={`${monthLabel(month.month)} · ${baht(month.income)}`}
             />

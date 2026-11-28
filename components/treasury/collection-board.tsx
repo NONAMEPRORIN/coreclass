@@ -48,13 +48,13 @@ export function CollectionBoard({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="ค้นหาชื่อนักเรียน…"
           aria-label="ค้นหาชื่อนักเรียน"
-          className="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm outline-none transition placeholder:text-muted/70 hover:border-slate-300 focus:border-brand focus:ring-4 focus:ring-brand/10 lg:max-w-xs"
+          className="h-11 w-full rounded-md border-2 border-ink/55 bg-white px-3 text-sm text-ink outline-none transition placeholder:text-muted/65 hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand lg:max-w-xs"
         />
         <select
           value={status}
           onChange={(event) => setStatus(event.target.value)}
           aria-label="กรองสถานะ"
-          className="h-11 rounded-xl border border-line bg-white px-3 pr-8 text-sm font-medium text-ink-soft shadow-sm outline-none transition hover:border-slate-300 focus:border-brand"
+          className="h-11 rounded-md border-2 border-ink/55 bg-white px-3 pr-8 text-[13px] font-semibold text-ink outline-none transition hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand"
         >
           <option value="">ทุกสถานะ</option>
           <option value="paid">ชำระแล้ว</option>
@@ -64,10 +64,10 @@ export function CollectionBoard({
           <option value="waived">ยกเว้น</option>
         </select>
         <div className="flex flex-wrap gap-4 text-xs text-muted lg:ml-auto">
-          <span className="rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
+          <span className="border border-ink/20 bg-brand-soft px-2.5 py-1 font-semibold text-ink">
             เก็บได้ {baht(collected)}
           </span>
-          <span className="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-700">
+          <span className="border border-coral/30 bg-coral-soft px-2.5 py-1 font-semibold text-rose-700">
             ค้าง {baht(outstanding)}
           </span>
         </div>
@@ -83,7 +83,7 @@ export function CollectionBoard({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] text-sm">
             <thead>
-              <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+              <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                 <th className="px-4 py-3">สมาชิก</th>
                 <th className="px-4 py-3">สัปดาห์</th>
                 <th className="px-4 py-3">ต้องชำระ</th>
@@ -96,7 +96,7 @@ export function CollectionBoard({
             </thead>
             <tbody>
               {filtered.map((row) => (
-                <tr key={row.charge_id} className="border-b border-line/70 last:border-0 hover:bg-canvas/40">
+                <tr key={row.charge_id} className="border-b border-line/70 last:border-0 hover:bg-surface-muted">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       <Avatar name={row.full_name} src={row.avatar_url} size="xs" />

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowUpRight, ClipboardList, Users } from "lucide-react";
+import { ClipboardList, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { SubjectActions } from "@/components/subjects/subject-actions";
 import { canManageSubject } from "@/lib/permissions";
+import { subjectColor } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth";
 import type { SubjectRow } from "@/types";
 
@@ -21,13 +22,13 @@ export function SubjectCard({
   const canManage = canManageSubject(user, subject);
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-pop">
-      <div className="h-1.5 w-full" style={{ backgroundColor: subject.color }} />
-      <div className="p-5">
+    <div className="group relative overflow-hidden border-[3px] border-ink bg-surface transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#111111]">
+      <div className="h-1.5 w-full border-b border-ink" style={{ backgroundColor: subjectColor(subject.color) }} />
+      <div className="p-4">
         <div className="flex items-start justify-between gap-2">
           <span
-            className="flex size-11 items-center justify-center rounded-xl text-sm font-black"
-            style={{ backgroundColor: `${subject.color}18`, color: subject.color }}
+            className="flex size-10 items-center justify-center border-2 border-ink text-[11px] font-bold"
+            style={{ backgroundColor: `${subjectColor(subject.color)}18`, color: "#111111" }}
           >
             {subject.code.slice(0, 4)}
           </span>
@@ -35,7 +36,7 @@ export function SubjectCard({
         </div>
 
         <Link href={`/subjects/${subject.id}`} className="mt-3 block">
-          <h3 className="truncate text-[15px] font-semibold text-ink transition group-hover:text-brand">{subject.name}</h3>
+          <h3 className="truncate text-[15px] font-semibold text-ink transition group-hover:underline group-hover:underline-offset-4">{subject.name}</h3>
           <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-5 text-muted">{subject.description || "ยังไม่มีคำอธิบายรายวิชา"}</p>
         </Link>
 
@@ -62,13 +63,6 @@ export function SubjectCard({
           </div>
         </div>
       </div>
-      <Link
-        href={`/subjects/${subject.id}`}
-        className="absolute right-4 top-4 flex size-8 translate-x-2 items-center justify-center rounded-lg bg-white/80 text-muted opacity-0 backdrop-blur transition group-hover:translate-x-0 group-hover:opacity-100"
-        aria-label="เปิดรายละเอียดวิชา"
-      >
-        <ArrowUpRight className="size-4" />
-      </Link>
     </div>
   );
 }

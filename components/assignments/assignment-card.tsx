@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { AssignmentActions } from "@/components/assignments/assignment-actions";
 import { StatusControl } from "@/components/assignments/status-control";
-import { ASSIGNMENT_STATUS_META, dueMeta, formatDateTime, percent, truncate } from "@/lib/utils";
+import { ASSIGNMENT_STATUS_META, dueMeta, formatDateTime, percent, subjectColor, truncate } from "@/lib/utils";
 import type { UserRole } from "@/types";
 import type { AssignmentListItem } from "@/lib/queries/assignments";
 
@@ -23,13 +23,13 @@ export function AssignmentCard({
   const status = ASSIGNMENT_STATUS_META[row.my_status];
   const summary = row.progress_summary;
   const completion = percent(summary.completed, summary.total);
-  const color = row.subject?.color ?? "#6366f1";
+  const color = subjectColor(row.subject?.color);
 
   return (
-    <article className="group relative flex gap-4 border-b border-line/70 px-5 py-4 transition last:border-0 hover:bg-canvas/60">
+    <article className="group relative flex gap-4 border-b border-line/70 px-4 py-4 transition last:border-0 hover:bg-surface-muted sm:px-5">
       <div
-        className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl"
-        style={{ backgroundColor: `${color}16`, color }}
+        className="mt-0.5 flex size-10 shrink-0 items-center justify-center border-2 border-ink"
+        style={{ backgroundColor: `${color}16`, color: "#111111" }}
       >
         <BookOpen className="size-5" />
       </div>
@@ -38,7 +38,7 @@ export function AssignmentCard({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <Link href={`/assignments/${row.id}`} className="group/link inline-flex min-w-0 items-center gap-2">
-              <h3 className="truncate text-[15px] font-semibold text-ink transition group-hover/link:text-brand">
+              <h3 className="truncate text-[15px] font-semibold text-ink transition group-hover/link:underline group-hover/link:underline-offset-4">
                 {row.title}
               </h3>
               {row.my_status === "completed" && role === "student" ? (
@@ -46,19 +46,19 @@ export function AssignmentCard({
               ) : null}
             </Link>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-muted">
-              <span className="font-semibold" style={{ color }}>
+              <span className="font-semibold text-ink">
                 {row.subject?.code ?? "—"}
               </span>
-              <span className="text-slate-300">•</span>
+              <span className="text-line">•</span>
               <span>{row.subject?.name ?? "ไม่ระบุวิชา"}</span>
-              <span className="text-slate-300">•</span>
+              <span className="text-line">•</span>
               <span className="inline-flex items-center gap-1">
                 <Users className="size-3" />
                 {row.class?.name ?? "—"}
               </span>
               {row.creator ? (
                 <>
-                  <span className="text-slate-300">•</span>
+                  <span className="text-line">•</span>
                   <span>โดย {row.creator.full_name}</span>
                 </>
               ) : null}
@@ -74,12 +74,12 @@ export function AssignmentCard({
 
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${
+            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] font-semibold ${
               due.tone === "danger"
-                ? "bg-rose-50 text-rose-700 ring-rose-200"
+                ? "border-coral/50 bg-coral-soft text-rose-700"
                 : due.tone === "warning"
-                  ? "bg-amber-50 text-amber-700 ring-amber-200"
-                  : "bg-slate-50 text-slate-600 ring-slate-200"
+                  ? "border-ink/20 bg-brand-soft text-ink"
+                  : "border-line bg-surface-muted text-ink-soft"
             }`}
           >
             <CalendarClock className="size-3.5" />

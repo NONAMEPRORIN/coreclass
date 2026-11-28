@@ -7,6 +7,7 @@ import { WelcomeHero, TodaySchedule } from "@/components/dashboard/hero";
 import { NotificationsPanel, UpcomingAssignments } from "@/components/dashboard/panels";
 import type { StudentDashboard } from "@/lib/queries/dashboard";
 import type { SessionUser } from "@/lib/auth";
+import { subjectColor } from "@/lib/utils";
 
 function SubjectsCard({ subjects }: { subjects: StudentDashboard["subjects"] }) {
   return (
@@ -28,11 +29,11 @@ function SubjectsCard({ subjects }: { subjects: StudentDashboard["subjects"] }) 
             <Link
               key={subject.id}
               href="/subjects"
-              className="flex items-center gap-3 rounded-xl border border-line p-2.5 transition hover:border-brand/30 hover:bg-canvas/60"
+              className="flex items-center gap-3 border-2 border-ink/15 p-2.5 transition hover:border-ink hover:bg-brand-soft/50"
             >
               <span
-                className="flex size-8 items-center justify-center rounded-lg text-[10px] font-bold"
-                style={{ backgroundColor: `${subject.color}18`, color: subject.color }}
+                className="flex size-8 items-center justify-center border border-ink/20 text-[10px] font-bold"
+                style={{ backgroundColor: `${subjectColor(subject.color)}18`, color: "#111111" }}
               >
                 {subject.code.slice(0, 4)}
               </span>
@@ -40,7 +41,7 @@ function SubjectsCard({ subjects }: { subjects: StudentDashboard["subjects"] }) 
                 <p className="truncate text-xs font-semibold text-ink">{subject.name}</p>
                 <p className="truncate text-[10px] text-muted">{subject.teacher}</p>
               </div>
-              <BookOpen className="ml-auto size-3.5 text-slate-300" />
+              <BookOpen className="ml-auto size-3.5 text-muted" />
             </Link>
           ))
         )}
@@ -62,10 +63,10 @@ export function StudentDashboardView({ data, user }: { data: StudentDashboard; u
             : `ตอนนี้คุณทำงานเสร็จแล้ว ${data.completed} จาก ${data.assignmentCount} รายการ เยี่ยมมาก!`
         }
         right={
-          <div className="flex items-center gap-4 rounded-2xl bg-white/10 p-3 backdrop-blur-sm">
-            <Donut value={data.completed} total={Math.max(data.assignmentCount, 1)} size={92} color="#ffffff" sublabel="ความสำเร็จ" />
-            <div className="hidden text-xs text-indigo-100 sm:block">
-              <p className="font-semibold text-white">{data.assignmentCount} งานทั้งหมด</p>
+          <div className="flex items-center gap-4 border-2 border-ink bg-white p-3 shadow-[3px_3px_0_#111111]">
+            <Donut value={data.completed} total={Math.max(data.assignmentCount, 1)} size={92} color="#111111" sublabel="ความสำเร็จ" />
+            <div className="hidden text-xs text-ink sm:block">
+              <p className="font-semibold text-ink">{data.assignmentCount} งานทั้งหมด</p>
               <p className="mt-1">เสร็จแล้ว {data.completed} งาน</p>
               <p>ค้างอยู่ {data.assignmentCount - data.completed} งาน</p>
             </div>

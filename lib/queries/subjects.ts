@@ -108,5 +108,5 @@ export async function getSubjectOptions() {
 }
 
 export async function getSubjectColors() {
-  return ["#6366f1", "#f59e0b", "#10b981", "#3b82f6", "#ef4444", "#a855f7", "#14b8a6", "#ec4899"];
+  return ["#111111", "#E0B400", "#4D77FF", "#FF6B6B", "#304FB0", "#B83D3D", "#6D675A", "#F2CF35"];
 }

@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { CheckCircle2, Eye, EyeOff, Loader2, TriangleAlert } from "lucide-react";
+import { buttonStyles } from "@/components/ui/button";
 import { signUp } from "@/lib/actions/auth";
 import type { ActionResult } from "@/types";
 
 const INPUT =
-  "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm shadow-sm outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/10";
+  "h-11 w-full rounded-md border-2 border-ink/50 bg-white px-3 text-sm text-ink outline-none transition placeholder:text-muted/65 hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand";
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(signUp, null);
@@ -15,14 +16,13 @@ export function RegisterForm() {
 
   if (state?.ok) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center animate-fade-up">
-        <CheckCircle2 className="mx-auto size-10 text-emerald-600" />
-        <h2 className="mt-3 text-lg font-bold text-ink">สมัครสมาชิกสำเร็จ</h2>
-        <p className="mt-1.5 text-sm text-emerald-800">{state.message}</p>
-        <Link
-          href="/login"
-          className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white shadow-brand"
-        >
+      <div className="animate-fade-up border-[3px] border-ink bg-white p-6 text-center shadow-[6px_6px_0_#111111]">
+        <span className="mx-auto flex size-11 items-center justify-center border-2 border-ink bg-brand">
+          <CheckCircle2 className="size-5 text-ink" />
+        </span>
+        <h2 className="mt-3 text-xl font-bold text-ink">สมัครสมาชิกสำเร็จ</h2>
+        <p className="mt-1.5 text-[13px] leading-6 text-muted">{state.message}</p>
+        <Link href="/login" className={buttonStyles({ className: "mt-5" })}>
           ไปหน้าเข้าสู่ระบบ
         </Link>
       </div>
@@ -30,17 +30,18 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="animate-fade-up">
-      <h2 className="text-2xl font-bold tracking-tight text-ink">สมัครสมาชิก</h2>
-      <p className="mt-1.5 text-sm text-muted">สร้างบัญชีนักเรียนเพื่อเริ่มติดตามงานและตารางเรียน</p>
+    <div className="animate-fade-up border-[3px] border-ink bg-white p-6 shadow-[6px_6px_0_#111111] sm:p-7">
+      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Student registration</p>
+      <h2 className="mt-2 text-[26px] font-bold leading-tight tracking-[-0.04em] text-ink">สมัครสมาชิก</h2>
+      <p className="mt-1.5 text-[13px] leading-5 text-muted">สร้างบัญชีนักเรียนเพื่อเริ่มติดตามงานและตารางเรียน</p>
 
-      <div className="mt-5 rounded-xl border border-indigo-200 bg-brand-soft/60 p-3 text-xs leading-5 text-indigo-800">
+      <div className="mt-5 border-l-[3px] border-ink bg-brand-soft p-3 text-[11.5px] leading-5 text-ink">
         บัญชีที่สมัครผ่านหน้านี้จะเป็น <strong>นักเรียน</strong> โดยอัตโนมัติ
         หากต้องการบัญชีครูหรือผู้ดูแลระบบ กรุณาติดต่อผู้ดูแลสถานศึกษา
       </div>
 
       {state && !state.ok ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+        <div className="mt-4 flex items-start gap-2 border-2 border-coral bg-coral-soft p-3 text-[12px] text-rose-700">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           {state.message}
         </div>
@@ -48,14 +49,14 @@ export function RegisterForm() {
 
       <form action={formAction} className="mt-5 space-y-4">
         <div className="space-y-1.5">
-          <label htmlFor="full_name" className="text-[13px] font-semibold text-ink-soft">
+          <label htmlFor="full_name" className="text-xs font-bold text-ink">
             ชื่อ-นามสกุล
           </label>
           <input id="full_name" name="full_name" required placeholder="เช่น สมชาย ใจดี" className={INPUT} />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="email" className="text-[13px] font-semibold text-ink-soft">
+          <label htmlFor="email" className="text-xs font-bold text-ink">
             อีเมล
           </label>
           <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@school.ac.th" className={INPUT} />
@@ -63,7 +64,7 @@ export function RegisterForm() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label htmlFor="password" className="text-[13px] font-semibold text-ink-soft">
+            <label htmlFor="password" className="text-xs font-bold text-ink">
               รหัสผ่าน
             </label>
             <div className="relative">
@@ -79,7 +80,7 @@ export function RegisterForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-muted hover:bg-canvas"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-transparent p-1.5 text-muted hover:border-ink/20 hover:bg-surface-muted"
                 aria-label="แสดงรหัสผ่าน"
               >
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -87,7 +88,7 @@ export function RegisterForm() {
             </div>
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="confirm_password" className="text-[13px] font-semibold text-ink-soft">
+            <label htmlFor="confirm_password" className="text-xs font-bold text-ink">
               ยืนยันรหัสผ่าน
             </label>
             <input
@@ -106,19 +107,15 @@ export function RegisterForm() {
           รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร และประกอบด้วยตัวอักษรกับตัวเลข
         </p>
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-semibold text-white shadow-brand transition hover:bg-brand-dark disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className={buttonStyles({ className: "w-full" })}>
           {pending ? <Loader2 className="size-4 animate-spin" /> : null}
           {pending ? "กำลังสร้างบัญชี…" : "สร้างบัญชี"}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-5 border-t border-line pt-4 text-center text-[12px] text-muted">
         มีบัญชีอยู่แล้ว?{" "}
-        <Link href="/login" className="font-semibold text-brand hover:underline">
+        <Link href="/login" className="font-bold text-ink underline underline-offset-4">
           เข้าสู่ระบบ
         </Link>
       </p>

@@ -1,68 +1,71 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarCheck2, GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
+import { CalendarCheck2, GraduationCap, ShieldCheck } from "lucide-react";
+
+const FEATURES = [
+  { icon: CalendarCheck2, title: "ตารางเรียนชัดเจน", desc: "ตรวจสอบคาบเรียนและห้องเรียนได้ทันที" },
+  { icon: GraduationCap, title: "ติดตามความคืบหน้า", desc: "เห็นสถานะงานของตนเองแบบละเอียด" },
+  { icon: ShieldCheck, title: "สิทธิ์ตามบทบาท", desc: "แยกสิทธิ์ผู้ดูแล ครู และนักเรียน" },
+];
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-canvas">
-      <div className="relative hidden w-[46%] flex-col justify-between overflow-hidden p-10 text-white lg:flex xl:w-[48%]">
-        <div className="hero-grid absolute inset-0" />
-        <div className="absolute -left-24 top-1/3 size-72 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -right-16 bottom-0 size-80 rounded-full bg-violet-400/20 blur-3xl" />
-
-        <div className="relative">
-          <Link href="/" className="inline-flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-white/15 text-base font-black backdrop-blur">
-              CH
-            </span>
-            <span>
-              <span className="block text-sm font-bold tracking-[0.18em]">CLASSROOM HUB</span>
-              <span className="block text-xs text-indigo-100">ระบบจัดการงานและข้อมูลสถานศึกษา</span>
-            </span>
-          </Link>
-        </div>
-
-        <div className="relative max-w-lg">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-indigo-100 ring-1 ring-inset ring-white/20">
-            <Sparkles className="size-3.5" /> ระบบจัดการงานและข้อมูลสถานศึกษา
+      <aside className="relative hidden w-[45%] flex-col justify-between border-r-[3px] border-ink bg-brand p-8 text-ink lg:flex xl:w-[47%] xl:p-10">
+        <Link href="/" className="inline-flex items-center gap-3 self-start">
+          <span className="flex size-11 items-center justify-center border-[3px] border-ink bg-ink text-sm font-bold text-[#FFF8E8]">
+            CH
           </span>
-          <h1 className="mt-5 text-4xl font-bold leading-[1.25] tracking-tight">
+          <span>
+            <span className="block text-[13px] font-bold tracking-[0.16em]">CLASSROOM HUB</span>
+            <span className="block text-[10.5px] font-medium text-ink/65">ระบบจัดการงานและข้อมูลสถานศึกษา</span>
+          </span>
+        </Link>
+
+        <div className="max-w-lg">
+          <p className="inline-flex border-2 border-ink bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em]">
+            School workspace
+          </p>
+          <h1 className="mt-5 text-[42px] font-bold leading-[1.08] tracking-[-0.055em]">
             งาน วิชา ตารางเรียน
             <br />
             รวมไว้ในที่เดียว
           </h1>
-          <p className="mt-4 text-sm leading-7 text-indigo-100/90">
+          <p className="mt-5 max-w-md text-[13px] leading-6 text-ink/70">
             ติดตามงานที่ได้รับมอบหมาย ตรวจสอบกำหนดส่ง และอัปเดตสถานะได้แบบเรียลไทม์
-            พร้อมเครื่องมือสำหรับครูและผู้ดูแลระบบในการจัดการข้อมูลสถานศึกษาอย่างเป็นระบบ
+            พร้อมเครื่องมือสำหรับครูและผู้ดูแลระบบในการจัดการข้อมูลสถานศึกษา
           </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {[
-              { icon: CalendarCheck2, title: "ตารางเรียนชัดเจน", desc: "ตรวจสอบคาบเรียนและห้องเรียนได้ทันที" },
-              { icon: GraduationCap, title: "ติดตามความคืบหน้า", desc: "เห็นสถานะงานของตนเองแบบละเอียด" },
-              { icon: ShieldCheck, title: "สิทธิ์ตามบทบาท", desc: "แยกสิทธิ์ผู้ดูแล ครู และนักเรียน" },
-            ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-                <item.icon className="size-5 text-indigo-200" />
-                <p className="mt-2.5 text-sm font-semibold">{item.title}</p>
-                <p className="mt-1 text-xs leading-5 text-indigo-100/80">{item.desc}</p>
-              </div>
+          <ul className="mt-8 border-t-2 border-ink">
+            {FEATURES.map((item, index) => (
+              <li key={item.title} className="flex gap-3 border-b-2 border-ink/25 py-3.5">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border-2 border-ink bg-white">
+                  <item.icon className="size-4" />
+                </span>
+                <div>
+                  <p className="text-[13px] font-bold">
+                    <span className="mr-2 text-ink/45">0{index + 1}</span>
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] leading-5 text-ink/65">{item.desc}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
-        <p className="relative text-xs text-indigo-200/80">
+        <p className="text-[10.5px] font-medium text-ink/60">
           © {new Date().getFullYear() + 543} CLASSROOM HUB · ระบบจัดการงานและข้อมูลสถานศึกษา
         </p>
-      </div>
+      </aside>
 
       <div className="flex flex-1 flex-col justify-center px-5 py-10 sm:px-10 lg:px-14">
-        <div className="mx-auto w-full max-w-md">
+        <div className="mx-auto w-full max-w-[420px]">
           <Link href="/" className="mb-8 inline-flex items-center gap-3 lg:hidden">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-brand text-sm font-black text-white shadow-brand">
+            <span className="flex size-10 items-center justify-center border-2 border-ink bg-ink text-sm font-bold text-[#FFF8E8]">
               CH
             </span>
-            <span className="text-sm font-bold tracking-[0.16em] text-ink">CLASSROOM HUB</span>
+            <span className="text-[12px] font-bold tracking-[0.16em] text-ink">CLASSROOM HUB</span>
           </Link>
           {children}
         </div>

@@ -19,7 +19,7 @@ export function MemberTable({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[720px] text-left">
           <thead>
-            <tr className="border-b border-line bg-canvas/60 text-[11px] uppercase tracking-wider text-muted">
+            <tr className="border-b-2 border-ink/20 bg-surface-muted text-[10px] uppercase tracking-[0.08em] text-muted">
               <th className="px-5 py-3 font-semibold">สมาชิก</th>
               <th className="px-4 py-3 font-semibold">บทบาท</th>
               <th className="px-4 py-3 font-semibold">ห้องเรียน</th>
@@ -29,12 +29,12 @@ export function MemberTable({
           </thead>
           <tbody className="divide-y divide-line/70">
             {rows.map((member) => (
-              <tr key={member.id} className="transition hover:bg-canvas/50">
+              <tr key={member.id} className="transition hover:bg-surface-muted">
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
                     <Avatar name={member.full_name} src={member.avatar_url} size="sm" />
                     <div className="min-w-0">
-                      <Link href={`/members/${member.id}`} className="block truncate text-sm font-semibold text-ink hover:text-brand">
+                      <Link href={`/members/${member.id}`} className="block truncate text-sm font-semibold text-ink hover:underline">
                         {member.full_name}
                       </Link>
                       <p className="truncate text-[11px] text-muted">{member.email}</p>

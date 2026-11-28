@@ -15,7 +15,7 @@ import { ClassActions } from "@/components/classes/class-actions";
 import { requireUser } from "@/lib/auth";
 import { getClass, listMemberOptions } from "@/lib/queries/classes";
 import { isAdmin } from "@/lib/permissions";
-import { formatDate, ROLE_META } from "@/lib/utils";
+import { formatDate, ROLE_META, subjectColor } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
 
@@ -91,7 +91,7 @@ async function ClassDetail({ params }: { params: Params }) {
                     <div key={member.id} className="flex items-center gap-3 py-3">
                       <Avatar name={member.full_name} src={member.avatar_url} size="sm" />
                       <div className="min-w-0 flex-1">
-                        <Link href={`/members/${member.id}`} className="truncate text-sm font-medium text-ink hover:text-brand">
+                        <Link href={`/members/${member.id}`} className="truncate text-sm font-medium text-ink hover:underline">
                           {member.full_name}
                         </Link>
                         <p className="truncate text-[11px] text-muted">{member.email}</p>
@@ -121,11 +121,11 @@ async function ClassDetail({ params }: { params: Params }) {
                     <Link
                       key={subject.id}
                       href={`/subjects/${subject.id}`}
-                      className="flex items-center gap-3 rounded-xl border border-line p-3 transition hover:border-brand/30 hover:bg-canvas/60"
+                      className="flex items-center gap-3 border border-line p-3 transition hover:border-ink hover:bg-surface-muted"
                     >
                       <span
                         className="flex size-9 items-center justify-center rounded-lg text-[11px] font-bold"
-                        style={{ backgroundColor: `${subject.color}18`, color: subject.color }}
+                        style={{ backgroundColor: `${subjectColor(subject.color)}18`, color: "#111111" }}
                       >
                         {subject.code.slice(0, 4)}
                       </span>
@@ -158,17 +158,17 @@ async function ClassDetail({ params }: { params: Params }) {
                   <p className="mt-1 text-sm text-muted">ยังไม่กำหนด</p>
                 )}
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="flex items-center gap-1.5 text-muted">
                   <DoorOpen className="size-3.5" /> ห้องเรียน
                 </span>
                 <span className="font-medium text-ink">{room.room ?? "—"}</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+              <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                 <span className="text-muted">สร้างเมื่อ</span>
                 <span className="font-medium text-ink">{formatDate(room.created_at)}</span>
               </div>
-              <p className="rounded-lg bg-canvas/70 px-3 py-2 text-xs leading-6 text-ink-soft">
+              <p className="border border-line bg-surface-muted/70 px-3 py-2 text-xs leading-6 text-ink-soft">
                 {room.description || "ไม่มีคำอธิบายเพิ่มเติม"}
               </p>
               <Link href="/classes" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">

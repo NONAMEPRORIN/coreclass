@@ -177,38 +177,38 @@ async function TreasuryDashboard({ searchParams }: { searchParams: SearchParams 
             <Link
               key={section.href}
               href={section.href}
-              className="group rounded-2xl border border-line bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-pop"
+              className="group border-[3px] border-ink bg-surface p-4 transition hover:bg-brand-soft/35"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                  <Icon className="size-5" />
+                <span className="flex size-9 items-center justify-center border-2 border-ink bg-brand text-ink">
+                  <Icon className="size-4" />
                 </span>
-                <span className="text-[11px] font-semibold text-brand group-hover:underline">เปิดหน้า →</span>
+                <span className="text-[10px] font-bold underline underline-offset-4">เปิดหน้า →</span>
               </div>
-              <h3 className="mt-3 text-base font-semibold text-ink">{section.title}</h3>
-              <p className="mt-1 text-sm leading-6 text-muted">{section.description}</p>
-              <p className="mt-3 text-lg font-bold text-ink">{section.metric}</p>
-              <p className="text-[11px] text-muted">{section.hint}</p>
+              <h3 className="mt-3 text-[14px] font-bold text-ink">{section.title}</h3>
+              <p className="mt-1 text-[11.5px] leading-5 text-muted">{section.description}</p>
+              <p className="mt-3 text-base font-bold text-ink tabular-nums">{section.metric}</p>
+              <p className="text-[10.5px] text-muted">{section.hint}</p>
             </Link>
           );
         })}
 
         <Link
           href="/treasury/officers"
-          className="group rounded-2xl border border-line bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-pop"
+          className="group border-[3px] border-ink bg-surface p-4 transition hover:bg-brand-soft/35"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Users className="size-5" />
+            <span className="flex size-9 items-center justify-center border-2 border-ink bg-brand text-ink">
+              <Users className="size-4" />
             </span>
-            <span className="text-[11px] font-semibold text-brand group-hover:underline">เปิดหน้า →</span>
+            <span className="text-[10px] font-bold underline underline-offset-4">เปิดหน้า →</span>
           </div>
-          <h3 className="mt-3 text-base font-semibold text-ink">Treasurer Governance</h3>
-          <p className="mt-1 text-sm leading-6 text-muted">
+          <h3 className="mt-3 text-[14px] font-bold text-ink">Treasurer Governance</h3>
+          <p className="mt-1 text-[11.5px] leading-5 text-muted">
             ประวัติการแต่งตั้ง/ถอดถอนผู้ดูแลการเงิน และคำขอที่รอการอนุมัติ
           </p>
-          <p className="mt-3 text-lg font-bold text-ink">{summary.officer_count}/3 คน</p>
-          <p className="text-[11px] text-muted">ผู้ดูแลที่มีผลอยู่ในปัจจุบัน</p>
+          <p className="mt-3 text-base font-bold text-ink tabular-nums">{summary.officer_count}/3 คน</p>
+          <p className="text-[10.5px] text-muted">ผู้ดูแลที่มีผลอยู่ในปัจจุบัน</p>
         </Link>
       </div>
     </div>

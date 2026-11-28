@@ -94,10 +94,10 @@ async function Expenses({ searchParams }: { searchParams: SearchParams }) {
             key={filter.value}
             href={`/treasury/expenses?class=${context.classId}${filter.value ? `&status=${filter.value}` : ""}`}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+              "rounded-md border-2 px-3 py-1.5 text-xs font-semibold transition",
               status === filter.value
-                ? "bg-brand text-white shadow-sm"
-                : "bg-white text-ink-soft ring-1 ring-line hover:text-brand",
+                ? "border-ink bg-brand text-ink shadow-[2px_2px_0_#111111]"
+                : "border-ink/20 bg-white text-ink-soft hover:border-ink hover:bg-brand-soft",
             )}
           >
             {filter.label}
@@ -123,7 +123,7 @@ async function Expenses({ searchParams }: { searchParams: SearchParams }) {
             <Link
               key={expense.id}
               href={`/financial-ledger/expenses/${expense.id}`}
-              className="group rounded-2xl border border-line bg-surface p-5 shadow-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-pop"
+              className="group border-[3px] border-ink bg-surface p-5 shadow-[2px_2px_0_#111111] transition hover:border-ink hover:shadow-[3px_3px_0_#111111]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

@@ -104,14 +104,14 @@ async function Reconcile({ searchParams }: { searchParams: SearchParams }) {
         description="ระบบตรวจความเกี่ยวข้องจากวันเดียวกัน ผู้ขอคนเดียวกัน วัตถุประสงค์ใกล้เคียง หรือจำนวนเงินใกล้เคียง"
       >
         {data.alerts.length === 0 ? (
-          <div className="flex items-start gap-2 rounded-xl bg-canvas p-4 text-sm text-muted">
+          <div className="flex items-start gap-2 border border-line bg-surface-muted p-4 text-sm text-muted">
             <CheckCircle2 className="mt-0.5 size-4 text-emerald-600" />
             ไม่พบรายการที่เข้าเกณฑ์แจ้งเตือนในช่วง 90 วันที่ผ่านมา
           </div>
         ) : (
           <ul className="space-y-3">
             {data.alerts.map((alert) => (
-              <li key={`${alert.request_a}-${alert.request_b}`} className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+              <li key={`${alert.request_a}-${alert.request_b}`} className="border-2 border-ink/20 bg-brand-soft/60 p-4">
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
                   <div className="min-w-0">
@@ -150,7 +150,7 @@ async function Reconcile({ searchParams }: { searchParams: SearchParams }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-4 py-3">วันที่ตรวจ</th>
                   <th className="px-4 py-3">ผู้ตรวจ</th>
                   <th className="px-4 py-3">ยอดตามระบบ</th>

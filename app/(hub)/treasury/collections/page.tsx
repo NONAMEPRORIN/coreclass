@@ -101,10 +101,10 @@ async function Collections({ searchParams }: { searchParams: SearchParams }) {
                 key={week.id}
                 href={`/treasury/collections?class=${context.classId}&week=${week.id}`}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                  "rounded-md border-2 px-3 py-1.5 text-xs font-semibold transition",
                   data.selected?.id === week.id
-                    ? "bg-brand text-white shadow-sm"
-                    : "bg-canvas text-ink-soft hover:bg-brand-soft hover:text-brand",
+                    ? "border-ink bg-brand text-ink shadow-[2px_2px_0_#111111]"
+                    : "border-ink/20 bg-white text-ink-soft hover:border-ink hover:bg-brand-soft",
                 )}
               >
                 สัปดาห์ {week.week_no}
@@ -182,7 +182,7 @@ async function Collections({ searchParams }: { searchParams: SearchParams }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-canvas/60 text-left text-[11px] font-bold uppercase tracking-wide text-muted">
+                <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-4 py-3">นักเรียน</th>
                   <th className="px-4 py-3">จำนวน</th>
                   <th className="px-4 py-3">วันที่รับจริง</th>

@@ -69,7 +69,7 @@ async function AssignmentDetail({ params }: { params: Params }) {
               </Badge>
             </CardHeader>
             <CardContent className="space-y-5 pt-4">
-              <div className="grid gap-3 rounded-xl bg-canvas/70 p-4 sm:grid-cols-3">
+              <div className="grid gap-3 border border-line bg-surface-muted p-4 sm:grid-cols-3">
                 <div className="flex items-center gap-2">
                   <CalendarClock className="size-4 text-brand" />
                   <div>
@@ -101,7 +101,7 @@ async function AssignmentDetail({ params }: { params: Params }) {
               </div>
 
               {isStudent ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border border-line p-4">
                   <div>
                     <p className="text-sm font-semibold text-ink">สถานะของฉัน</p>
                     <p className="mt-0.5 text-xs text-muted">อัปเดตสถานะเพื่อให้ครูเห็นความคืบหน้า</p>
@@ -141,7 +141,7 @@ async function AssignmentDetail({ params }: { params: Params }) {
                           <div className="min-w-0 flex-1">
                             <Link
                               href={`/members/${item.user_id}`}
-                              className="truncate text-sm font-medium text-ink hover:text-brand"
+                              className="truncate text-sm font-medium text-ink hover:underline"
                             >
                               {item.profile?.full_name ?? "ไม่ทราบชื่อ"}
                             </Link>
@@ -170,19 +170,19 @@ async function AssignmentDetail({ params }: { params: Params }) {
                   total={1}
                   label={assignment.my_status === "completed" ? "100%" : "0%"}
                   sublabel="ความสำเร็จ"
-                  color="#10b981"
+                  color="#111111"
                 />
               ) : (
                 <Donut value={summary.completed} total={summary.total} sublabel={`จาก ${summary.total} คน`} />
               )}
               <div className="mt-4 w-full space-y-2 text-sm">
-                <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+                <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                   <span className="text-muted">สถานะ</span>
                   <Badge tone={isStudent ? ASSIGNMENT_STATUS_META[assignment.my_status].tone : "brand"}>
                     {isStudent ? ASSIGNMENT_STATUS_META[assignment.my_status].label : `${completed}% เสร็จสิ้น`}
                   </Badge>
                 </div>
-                <div className="flex items-center justify-between rounded-lg bg-canvas/70 px-3 py-2">
+                <div className="flex items-center justify-between border border-line bg-surface-muted/70 px-3 py-2">
                   <span className="text-muted">วิชา</span>
                   <span className="font-medium text-ink">{assignment.subject?.code ?? "—"}</span>
                 </div>

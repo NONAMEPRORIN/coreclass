@@ -34,20 +34,20 @@ export function SidebarContent({
   const roleMeta = ROLE_META[user.role];
 
   return (
-    <div className="flex h-full flex-col bg-gradient-to-b from-[#151735] via-[#12142e] to-[#0d0f24] text-slate-300">
-      <div className="flex items-center gap-3 px-5 py-5">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-black text-white shadow-brand">
+    <div className="flex h-full flex-col border-r-[3px] border-ink bg-canvas text-ink">
+      <div className="flex items-center gap-3 border-b-2 border-ink px-4 py-4">
+        <span className="flex size-10 shrink-0 items-center justify-center border-2 border-ink bg-ink text-sm font-bold text-[#FFF8E8]">
           CH
         </span>
         <div className="min-w-0">
-          <p className="text-[13px] font-bold tracking-[0.16em] text-white">CLASSROOM HUB</p>
-          <p className="text-[11px] text-slate-400">ระบบจัดการสถานศึกษา</p>
+          <p className="truncate text-[12px] font-bold tracking-[0.14em] text-ink">CLASSROOM HUB</p>
+          <p className="truncate text-[10px] text-muted">ระบบจัดการสถานศึกษา</p>
         </div>
         {mobile ? (
           <button
             type="button"
             onClick={onNavigate}
-            className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-white/10"
+            className="ml-auto rounded border border-ink/20 p-1.5 text-ink-soft hover:border-ink hover:bg-brand"
             aria-label="ปิดเมนู"
           >
             <X className="size-4" />
@@ -55,10 +55,10 @@ export function SidebarContent({
         ) : null}
       </div>
 
-      <nav className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4">
+      <nav className="no-scrollbar flex-1 overflow-y-auto px-2.5 pb-4 pt-3">
         {sections.map((section) => (
           <div key={section.title} className="mb-4">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+            <p className="px-2.5 pb-1.5 text-[9.5px] font-bold uppercase tracking-[0.18em] text-muted">
               {section.title}
             </p>
             <ul className="space-y-0.5">
@@ -71,24 +71,16 @@ export function SidebarContent({
                       href={item.href}
                       onClick={onNavigate}
                       className={cn(
-                        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition",
+                        "group flex items-center gap-2.5 rounded px-2.5 py-2 text-[13px] transition",
                         active
-                          ? "bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                          : "text-slate-400 hover:bg-white/5 hover:text-white",
+                          ? "border-2 border-ink bg-brand font-bold text-ink shadow-[2px_2px_0_#111111]"
+                          : "border-2 border-transparent font-medium text-ink-soft hover:border-ink/15 hover:bg-white hover:text-ink",
                       )}
                     >
-                      {active ? (
-                        <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-indigo-400 to-violet-400" />
-                      ) : null}
-                      <Icon
-                        className={cn(
-                          "size-[18px] shrink-0",
-                          active ? "text-indigo-300" : "text-slate-500 group-hover:text-slate-300",
-                        )}
-                      />
+                      <Icon className={cn("size-4 shrink-0", active ? "text-ink" : "text-muted group-hover:text-ink")} />
                       <span className="truncate">{item.label}</span>
                       {item.href === "/notifications" && unreadCount > 0 ? (
-                        <span className="ml-auto rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="ml-auto rounded border border-ink bg-coral px-1.5 py-0.5 text-[9px] font-bold text-ink">
                           {unreadCount > 9 ? "9+" : unreadCount}
                         </span>
                       ) : null}
@@ -101,8 +93,8 @@ export function SidebarContent({
         ))}
       </nav>
 
-      <div className="border-t border-white/10 p-3">
-        <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+      <div className="border-t-2 border-ink p-2.5">
+        <p className="px-2 pb-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-muted">
           {roleMeta.label}
           {user.className ? ` · ${user.className}` : ""}
         </p>
@@ -110,21 +102,21 @@ export function SidebarContent({
           <button
             type="button"
             onClick={() => setProfileOpen((open) => !open)}
-            className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition hover:bg-white/5"
+            className="flex w-full items-center gap-2.5 rounded border-2 border-ink/15 bg-white p-2 text-left transition hover:border-ink"
           >
-            <Avatar name={user.fullName} src={user.avatarUrl} size="sm" className="ring-white/20" />
+            <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-semibold text-white">{user.fullName}</span>
-              <span className="block truncate text-[11px] text-slate-400">{user.email}</span>
+              <span className="block truncate text-[12.5px] font-bold text-ink">{user.fullName}</span>
+              <span className="block truncate text-[10.5px] text-muted">{user.email}</span>
             </span>
-            <ChevronDown className={cn("size-4 text-slate-500 transition", profileOpen && "rotate-180")} />
+            <ChevronDown className={cn("size-3.5 text-muted transition", profileOpen && "rotate-180")} />
           </button>
           {profileOpen ? (
-            <div className="absolute bottom-[calc(100%+8px)] left-0 right-0 overflow-hidden rounded-xl border border-white/10 bg-[#191c3d] p-1.5 shadow-pop animate-scale-in">
+            <div className="absolute bottom-[calc(100%+8px)] left-0 right-0 overflow-hidden rounded-md border-2 border-ink bg-white p-1.5 shadow-[4px_4px_0_#111111] animate-scale-in">
               <Link
                 href="/profile"
                 onClick={onNavigate}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                className="flex items-center gap-2 rounded px-2.5 py-2 text-[12px] font-semibold text-ink-soft hover:bg-brand-soft hover:text-ink"
               >
                 <Settings2 className="size-3.5" /> ตั้งค่าโปรไฟล์
               </Link>
@@ -132,7 +124,7 @@ export function SidebarContent({
                 type="button"
                 onClick={onSignOut}
                 disabled={pending}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10"
+                className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-[12px] font-semibold text-rose-700 hover:bg-coral-soft"
               >
                 <LogOut className="size-3.5" /> {pending ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
               </button>

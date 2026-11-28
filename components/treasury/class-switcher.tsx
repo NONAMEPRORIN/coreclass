@@ -17,7 +17,7 @@ export function TreasuryClassSwitcher({
   if (classes.length <= 1) return null;
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 shadow-sm">
+    <div className="flex h-10 items-center gap-2 rounded-md border-2 border-ink bg-white px-2.5">
       <School className="size-4 text-muted" />
       <label htmlFor="treasury-class" className="sr-only">
         เลือกห้องเรียน
@@ -32,7 +32,7 @@ export function TreasuryClassSwitcher({
           next.delete("week");
           router.push(`${pathname}${next.toString() ? `?${next.toString()}` : ""}`);
         }}
-        className="h-8 rounded-lg border-0 bg-transparent pr-6 text-sm font-semibold text-ink outline-none"
+        className="h-8 max-w-[180px] rounded border-0 bg-transparent pr-5 text-[12px] font-semibold text-ink outline-none"
       >
         {classes.map((room) => (
           <option key={room.id} value={room.id}>

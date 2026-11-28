@@ -21,13 +21,13 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { StatCard } from "@/components/ui/stat-card";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { AnnouncementForm } from "@/components/admin/announcement-form";
 import { requireAdmin } from "@/lib/auth";
 import { getDashboardData } from "@/lib/queries/dashboard";
-import { dueMeta, formatDateTime, formatRelative } from "@/lib/utils";
+import { dueMeta, formatDateTime, formatRelative, subjectColor } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "ศูนย์ควบคุมผู้ดูแลระบบ" };
 
@@ -58,10 +58,7 @@ async function AdminView() {
             <ButtonLink href="/admin/ranks" variant="secondary" size="md">
               <Award className="size-4" /> ตำแหน่งและสิทธิ์
             </ButtonLink>
-            <Link
-              href="/members"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink-soft shadow-sm transition hover:text-brand"
-            >
+            <Link href="/members" className={buttonStyles({ variant: "secondary", size: "md" })}>
               <Users className="size-4" /> จัดการสมาชิก
             </Link>
           </div>
@@ -98,10 +95,10 @@ async function AdminView() {
             ) : (
               <div className="space-y-3">
                 {data.classOverview.map((room) => (
-                  <div key={room.id} className="rounded-xl border border-line p-3">
+                  <div key={room.id} className="border border-line p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="flex size-9 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                        <span className="flex size-9 items-center justify-center border border-ink/20 bg-brand-soft text-ink">
                           <School className="size-4" />
                         </span>
                         <div>
@@ -119,7 +116,7 @@ async function AdminView() {
                           />
                         </div>
                         <span className="w-10 text-right text-xs font-bold text-ink">{room.completionRate}%</span>
-                        <Link href={`/classes/${room.id}`} className="text-muted hover:text-brand" aria-label={`ดูห้อง ${room.name}`}>
+                        <Link href={`/classes/${room.id}`} className="text-muted transition hover:bg-brand-soft hover:text-ink" aria-label={`ดูห้อง ${room.name}`}>
                           <ArrowUpRight className="size-4" />
                         </Link>
                       </div>
@@ -142,7 +139,7 @@ async function AdminView() {
               { label: "งานที่มอบหมาย", value: `${data.counts.assignments}`, icon: ClipboardList },
               { label: "รายวิชา", value: `${data.counts.subjects}`, icon: BookOpen },
             ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between rounded-xl bg-canvas/70 px-3 py-2.5">
+              <div key={item.label} className="flex items-center justify-between border border-line bg-surface-muted px-3 py-2.5">
                 <span className="flex items-center gap-2 text-xs text-muted">
                   <item.icon className="size-4 text-brand" /> {item.label}
                 </span>
@@ -151,7 +148,7 @@ async function AdminView() {
             ))}
             <Link
               href="/admin/activity"
-              className="flex items-center justify-between rounded-xl border border-line px-3 py-2.5 text-xs font-semibold text-brand transition hover:bg-brand-soft/50"
+              className="flex items-center justify-between border-2 border-ink/15 px-3 py-2.5 text-xs font-semibold text-ink transition hover:border-ink hover:bg-brand-soft/50"
             >
               <span className="flex items-center gap-2">
                 <History className="size-4" /> ดูบันทึกกิจกรรมทั้งหมด
@@ -179,12 +176,12 @@ async function AdminView() {
                 {data.upcoming.map((assignment) => {
                   const due = dueMeta(assignment.due_date);
                   return (
-                    <Link key={assignment.id} href={`/assignments/${assignment.id}`} className="flex items-center gap-3 py-3 hover:text-brand">
+                    <Link key={assignment.id} href={`/assignments/${assignment.id}`} className="flex items-center gap-3 py-3 transition hover:bg-surface-muted">
                       <span
-                        className="flex size-9 items-center justify-center rounded-lg text-[10px] font-bold"
+                        className="flex size-9 items-center justify-center border border-ink/20 text-[10px] font-bold"
                         style={{
-                          backgroundColor: `${assignment.subject?.color ?? "#6366f1"}18`,
-                          color: assignment.subject?.color ?? "#6366f1",
+                          backgroundColor: `${subjectColor(assignment.subject?.color)}18`,
+                          color: "#111111",
                         }}
                       >
                         {assignment.subject?.code.slice(0, 4)}

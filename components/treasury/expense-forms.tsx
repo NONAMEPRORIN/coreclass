@@ -66,7 +66,7 @@ export function CreateExpenseForm({
           minLength={5}
         />
       </Field>
-      <p className="rounded-xl bg-canvas p-3 text-xs leading-5 text-muted">
+      <p className="border border-line bg-surface-muted p-3 text-xs leading-5 text-muted">
         การอนุมัติคำขอไม่เท่ากับการจ่ายเงินจริง ผู้ดูแลการเงินต้องยืนยันการจ่ายเงินแยกอีกขั้นตอนพร้อมหลักฐาน
       </p>
     </ActionModal>

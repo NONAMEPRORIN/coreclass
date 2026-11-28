@@ -161,8 +161,10 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
                 key={option}
                 href={`/financial-ledger?class=${context.classId}&range=${option}`}
                 className={cn(
-                  "rounded-lg px-2.5 py-1 text-[11px] font-semibold transition",
-                  range === option ? "bg-brand text-white" : "text-muted hover:bg-canvas hover:text-brand",
+                  "rounded border px-2.5 py-1 text-[10.5px] font-bold transition",
+                  range === option
+                    ? "border-ink bg-brand text-ink"
+                    : "border-transparent text-muted hover:border-ink/20 hover:bg-surface-muted hover:text-ink",
                 )}
               >
                 {option} เดือน
@@ -208,37 +210,37 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
             </Link>
           }
         >
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 border border-line sm:grid-cols-4">
             {[
-              { label: "รอผู้ดูแลอนุมัติ", value: expenses.stats.pending_approval, tone: "text-amber-700" },
-              { label: "รอโหวตนักเรียน", value: expenses.stats.pending_vote, tone: "text-sky-700" },
-              { label: "อนุมัติแล้วยังไม่จ่าย", value: expenses.stats.approved_unpaid, tone: "text-violet-700" },
-              { label: "จ่ายเงินจริงแล้ว", value: expenses.stats.paid, tone: "text-emerald-700" },
+              { label: "รอผู้ดูแลอนุมัติ", value: expenses.stats.pending_approval },
+              { label: "รอโหวตนักเรียน", value: expenses.stats.pending_vote },
+              { label: "อนุมัติแล้วยังไม่จ่าย", value: expenses.stats.approved_unpaid },
+              { label: "จ่ายเงินจริงแล้ว", value: expenses.stats.paid },
             ].map((item) => (
-              <div key={item.label} className="rounded-xl bg-canvas p-3">
-                <p className="text-[10px] leading-4 text-muted">{item.label}</p>
-                <p className={`mt-0.5 text-xl font-bold ${item.tone}`}>{item.value}</p>
+              <div key={item.label} className="border-b border-r border-line p-3 last:border-r-0">
+                <p className="text-[9.5px] leading-4 text-muted">{item.label}</p>
+                <p className="mt-1 text-xl font-bold text-ink tabular-nums">{item.value}</p>
               </div>
             ))}
           </div>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-lg bg-canvas px-2.5 py-1 text-ink-soft">
+          <div className="mt-4 flex flex-wrap gap-1.5 text-[10.5px]">
+            <span className="border border-line bg-surface-muted px-2.5 py-1 text-ink-soft">
               ยอดที่ขอทั้งหมด {baht(expenses.stats.requested_amount)}
             </span>
-            <span className="rounded-lg bg-canvas px-2.5 py-1 text-ink-soft">
+            <span className="border border-line bg-surface-muted px-2.5 py-1 text-ink-soft">
               อนุมัติแล้วยังไม่จ่าย {baht(expenses.stats.approved_unpaid_amount)}
             </span>
-            <span className="rounded-lg bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
+            <span className="border border-ink bg-ink px-2.5 py-1 font-semibold text-[#FFF8E8]">
               จ่ายจริง {baht(expenses.stats.paid_amount)}
             </span>
             {expenses.stats.rejected > 0 ? (
-              <span className="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-700">
+              <span className="border border-coral/50 bg-coral-soft px-2.5 py-1 font-semibold text-rose-700">
                 ไม่ผ่าน {expenses.stats.rejected}
               </span>
             ) : null}
           </div>
-          <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-5 text-muted">
-            <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+          <p className="mt-3 flex items-start gap-1.5 text-[10.5px] leading-5 text-muted">
+            <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-ink" />
             ระบบจะนับเป็นรายจ่ายก็ต่อเมื่อเหรัญญิกยืนยันการจ่ายเงินจริงพร้อมหลักฐานแล้วเท่านั้น
           </p>
         </SectionCard>
@@ -253,13 +255,13 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
           }
         >
           {votes.open.length === 0 ? (
-            <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่มีรายการที่เปิดให้โหวต</p>
+            <p className="border border-line bg-surface-muted p-4 text-[12px] text-muted">ยังไม่มีรายการที่เปิดให้โหวต</p>
           ) : (
             <ul className="space-y-3">
               {votes.open.slice(0, 3).map((vote) => {
                 const required = Math.floor(vote.membership_snapshot / 2) + 1;
                 return (
-                  <li key={vote.id} className="rounded-xl border border-line p-3">
+                  <li key={vote.id} className="border border-line p-3">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-ink">{vote.title}</p>
                       <span className="shrink-0 text-sm font-bold text-ink">{baht(vote.amount)}</span>
@@ -268,9 +270,9 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
                       ผู้มีสิทธิ์ {vote.membership_snapshot} คน · เห็นชอบ {vote.student_approved}/{required} · ไม่เห็นชอบ{" "}
                       {vote.student_rejected} · งดออกเสียง {vote.student_abstained}
                     </p>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-canvas">
+                    <div className="mt-2 h-2 overflow-hidden border border-ink/25 bg-surface-muted">
                       <div
-                        className="h-full rounded-full bg-emerald-500"
+                        className="h-full bg-brand"
                         style={{ width: `${Math.min(100, percent(vote.student_approved, required))}%` }}
                       />
                     </div>
@@ -314,7 +316,7 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
         {isStudent && data.myBoard ? (
           <StudentPaymentSummary history={{ board: data.myBoard, payments: [] }} rowLimit={4} />
         ) : (
-          <p className="rounded-xl bg-canvas p-4 text-sm leading-6 text-muted">
+          <p className="border border-line bg-surface-muted p-4 text-[12px] leading-6 text-muted">
             ข้อมูลการชำระเงินรายบุคคลจะแสดงเฉพาะเจ้าของบัญชี (นักเรียน) — ครูและผู้ดูแลระบบเห็นเฉพาะยอดรวมของห้อง
             และไม่สามารถเข้าถึงรายชื่อผู้ค้างชำระได้
           </p>
@@ -333,9 +335,9 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
         >
           {reconciliation.latest ? (
             <>
-              <div className="rounded-xl border border-line p-4">
+              <div className="border border-line p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-ink">
+                  <p className="text-[12.5px] font-semibold text-ink">
                     ตรวจล่าสุด {formatDate(reconciliation.latest.checked_on)}
                   </p>
                   <Badge tone={reconciliation.latest.resolved ? "success" : "warning"}>
@@ -352,9 +354,9 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
                       tone: reconciliation.latest.difference === 0 ? "text-emerald-700" : "text-rose-600",
                     },
                   ].map((item) => (
-                    <div key={item.label} className="rounded-lg bg-canvas p-2">
-                      <p className="text-[10px] leading-4 text-muted">{item.label}</p>
-                      <p className={`mt-0.5 text-sm font-bold ${item.tone}`}>{baht(item.value)}</p>
+                    <div key={item.label} className="border border-line bg-surface-muted p-2">
+                      <p className="text-[9.5px] leading-4 text-muted">{item.label}</p>
+                      <p className={`mt-0.5 text-[12px] font-bold tabular-nums ${item.tone}`}>{baht(item.value)}</p>
                     </div>
                   ))}
                 </div>
@@ -363,14 +365,14 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
                 </p>
               </div>
               {reconciliation.unresolved > 0 ? (
-                <p className="mt-3 rounded-xl bg-amber-50 p-3 text-[11px] leading-5 text-amber-800">
+                <p className="mt-3 border border-ink/20 bg-brand-soft p-3 text-[10.5px] leading-5 text-ink">
                   มีผลต่างที่ยังอยู่ระหว่างการตรวจสอบ {reconciliation.unresolved} รายการ — ข้อมูลนี้เป็นสถานะการตรวจสอบ
                   ยังไม่ใช่ข้อสรุปว่าเกิดความผิดปกติ
                 </p>
               ) : null}
             </>
           ) : (
-            <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่มีการบันทึกผลการตรวจสอบยอดเงิน</p>
+            <p className="border border-line bg-surface-muted p-4 text-[12px] text-muted">ยังไม่มีการบันทึกผลการตรวจสอบยอดเงิน</p>
           )}
           {context.canManage ? (
             <Link
@@ -392,7 +394,7 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
           }
         >
           {data.entries.length === 0 ? (
-            <p className="rounded-xl bg-canvas p-4 text-sm text-muted">ยังไม่มีรายการบัญชี</p>
+            <p className="border border-line bg-surface-muted p-4 text-[12px] text-muted">ยังไม่มีรายการบัญชี</p>
           ) : (
             <ul className="divide-y divide-line/70">
               {data.entries.slice(0, 6).map((entry) => (
@@ -423,8 +425,8 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
         </SectionCard>
       </div>
 
-      <div className="flex items-start gap-2 rounded-xl border border-line bg-white p-4 text-xs leading-6 text-muted">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+      <div className="flex items-start gap-2 border-2 border-ink/15 bg-white p-4 text-[10.5px] leading-5 text-muted">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ink" />
         กฎบัญชีที่ระบบยึดถือ: Opening Balance + Posted Income − Posted Expenses + Posted Adjustments ·
         เงินที่ยังไม่ได้รับไม่ใช่รายรับ · ใบขอเบิกที่ยังไม่จ่ายไม่ใช่รายจ่าย · ทุกการแก้ไขต้องมีประวัติและอ้างอิงรายการเดิม
       </div>

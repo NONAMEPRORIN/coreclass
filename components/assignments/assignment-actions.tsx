@@ -23,7 +23,7 @@ export function AssignmentActions({
     <div className="flex items-center gap-0.5">
       <Link
         href={`/assignments/${assignment.id}`}
-        className="flex size-9 items-center justify-center rounded-lg text-muted transition hover:bg-canvas hover:text-brand"
+        className="flex size-9 items-center justify-center rounded-lg text-muted transition hover:bg-brand-soft hover:text-ink"
         aria-label="ดูรายละเอียด"
         title="ดูรายละเอียด"
       >

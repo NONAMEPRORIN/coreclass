@@ -96,7 +96,7 @@ export function ActionModal({
         <form onSubmit={submit} className="space-y-4">
           {children}
           {error ? (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+            <div className="flex items-start gap-2 border-2 border-coral bg-coral-soft p-3 text-xs text-rose-700">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               {error}
             </div>
@@ -128,7 +128,7 @@ export function CheckboxField({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="flex items-start gap-3 rounded-xl border border-line bg-canvas/40 p-3">
+    <label className="flex items-start gap-3 border border-line bg-surface-muted p-3">
       <input
         type="checkbox"
         name={name}

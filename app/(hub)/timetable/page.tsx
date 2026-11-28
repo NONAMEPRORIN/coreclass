@@ -128,7 +128,7 @@ async function TimetableView({ searchParams }: { searchParams: SearchParams }) {
             { title: "ครูผู้สอนซ้อนทับ", desc: "ครูหนึ่งคนไม่สามารถสอนสองห้องพร้อมกันได้" },
             { title: "ห้องเรียนทางกายภาพ", desc: "ตรวจสอบห้อง 101, Lab 1 และห้องอื่น ๆ ไม่ให้ชนกัน" },
           ].map((item) => (
-            <div key={item.title} className="rounded-xl border border-line bg-canvas/60 p-4">
+            <div key={item.title} className="border border-line bg-surface-muted p-4">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                 <ShieldCheck className="size-4 text-emerald-500" /> {item.title}
               </p>
