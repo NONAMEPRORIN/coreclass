@@ -1,6 +1,11 @@
-import type { Announcement, Assignment, Subject, TimetableEntry, UserRole } from "@/types";
+import type { Announcement, Assignment, PermissionKey, Subject, TimetableEntry, UserRole } from "@/types";
 
-export type Actor = { id: string; role: UserRole; classId: string | null };
+export type Actor = {
+  id: string;
+  role: UserRole;
+  classId: string | null;
+  permissions?: string[];
+};
 
 export function isAdmin(actor: Actor) {
   return actor.role === "admin";
@@ -8,6 +13,23 @@ export function isAdmin(actor: Actor) {
 
 export function isStaff(actor: Actor) {
   return actor.role === "admin" || actor.role === "teacher";
+}
+
+export function isSchoolStaff(actor: Actor) {
+  return isStaff(actor) || actor.role === "school_staff";
+}
+
+export function isVendor(actor: Actor) {
+  return actor.role === "canteen_vendor";
+}
+
+export function isStudent(actor: Actor) {
+  return actor.role === "student";
+}
+
+/** Admin implicitly holds every permission; everyone else must have an explicit grant. */
+export function hasPermission(actor: Actor, permission: PermissionKey | string) {
+  return isAdmin(actor) || Boolean(actor.permissions?.includes(permission));
 }
 
 export function canCreateAssignment(actor: Actor) {

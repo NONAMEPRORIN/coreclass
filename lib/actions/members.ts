@@ -22,6 +22,7 @@ export async function saveMember(_prev: ActionResult | null, formData: FormData)
   const role = formString(formData, "role");
   const status = formString(formData, "status");
   const classId = formString(formData, "class_id") || null;
+  const effectiveClassId = role === "student" ? classId : null;
 
   const fieldErrors: Record<string, string> = {};
   if (!id) fieldErrors.id = "ไม่พบสมาชิก";
@@ -58,14 +59,14 @@ export async function saveMember(_prev: ActionResult | null, formData: FormData)
 
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: fullName, role, status, class_id: classId })
+    .update({ full_name: fullName, role, status, class_id: effectiveClassId })
     .eq("id", id);
 
   if (error) return { ok: false, message: error.message };
 
   // ensure the student has progress rows for every assignment in the new class
-  if (role === "student" && classId) {
-    const { data: assignments } = await supabase.from("assignments").select("id").eq("class_id", classId);
+  if (role === "student" && effectiveClassId) {
+    const { data: assignments } = await supabase.from("assignments").select("id").eq("class_id", effectiveClassId);
     if (assignments?.length) {
       await supabase.from("assignment_progress").upsert(
         assignments.map((assignment) => ({
@@ -81,7 +82,7 @@ export async function saveMember(_prev: ActionResult | null, formData: FormData)
   const changes: string[] = [];
   if (existing.role !== role) changes.push(`บทบาทเป็น ${role}`);
   if (existing.status !== status) changes.push(status === "active" ? "เปิดใช้งานบัญชี" : "ปิดใช้งานบัญชี");
-  if (existing.class_id !== classId) changes.push("ปรับเปลี่ยนห้องเรียน");
+  if (existing.class_id !== effectiveClassId) changes.push("ปรับเปลี่ยนห้องเรียน");
 
   await notifyUsers(supabase, [id], {
     title: "ข้อมูลบัญชีของคุณถูกปรับปรุง",

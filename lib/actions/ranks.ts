@@ -10,7 +10,13 @@ import type { ActionResult } from "@/types";
 type RankClient = Awaited<ReturnType<typeof createClient>>;
 type RpcResult = { error: { message: string } | null };
 
-const ROLE_LABEL = { admin: "ผู้ดูแลระบบ", teacher: "ครูผู้สอน", student: "นักเรียน" } as const;
+const ROLE_LABEL = {
+  admin: "ผู้ดูแลระบบ",
+  teacher: "ครูผู้สอน",
+  student: "นักเรียน",
+  school_staff: "เจ้าหน้าที่โรงเรียน",
+  canteen_vendor: "ผู้ค้าโรงอาหาร",
+} as const;
 
 function revalidateRanks() {
   [

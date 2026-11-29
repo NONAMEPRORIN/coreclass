@@ -57,6 +57,14 @@ async function ProfileView() {
                 <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
                 {user.className ? <span className="text-xs text-muted">ห้อง {user.className}</span> : null}
               </div>
+              {user.studentId ? (
+                <p className="mt-2 text-xs text-muted">
+                  รหัสนักเรียน <span className="font-mono font-semibold text-ink">{user.studentId}</span> ·{" "}
+                  <Link href="/student-id" className="font-semibold text-ink underline underline-offset-4">
+                    เปิดบัตร QR
+                  </Link>
+                </p>
+              ) : null}
 
               <div className="mt-5 w-full border border-line bg-surface-muted p-4 text-left">
                 <div className="flex items-center justify-between text-xs">

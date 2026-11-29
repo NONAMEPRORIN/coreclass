@@ -32,7 +32,11 @@ export function SidebarContent({
   canManageRanks?: boolean;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
-  const sections = navForRole(user.role, { treasurer: isTreasurer, ranks: canManageRanks });
+  const sections = navForRole(user.role, {
+    treasurer: isTreasurer,
+    ranks: canManageRanks,
+    permissions: user.permissions,
+  });
   const roleMeta = ROLE_META[user.role];
 
   return (

@@ -78,6 +78,8 @@ export function MemberForm({
               <Select id="role" name="role" defaultValue={member.role} required>
                 <option value="student">นักเรียน</option>
                 <option value="teacher">ครูผู้สอน</option>
+                <option value="school_staff">เจ้าหน้าที่โรงเรียน</option>
+                <option value="canteen_vendor">ผู้ค้าโรงอาหาร</option>
                 <option value="admin">ผู้ดูแลระบบ</option>
               </Select>
             </Field>

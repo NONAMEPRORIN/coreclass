@@ -11,7 +11,15 @@ export type MemberListResult = {
   total: number;
   page: number;
   pageCount: number;
-  counts: { all: number; students: number; teachers: number; admins: number; inactive: number };
+  counts: {
+    all: number;
+    students: number;
+    teachers: number;
+    admins: number;
+    schoolStaff: number;
+    vendors: number;
+    inactive: number;
+  };
   classes: { id: string; name: string }[];
 };
 
@@ -53,6 +61,8 @@ export async function listMembers(
     students: rows.filter((row) => row.role === "student").length,
     teachers: rows.filter((row) => row.role === "teacher").length,
     admins: rows.filter((row) => row.role === "admin").length,
+    schoolStaff: rows.filter((row) => row.role === "school_staff").length,
+    vendors: rows.filter((row) => row.role === "canteen_vendor").length,
     inactive: rows.filter((row) => row.status === "inactive").length,
   };
 

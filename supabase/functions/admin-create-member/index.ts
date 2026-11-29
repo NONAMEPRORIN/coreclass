@@ -46,12 +46,12 @@ Deno.serve(async (req) => {
     const email = (body?.email ?? "").trim().toLowerCase();
     const password = body?.password ?? "";
     const role = body?.role ?? "student";
-    const classId = body?.class_id ?? null;
+    const classId = role === "student" ? (body?.class_id ?? null) : null;
 
     if (fullName.length < 3) return json({ ok: false, message: "ชื่อต้องมีอย่างน้อย 3 ตัวอักษร" }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, message: "รูปแบบอีเมลไม่ถูกต้อง" }, 400);
     if (password.length < 8) return json({ ok: false, message: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร" }, 400);
-    if (!["admin", "teacher", "student"].includes(role)) return json({ ok: false, message: "บทบาทไม่ถูกต้อง" }, 400);
+    if (!["admin", "teacher", "student", "school_staff", "canteen_vendor"].includes(role)) return json({ ok: false, message: "บทบาทไม่ถูกต้อง" }, 400);
     if (role === "student" && !classId) return json({ ok: false, message: "นักเรียนต้องมีห้องเรียน" }, 400);
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false } });

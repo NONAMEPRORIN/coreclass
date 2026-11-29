@@ -100,10 +100,12 @@ export const ASSIGNMENT_STATUS_META: Record<
   completed: { label: "เสร็จแล้ว", tone: "success", dot: "bg-emerald-500" },
 };
 
-export const ROLE_META: Record<UserRole, { label: string; tone: "danger" | "info" | "neutral" }> = {
+export const ROLE_META: Record<UserRole, { label: string; tone: "danger" | "info" | "neutral" | "warning" }> = {
   admin: { label: "ผู้ดูแลระบบ", tone: "danger" },
   teacher: { label: "ครูผู้สอน", tone: "info" },
   student: { label: "นักเรียน", tone: "neutral" },
+  school_staff: { label: "เจ้าหน้าที่โรงเรียน", tone: "warning" },
+  canteen_vendor: { label: "ผู้ค้าอาหาร", tone: "info" },
 };
 
 export const ACCOUNT_STATUS_META: Record<
@@ -136,6 +138,14 @@ export const NOTIFICATION_META: Record<NotificationType, { label: string }> = {
   poll: { label: "โพลห้องเรียน" },
   attendance: { label: "การเข้าเรียน" },
   resource: { label: "แหล่งเรียนรู้" },
+  lost_found: { label: "ของหาย/ของที่พบ" },
+  campus_report: { label: "รายงานปัญหา" },
+  canteen: { label: "โรงอาหาร" },
+  volunteer: { label: "กิจกรรมอาสา" },
+  portfolio: { label: "พอร์ตโฟลิโอ" },
+  campus_moment: { label: "ความทรงจำในโรงเรียน" },
+  campus_moments: { label: "ความทรงจำในโรงเรียน" },
+  marketplace: { label: "ตลาดนักเรียน" },
 };
 
 export const ATTENDANCE_STATUS_META: Record<

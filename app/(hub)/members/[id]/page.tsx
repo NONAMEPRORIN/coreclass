@@ -11,9 +11,14 @@ import { PageSkeleton } from "@/components/ui/skeleton";
 import { MemberForm } from "@/components/members/member-form";
 import { MemberActions } from "@/components/members/member-actions";
 import { RankChips } from "@/components/ranks/rank-chips";
+import { ActionForm } from "@/components/campus/action-form";
+import { ActionButton } from "@/components/ui/action-button";
+import { Field, Input } from "@/components/ui/input";
 import { requireRole } from "@/lib/auth";
 import { getMember, listMemberOptions } from "@/lib/queries/members";
 import { getMemberRanks } from "@/lib/queries/classmates";
+import { getMyStudentIdentity, listStaffPermissions } from "@/lib/queries/student-identity";
+import { saveStudentIdentity, setStaffPermission } from "@/lib/actions/student-identity";
 import { isAdmin } from "@/lib/permissions";
 import { ACCOUNT_STATUS_META, ASSIGNMENT_STATUS_META, formatDate, formatDateTime, ROLE_META, subjectColor } from "@/lib/utils";
 
@@ -36,6 +41,10 @@ async function MemberDetail({ params }: { params: Params }) {
   const { member, progress, assignmentCount } = data;
   const ranks = member.class_id ? await getMemberRanks(member.class_id, member.id) : [];
   const admin = isAdmin(viewer);
+  const [identity, staffPermissions] = admin
+    ? await Promise.all([getMyStudentIdentity(member.id), listStaffPermissions(member.id)])
+    : [null, []];
+  const studentIdValue = typeof identity?.student_id === "string" ? identity.student_id : null;
 
   return (
     <div className="space-y-6">
@@ -89,6 +98,64 @@ async function MemberDetail({ params }: { params: Params }) {
               ) : null}
             </CardContent>
           </Card>
+
+          {admin && member.role === "student" ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>รหัสนักเรียนและบัตร QR</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ActionForm action={saveStudentIdentity} submitLabel="บันทึกรหัสนักเรียน" className="space-y-3">
+                  <input type="hidden" name="profile_id" value={member.id} />
+                  <Field label="รหัสนักเรียน" htmlFor="member-student-id" hint="ใช้สำหรับค้นหาและออก QR บัตรนักเรียน">
+                    <Input id="member-student-id" name="student_id" defaultValue={studentIdValue ?? ""} placeholder="เช่น 26001001" required />
+                  </Field>
+                </ActionForm>
+                <p className="mt-3 text-[11px] text-muted">นักเรียนสามารถสร้าง QR ใหม่ได้เองจากหน้า “รหัสนักเรียน / QR”</p>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {admin && ["teacher", "school_staff"].includes(member.role) ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>สิทธิ์เพิ่มเติม</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    ["students.search_id", "ค้นหาด้วยรหัส"],
+                    ["student_id.verify", "ตรวจสอบ QR"],
+                    ["lost_found.review", "ตรวจของหาย"],
+                    ["lost_found.manage", "จัดการของหาย"],
+                    ["campus_report.view", "ดูแจ้งปัญหา"],
+                    ["campus_report.manage", "จัดการแจ้งปัญหา"],
+                    ["canteen.manage", "จัดการโรงอาหาร"],
+                    ["volunteer_events.view", "ดูกิจกรรมอาสา"],
+                    ["volunteer_events.manage", "จัดการกิจกรรมอาสา"],
+                    ["campus_moments.view", "ดูอัลบั้มภาพ"],
+                    ["campus_moments.manage", "จัดการอัลบั้มภาพ"],
+                    ["marketplace.moderate", "ตรวจตลาดนักเรียน"],
+                  ].map(([key, label]) => {
+                    const active = staffPermissions.some((permission) => permission.permission === key);
+                    return (
+                      <ActionButton
+                        key={key}
+                        action={setStaffPermission}
+                        payload={{ profile_id: member.id, permission: key, enabled: active ? "false" : "true" }}
+                        variant={active ? "primary" : "ghost"}
+                        size="sm"
+                        title={key}
+                      >
+                        {active ? "✓ " : "+ "}
+                        {label}
+                      </ActionButton>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
 
           <Card>
             <CardHeader>

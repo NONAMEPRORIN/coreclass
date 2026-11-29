@@ -6,7 +6,13 @@ import {
   ClipboardPen,
   ClipboardPlus,
   FolderOpen,
+  HeartHandshake,
+  Images,
   Megaphone,
+  PackageSearch,
+  QrCode,
+  Store,
+  Utensils,
   UserCheck,
   UserRound,
   Vote,
@@ -25,6 +31,14 @@ const ICONS = {
   poll: Vote,
   attendance: UserCheck,
   resource: FolderOpen,
+  lost_found: PackageSearch,
+  campus_report: QrCode,
+  canteen: Utensils,
+  volunteer: HeartHandshake,
+  portfolio: ClipboardCheck,
+  campus_moment: Images,
+  campus_moments: Images,
+  marketplace: Store,
 } satisfies Record<NotificationType, typeof ClipboardPlus>;
 
 export function NotificationIcon({

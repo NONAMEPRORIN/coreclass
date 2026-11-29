@@ -13,6 +13,8 @@ export type SessionUser = {
   classId: string | null;
   className: string | null;
   gradeLevel: string | null;
+  studentId: string | null;
+  permissions: string[];
 };
 
 /**
@@ -39,6 +41,11 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 
   const classInfo = profile.classes as unknown as { name: string; grade_level: string } | null;
 
+  const [{ data: identity }, { data: permissionRows }] = await Promise.all([
+    supabase.from("student_identities").select("student_id").eq("profile_id", user.id).maybeSingle(),
+    supabase.from("staff_permissions").select("permission").eq("profile_id", user.id),
+  ]);
+
   return {
     id: profile.id,
     email: profile.email,
@@ -49,6 +56,8 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     classId: profile.class_id,
     className: classInfo?.name ?? null,
     gradeLevel: classInfo?.grade_level ?? null,
+    studentId: (identity as { student_id?: string } | null)?.student_id ?? null,
+    permissions: (permissionRows ?? []).map((row) => row.permission as string),
   };
 });
 
@@ -67,6 +76,14 @@ export async function requireRole(roles: UserRole[]): Promise<SessionUser> {
 
 export async function requireStaff(): Promise<SessionUser> {
   return requireRole(["admin", "teacher"]);
+}
+
+export async function requireSchoolStaff(): Promise<SessionUser> {
+  return requireRole(["admin", "teacher", "school_staff"]);
+}
+
+export async function requireStudent(): Promise<SessionUser> {
+  return requireRole(["student"]);
 }
 
 export async function requireAdmin(): Promise<SessionUser> {

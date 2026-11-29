@@ -63,11 +63,11 @@ async function MembersView({ searchParams }: { searchParams: SearchParams }) {
         <StatCard label="สมาชิกทั้งหมด" value={result.counts.all} icon={<Users className="size-5" />} hint="ตามสิทธิ์ที่มองเห็น" />
         <StatCard label="นักเรียน" value={result.counts.students} icon={<UserRound className="size-5" />} tone="sky" hint="บัญชีนักเรียน" />
         <StatCard
-          label="ครูและผู้ดูแล"
-          value={result.counts.teachers + result.counts.admins}
+          label="ครูและทีมงาน"
+          value={result.counts.teachers + result.counts.admins + result.counts.schoolStaff + result.counts.vendors}
           icon={<ShieldCheck className="size-5" />}
           tone="violet"
-          hint="ทีมผู้สอนและผู้ดูแล"
+          hint="ผู้สอน ผู้ดูแล เจ้าหน้าที่ และผู้ค้า"
         />
         <StatCard label="ปิดใช้งาน" value={result.counts.inactive} icon={<UserX className="size-5" />} tone="rose" hint="บัญชีที่ถูกระงับ" />
       </div>
@@ -82,6 +82,8 @@ async function MembersView({ searchParams }: { searchParams: SearchParams }) {
               options={[
                 { value: "student", label: "นักเรียน" },
                 { value: "teacher", label: "ครูผู้สอน" },
+                { value: "school_staff", label: "เจ้าหน้าที่โรงเรียน" },
+                { value: "canteen_vendor", label: "ผู้ค้าโรงอาหาร" },
                 ...(admin ? [{ value: "admin", label: "ผู้ดูแลระบบ" }] : []),
               ]}
             />
