@@ -77,7 +77,7 @@ export function FeeBoardTable({ rows, classId }: { rows: ClassFeeBoardRow[]; cla
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-sm">
+          <table className="w-full min-w-[900px] text-[13px]">
             <thead>
               <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                 <th className="px-4 py-3">นักเรียน</th>

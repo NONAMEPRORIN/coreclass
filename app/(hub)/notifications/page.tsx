@@ -161,7 +161,7 @@ async function NotificationsView({ searchParams }: { searchParams: SearchParams 
                       payload={{ id: notification.id }}
                       variant="ghost"
                       size="icon"
-                      className="text-muted hover:bg-rose-50 hover:text-rose-600"
+                      className="text-muted hover:bg-coral-soft hover:text-rose-600"
                       icon={<Trash2 className="size-4" />}
                       successMessage="ลบการแจ้งเตือนแล้ว"
                     >

@@ -1,4 +1,12 @@
-import type { AssignmentStatus, NotificationType, UserRole } from "@/types";
+import type {
+  Announcement,
+  AnnouncementCategory,
+  AnnouncementPriority,
+  AnnouncementStatus,
+  AssignmentStatus,
+  NotificationType,
+  UserRole,
+} from "@/types";
 
 export const APP_TIMEZONE = process.env.NEXT_PUBLIC_APP_TIMEZONE ?? "Asia/Bangkok";
 
@@ -101,6 +109,39 @@ export const NOTIFICATION_META: Record<NotificationType, { label: string }> = {
   announcement: { label: "ประกาศ" },
   account: { label: "บัญชีผู้ใช้" },
 };
+
+export const ANNOUNCEMENT_CATEGORY_META: Record<AnnouncementCategory, { label: string }> = {
+  general: { label: "ประกาศทั่วไป" },
+  academic: { label: "วิชาการ" },
+  activity: { label: "กิจกรรม" },
+  finance: { label: "การเงิน" },
+  event: { label: "กิจกรรมพิเศษ" },
+};
+
+export const ANNOUNCEMENT_PRIORITY_META: Record<AnnouncementPriority, { label: string }> = {
+  normal: { label: "ปกติ" },
+  important: { label: "สำคัญ" },
+  urgent: { label: "ด่วน" },
+};
+
+export const ANNOUNCEMENT_STATUS_META: Record<AnnouncementStatus, { label: string; dot: string }> = {
+  draft: { label: "ฉบับร่าง", dot: "bg-surface-muted" },
+  published: { label: "เผยแพร่แล้ว", dot: "bg-brand" },
+  archived: { label: "เก็บถาวร", dot: "bg-line" },
+};
+
+export function announcementIsScheduled(announcement: Pick<Announcement, "status" | "publish_at">) {
+  return announcement.status === "published" && new Date(announcement.publish_at).getTime() > Date.now();
+}
+
+export function announcementStatusMeta(announcement: Pick<Announcement, "status" | "publish_at">) {
+  if (announcementIsScheduled(announcement)) return { label: "กำหนดเผยแพร่", dot: "bg-accent" };
+  return ANNOUNCEMENT_STATUS_META[announcement.status];
+}
+
+export function announcementSummary(announcement: Pick<Announcement, "summary" | "body">) {
+  return announcement.summary?.trim() || truncate(announcement.body.replace(/\s+/g, " "), 180);
+}
 
 export const DAY_NAMES = ["", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
 export const DAY_SHORT = ["", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];

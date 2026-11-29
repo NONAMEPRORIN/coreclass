@@ -26,7 +26,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <p className="inline-flex border-2 border-ink bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em]">
             School workspace
           </p>
-          <h1 className="mt-5 text-[42px] font-bold leading-[1.08] tracking-[-0.055em]">
+          <h1 className="mt-5 text-[38px] font-bold leading-[1.1] tracking-[-0.05em]">
             งาน วิชา ตารางเรียน
             <br />
             รวมไว้ในที่เดียว
@@ -36,9 +36,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             พร้อมเครื่องมือสำหรับครูและผู้ดูแลระบบในการจัดการข้อมูลสถานศึกษา
           </p>
 
-          <ul className="mt-8 border-t-2 border-ink">
+          <ul className="mt-8 border-t border-ink/25">
             {FEATURES.map((item, index) => (
-              <li key={item.title} className="flex gap-3 border-b-2 border-ink/25 py-3.5">
+              <li key={item.title} className="flex gap-3 border-b border-ink/15 py-3.5">
                 <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border-2 border-ink bg-white">
                   <item.icon className="size-4" />
                 </span>

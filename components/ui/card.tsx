@@ -30,7 +30,7 @@ export function CardContent({ className, ...props }: ComponentProps<"div">) {
 }
 
 export function CardFooter({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex items-center gap-2 border-t-2 border-ink/15 px-5 py-3", className)} {...props} />;
+  return <div className={cn("flex items-center gap-2 border-t border-line px-5 py-3", className)} {...props} />;
 }
 
 export function SectionCard({
@@ -49,7 +49,7 @@ export function SectionCard({
   bodyClassName?: string;
 }) {
   return (
-    <Card className={cn("shadow-[3px_3px_0_#111111]", className)}>
+    <Card className={className}>
       <CardHeader>
         <div>
           <CardTitle>{title}</CardTitle>

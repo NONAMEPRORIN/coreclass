@@ -1,33 +1,24 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, TrendingUp, UserRound, Users } from "lucide-react";
+import { ShieldCheck, TrendingUp, UserRound, Users } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { WelcomeHero } from "@/components/dashboard/hero";
+import { AnnouncementShowcase } from "@/components/announcements/announcement-showcase";
 import { NotificationsPanel } from "@/components/dashboard/panels";
 import type { AdminDashboard } from "@/lib/queries/dashboard";
-import type { SessionUser } from "@/lib/auth";
+import type { Announcement } from "@/types";
 import { formatRelative } from "@/lib/utils";
 
-export function AdminDashboardView({ data, user }: { data: AdminDashboard; user: SessionUser }) {
-  const totalMembers = data.counts.students + data.counts.teachers + data.counts.admins;
-
+export function AdminDashboardView({
+  data,
+  announcements,
+}: {
+  data: AdminDashboard;
+  announcements: Announcement[];
+}) {
   return (
     <div className="space-y-6">
-      <WelcomeHero
-        name={user.fullName.split(" ")[0] ?? user.fullName}
-        eyebrow="ผู้ดูแลระบบ • ภาพรวมสถานศึกษา"
-        title="ยินดีต้อนรับ"
-        subtitle={`ระบบมีสมาชิก ${totalMembers} บัญชี • ${data.counts.classes} ห้องเรียน • ${data.counts.subjects} รายวิชา และงานที่มอบหมายแล้ว ${data.counts.assignments} รายการ`}
-        right={
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-2 border-2 border-ink bg-white px-4 py-3 text-[12px] font-bold text-ink transition hover:bg-brand-soft"
-          >
-            <ShieldCheck className="size-4" /> ไปที่ศูนย์ควบคุม <ArrowRight className="size-4" />
-          </Link>
-        }
-      />
+      <AnnouncementShowcase announcements={announcements} role="admin" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="นักเรียน" value={data.counts.students} icon={<UserRound className="size-5" />} tone="sky" hint={`${data.counts.teachers} ครูผู้สอน`} />

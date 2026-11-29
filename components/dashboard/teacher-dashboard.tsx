@@ -3,29 +3,22 @@ import { BookOpen, ClipboardList, Percent, School, Users } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { WelcomeHero, TodaySchedule } from "@/components/dashboard/hero";
+import { AnnouncementShowcase } from "@/components/announcements/announcement-showcase";
+import { TodaySchedule } from "@/components/dashboard/hero";
 import { NotificationsPanel, UpcomingAssignments } from "@/components/dashboard/panels";
 import type { TeacherDashboard } from "@/lib/queries/dashboard";
-import type { SessionUser } from "@/lib/auth";
+import type { Announcement } from "@/types";
 
-export function TeacherDashboardView({ data, user }: { data: TeacherDashboard; user: SessionUser }) {
+export function TeacherDashboardView({
+  data,
+  announcements,
+}: {
+  data: TeacherDashboard;
+  announcements: Announcement[];
+}) {
   return (
     <div className="space-y-6">
-      <WelcomeHero
-        name={user.fullName.split(" ")[0] ?? user.fullName}
-        eyebrow="ครูผู้สอน"
-        title="สวัสดี"
-        subtitle={`คุณดูแล ${data.assignmentCount} งาน ใน ${data.classCount} ห้องเรียน มีนักเรียนรวม ${data.studentCount} คน — ความคืบหน้ารวมของงานที่มอบหมายอยู่ที่ ${data.completionRate}%`}
-        right={
-          <div className="border-2 border-ink bg-white px-5 py-4 text-center">
-            <p className="text-3xl font-bold tracking-[-0.05em] text-ink tabular-nums">{data.completionRate}%</p>
-            <p className="mt-1 text-[10px] font-semibold text-muted">ความคืบหน้ารวม</p>
-            <div className="mt-2 h-2 w-32 overflow-hidden border border-ink/30 bg-surface-muted">
-              <div className="h-full bg-ink" style={{ width: `${data.completionRate}%` }} />
-            </div>
-          </div>
-        }
-      />
+      <AnnouncementShowcase announcements={announcements} role="teacher" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="งานที่ดูแล" value={data.assignmentCount} icon={<ClipboardList className="size-5" />} hint="งานที่คุณมอบหมาย" />

@@ -47,7 +47,7 @@ export function TimetableGrid({
     return (
       <div
         key={row.id}
-        className="border-2 border-l-4 border-ink bg-white p-3"
+        className="border border-l-4 border-ink bg-white p-3"
         style={{ borderLeftColor: color, backgroundColor: `${color}0a` }}
       >
         <div className="flex items-center justify-between gap-1">
@@ -124,7 +124,7 @@ export function TimetableGrid({
 
       <div className="hidden gap-3 lg:grid" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
         {days.map((day) => (
-          <div key={day} className="border-2 border-ink bg-surface-muted p-2.5">
+          <div key={day} className="border border-ink/20 bg-surface-muted p-2.5">
             <div className="mb-2 flex items-center justify-between px-1">
               <p className="text-xs font-bold text-ink">{DAY_NAMES[day]}</p>
               {day === today ? <Badge tone="brand">วันนี้</Badge> : null}

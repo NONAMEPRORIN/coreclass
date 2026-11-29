@@ -123,7 +123,7 @@ async function Expenses({ searchParams }: { searchParams: SearchParams }) {
             <Link
               key={expense.id}
               href={`/financial-ledger/expenses/${expense.id}`}
-              className="group border-[3px] border-ink bg-surface p-5 shadow-[2px_2px_0_#111111] transition hover:border-ink hover:shadow-[3px_3px_0_#111111]"
+              className="group border-2 border-ink bg-surface p-5 transition hover:bg-surface-muted"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

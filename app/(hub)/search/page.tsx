@@ -36,7 +36,7 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
     <div className="space-y-6">
       <PageHeader title="ค้นหา" eyebrow="Search" description="ค้นหางาน วิชา และสมาชิกจากทุกส่วนของระบบ" />
 
-      <div className="border-[3px] border-ink bg-surface p-4 shadow-[2px_2px_0_#111111]">
+      <div className="border-2 border-ink bg-surface p-4">
         <SearchInput placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร เช่น 'คณิต' หรือ 'สมการ'…" className="w-full" />
         <p className="mt-2 text-xs text-muted">
           {q.length >= 2 ? `ผลการค้นหาสำหรับ “${q}” ทั้งหมด ${results.total} รายการ` : "พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อเริ่มค้นหา"}
@@ -76,7 +76,6 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
             <Card>
               <CardHeader>
                 <CardTitle>งาน ({results.assignments.length})</CardTitle>
-                <Badge tone="neutral">Assignments</Badge>
               </CardHeader>
               <CardContent className="divide-y divide-line/70 pt-2">
                 {results.assignments.map((assignment) => {
@@ -85,7 +84,7 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
                   return (
                     <Link key={assignment.id} href={`/assignments/${assignment.id}`} className="flex items-center gap-3 py-3 transition hover:bg-surface-muted">
                       <span
-                        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
+                        className="flex size-9 shrink-0 items-center justify-center rounded text-[10px] font-bold"
                         style={{
                           backgroundColor: `${subjectColor(assignment.subject?.color)}18`,
                           color: "#111111",
@@ -112,7 +111,6 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
             <Card>
               <CardHeader>
                 <CardTitle>รายวิชา ({results.subjects.length})</CardTitle>
-                <Badge tone="neutral">Subjects</Badge>
               </CardHeader>
               <CardContent className="grid gap-2 pt-4 sm:grid-cols-2">
                 {results.subjects.map((subject) => (
@@ -122,7 +120,7 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
                     className="flex items-center gap-3 border border-line p-3 transition hover:border-ink"
                   >
                     <span
-                      className="flex size-9 items-center justify-center rounded-lg text-[10px] font-bold"
+                      className="flex size-9 items-center justify-center rounded text-[10px] font-bold"
                       style={{ backgroundColor: `${subjectColor(subject.color)}18`, color: "#111111" }}
                     >
                       {subject.code.slice(0, 4)}
@@ -143,7 +141,6 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
             <Card>
               <CardHeader>
                 <CardTitle>สมาชิก ({results.members.length})</CardTitle>
-                <Badge tone="neutral">Members</Badge>
               </CardHeader>
               <CardContent className="divide-y divide-line/70 pt-2">
                 {results.members.map((member) => (

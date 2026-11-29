@@ -2,11 +2,11 @@ import Link from "next/link";
 import { AlertTriangle, BookOpen, CheckCircle2, CircleDashed, Timer } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Donut } from "@/components/ui/progress";
-import { WelcomeHero, TodaySchedule } from "@/components/dashboard/hero";
+import { AnnouncementShowcase } from "@/components/announcements/announcement-showcase";
+import { TodaySchedule } from "@/components/dashboard/hero";
 import { NotificationsPanel, UpcomingAssignments } from "@/components/dashboard/panels";
 import type { StudentDashboard } from "@/lib/queries/dashboard";
-import type { SessionUser } from "@/lib/auth";
+import type { Announcement } from "@/types";
 import { subjectColor } from "@/lib/utils";
 
 function SubjectsCard({ subjects }: { subjects: StudentDashboard["subjects"] }) {
@@ -50,29 +50,16 @@ function SubjectsCard({ subjects }: { subjects: StudentDashboard["subjects"] }) 
   );
 }
 
-export function StudentDashboardView({ data, user }: { data: StudentDashboard; user: SessionUser }) {
+export function StudentDashboardView({
+  data,
+  announcements,
+}: {
+  data: StudentDashboard;
+  announcements: Announcement[];
+}) {
   return (
     <div className="space-y-6">
-      <WelcomeHero
-        name={user.fullName.split(" ")[0] ?? user.fullName}
-        eyebrow={`ห้อง ${data.className ?? "—"}`}
-        title="สวัสดี"
-        subtitle={
-          data.dueSoon > 0
-            ? `คุณมีงานที่ใกล้ถึงกำหนด ${data.dueSoon} รายการ และยังไม่ได้เริ่มอีก ${data.pending} รายการ เริ่มทำเลยเพื่อไม่ให้พลาดกำหนดส่ง`
-            : `ตอนนี้คุณทำงานเสร็จแล้ว ${data.completed} จาก ${data.assignmentCount} รายการ เยี่ยมมาก!`
-        }
-        right={
-          <div className="flex items-center gap-4 border-2 border-ink bg-white p-3 shadow-[3px_3px_0_#111111]">
-            <Donut value={data.completed} total={Math.max(data.assignmentCount, 1)} size={92} color="#111111" sublabel="ความสำเร็จ" />
-            <div className="hidden text-xs text-ink sm:block">
-              <p className="font-semibold text-ink">{data.assignmentCount} งานทั้งหมด</p>
-              <p className="mt-1">เสร็จแล้ว {data.completed} งาน</p>
-              <p>ค้างอยู่ {data.assignmentCount - data.completed} งาน</p>
-            </div>
-          </div>
-        }
-      />
+      <AnnouncementShowcase announcements={announcements} role="student" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="ยังไม่เริ่ม" value={data.pending} icon={<CircleDashed className="size-5" />} tone="amber" hint="งานที่ยังไม่ได้ลงมือ" />

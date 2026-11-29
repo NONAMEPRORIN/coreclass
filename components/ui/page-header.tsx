@@ -35,7 +35,8 @@ export function PageHeader({
           </nav>
         ) : null}
         {eyebrow ? (
-          <p className="mb-2 inline-flex border border-ink bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink">
+          <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+            <span aria-hidden className="size-2 border border-ink bg-brand" />
             {eyebrow}
           </p>
         ) : null}

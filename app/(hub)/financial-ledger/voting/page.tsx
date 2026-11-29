@@ -40,7 +40,7 @@ function VoteCard({ vote }: { vote: TreasuryOpenVote }) {
   const passed = vote.student_approved >= required;
 
   return (
-    <div className="border-[3px] border-ink bg-surface p-4 shadow-[2px_2px_0_#111111]">
+    <div className="border-2 border-ink bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-ink">{vote.title}</h3>
@@ -56,9 +56,9 @@ function VoteCard({ vote }: { vote: TreasuryOpenVote }) {
 
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[
-          { label: "APPROVE", value: vote.student_approved, tone: "text-emerald-700 bg-emerald-50" },
-          { label: "REJECT", value: vote.student_rejected, tone: "text-rose-700 bg-rose-50" },
-          { label: "ABSTAIN", value: vote.student_abstained, tone: "text-slate-600 bg-slate-100" },
+          { label: "APPROVE", value: vote.student_approved, tone: "bg-brand-soft text-ink" },
+          { label: "REJECT", value: vote.student_rejected, tone: "bg-coral-soft text-rose-700" },
+          { label: "ABSTAIN", value: vote.student_abstained, tone: "bg-surface-muted text-ink-soft" },
         ].map((item) => (
           <div key={item.label} className={`border border-line p-2 ${item.tone}`}>
             <p className="text-[10px] font-semibold">{item.label}</p>
@@ -171,7 +171,7 @@ async function Voting({ searchParams }: { searchParams: SearchParams }) {
           </div>
         )}
         <p className="mt-4 flex items-start gap-1.5 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
-          <Lock className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+          <Lock className="mt-0.5 size-3.5 shrink-0 text-muted" />
           คะแนนของแต่ละคนถูกเก็บเป็นความลับ — ระบบแสดงเฉพาะยอดรวม APPROVE / REJECT / ABSTAIN
           และสถานะการลงคะแนนของบัญชีคุณเอง
         </p>

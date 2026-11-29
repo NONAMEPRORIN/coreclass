@@ -92,7 +92,7 @@ async function Officers({ searchParams }: { searchParams: SearchParams }) {
               key={`seat-${index}`}
               className="flex min-h-[140px] flex-col items-center justify-center border-dashed p-5 text-center"
             >
-              <UserCog className="size-6 text-slate-300" />
+              <UserCog className="size-6 text-muted" />
               <p className="mt-2 text-sm font-semibold text-ink-soft">ตำแหน่งว่าง</p>
               <p className="mt-1 text-[11px] text-muted">แต่งตั้งได้ไม่เกิน 3 คน</p>
             </Card>

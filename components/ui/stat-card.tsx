@@ -28,7 +28,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-lg border-[3px] border-ink bg-surface p-4 shadow-[3px_3px_0_#111111]",
+        "relative min-w-0 overflow-hidden rounded-lg border-[3px] border-ink bg-surface p-4",
         className,
       )}
     >

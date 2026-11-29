@@ -81,14 +81,14 @@ export function CollectionBoard({
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[880px] text-sm">
+          <table className="w-full min-w-[880px] text-[13px]">
             <thead>
               <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                 <th className="px-4 py-3">สมาชิก</th>
                 <th className="px-4 py-3">สัปดาห์</th>
-                <th className="px-4 py-3">ต้องชำระ</th>
-                <th className="px-4 py-3">ชำระแล้ว</th>
-                <th className="px-4 py-3">คงเหลือ</th>
+                <th className="px-4 py-3 text-right">ต้องชำระ</th>
+                <th className="px-4 py-3 text-right">ชำระแล้ว</th>
+                <th className="px-4 py-3 text-right">คงเหลือ</th>
                 <th className="px-4 py-3">สถานะ</th>
                 <th className="px-4 py-3">ผู้บันทึก / วันที่</th>
                 <th className="px-4 py-3 text-right">จัดการ</th>
@@ -107,9 +107,13 @@ export function CollectionBoard({
                     <p className="font-medium">สัปดาห์ที่ {row.week_no}</p>
                     <p className="text-[11px] text-muted">ครบกำหนด {formatDate(row.due_on)}</p>
                   </td>
-                  <td className="px-4 py-3 text-ink-soft">{baht(row.amount_due)}</td>
-                  <td className="px-4 py-3 font-semibold text-emerald-700">{baht(row.amount_paid)}</td>
-                  <td className="px-4 py-3 font-semibold text-ink">{baht(Math.max(0, row.balance))}</td>
+                  <td className="px-4 py-3 text-right text-ink-soft tabular-nums">{baht(row.amount_due)}</td>
+                  <td className="px-4 py-3 text-right font-semibold text-emerald-700 tabular-nums">
+                    {baht(row.amount_paid)}
+                  </td>
+                  <td className="px-4 py-3 text-right font-semibold text-ink tabular-nums">
+                    {baht(Math.max(0, row.balance))}
+                  </td>
                   <td className="px-4 py-3">
                     <ChargeBadge status={row.status} />
                   </td>

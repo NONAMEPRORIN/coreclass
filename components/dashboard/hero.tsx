@@ -1,44 +1,10 @@
 import Link from "next/link";
-import { CalendarDays, Sparkles } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { DAY_NAMES, formatFullDate, formatTime, subjectColor, todayDayOfWeek } from "@/lib/utils";
+import { DAY_NAMES, formatTime, subjectColor, todayDayOfWeek } from "@/lib/utils";
 import type { ScheduleItem } from "@/lib/queries/dashboard";
-
-export function WelcomeHero({
-  name,
-  eyebrow,
-  title,
-  subtitle,
-  right,
-}: {
-  name: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  right?: React.ReactNode;
-}) {
-  return (
-    <section className="relative overflow-hidden rounded-lg border-[3px] border-ink bg-brand p-5 shadow-[6px_6px_0_#111111] sm:p-7">
-      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 border border-ink bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink">
-            <Sparkles className="size-3.5" /> {eyebrow}
-          </p>
-          <h1 className="mt-3 text-[26px] font-bold leading-[1.1] tracking-[-0.04em] text-ink sm:text-[32px]">
-            {title} {name}
-          </h1>
-          <p className="mt-2 max-w-xl text-[13px] leading-6 text-ink/75">{subtitle}</p>
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-ink/65">
-            <CalendarDays className="size-3.5" /> {formatFullDate()}
-          </p>
-        </div>
-        {right ? <div className="shrink-0">{right}</div> : null}
-      </div>
-    </section>
-  );
-}
 
 export function TodaySchedule({ items, showClass = false }: { items: ScheduleItem[]; showClass?: boolean }) {
   const today = todayDayOfWeek();

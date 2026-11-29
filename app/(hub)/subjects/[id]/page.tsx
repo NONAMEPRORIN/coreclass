@@ -99,7 +99,7 @@ async function SubjectDetail({ params }: { params: Params }) {
           <Card>
             <CardHeader>
               <CardTitle>งานในรายวิชา</CardTitle>
-              <Badge tone="brand">{assignments.length} งาน</Badge>
+              <span className="text-[11px] font-semibold text-muted">{assignments.length} งาน</span>
             </CardHeader>
             <CardContent className="pt-4">
               {assignments.length === 0 ? (
@@ -153,7 +153,7 @@ async function SubjectDetail({ params }: { params: Params }) {
                     <span className="text-muted">
                       {entry.start_time.slice(0, 5)}–{entry.end_time.slice(0, 5)}
                     </span>
-                    <Badge tone="neutral">{entry.room ?? "—"}</Badge>
+                    <span className="text-xs font-semibold text-ink-soft">{entry.room ?? "—"}</span>
                   </div>
                 ))
               )}

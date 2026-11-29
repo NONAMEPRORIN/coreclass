@@ -69,7 +69,7 @@ async function ClassDetail({ params }: { params: Params }) {
                 <CardTitle>สมาชิกในห้องเรียน</CardTitle>
                 <p className="mt-1 text-sm text-muted">รายชื่อนักเรียนและบทบาทภายในห้อง</p>
               </div>
-              <Badge tone="brand">{members.length} คน</Badge>
+              <span className="text-[11px] font-semibold text-muted">{members.length} คน</span>
             </CardHeader>
             <CardContent className="pt-4">
               {members.length === 0 ? (
@@ -96,10 +96,8 @@ async function ClassDetail({ params }: { params: Params }) {
                         </Link>
                         <p className="truncate text-[11px] text-muted">{member.email}</p>
                       </div>
-                      <Badge tone={member.status === "active" ? "success" : "neutral"}>
-                        {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
-                      </Badge>
-                      <Badge tone={ROLE_META[member.role].tone}>{ROLE_META[member.role].label}</Badge>
+                      <span className="text-[11px] font-semibold text-ink-soft">{ROLE_META[member.role].label}</span>
+                      {member.status !== "active" ? <Badge tone="neutral">ปิดใช้งาน</Badge> : null}
                     </div>
                   ))}
                 </div>
@@ -110,7 +108,7 @@ async function ClassDetail({ params }: { params: Params }) {
           <Card>
             <CardHeader>
               <CardTitle>รายวิชาในห้องเรียน</CardTitle>
-              <Badge tone="neutral">{subjects.length} วิชา</Badge>
+              <span className="text-[11px] font-semibold text-muted">{subjects.length} วิชา</span>
             </CardHeader>
             <CardContent className="pt-4">
               {subjects.length === 0 ? (

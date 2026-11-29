@@ -166,10 +166,8 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
                         <span className="font-medium text-ink">{member.full_name}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <Badge tone={member.role === "admin" ? "brand" : member.role === "teacher" ? "info" : "neutral"}>
-                        {member.role === "admin" ? "Admin" : member.role === "teacher" ? "Teacher" : "Student"}
-                      </Badge>
+                    <td className="px-3 py-2.5 text-xs font-semibold text-ink-soft">
+                      {member.role === "admin" ? "Admin" : member.role === "teacher" ? "Teacher" : "Student"}
                     </td>
                     <td className="px-3 py-2.5">
                       {member.ranks.length === 0 ? (
@@ -185,9 +183,15 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
                       )}
                     </td>
                     <td className="px-3 py-2.5">
-                      <Badge tone={member.status === "active" ? "success" : "neutral"}>
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                        <span
+                          aria-hidden
+                          className={`size-1.5 border border-ink ${
+                            member.status === "active" ? "bg-ink" : "bg-white"
+                          }`}
+                        />
                         {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
-                      </Badge>
+                      </span>
                     </td>
                     <td className="px-3 py-2.5 text-xs text-muted">{formatDate(member.created_at)}</td>
                     {context.isAdmin ? (
@@ -217,11 +221,7 @@ async function RankManagement({ searchParams }: { searchParams: SearchParams }) 
           <SectionCard
             title="ผู้ดูแลระบบและครู"
             description="System Role ของบุคลากรทั้งระบบ — เฉพาะ Admin เท่านั้นที่เปลี่ยนได้ และต้องมี Admin ที่ใช้งานอยู่อย่างน้อย 1 คนเสมอ"
-            action={
-              <Badge tone="brand">
-                Admin ที่ใช้งาน {activeAdmins} คน
-              </Badge>
-            }
+            action={<span className="text-[11px] font-semibold text-muted">Admin ที่ใช้งาน {activeAdmins} คน</span>}
           >
             {staff.length === 0 ? (
               <p className="border border-line bg-surface-muted p-4 text-sm text-muted">ยังไม่พบบัญชีผู้ดูแลระบบหรือครู</p>

@@ -228,7 +228,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                     className={
                       step.done
                         ? "mt-0.5 flex size-5 shrink-0 items-center justify-center border border-ink/20 bg-brand-soft text-emerald-700"
-                        : "mt-0.5 flex size-5 shrink-0 items-center justify-center border border-ink/20 bg-surface-muted text-[10px] font-bold text-slate-500"
+                        : "mt-0.5 flex size-5 shrink-0 items-center justify-center border border-ink/20 bg-surface-muted text-[10px] font-bold text-muted"
                     }
                   >
                     {step.done ? <CheckCheck className="size-3.5" /> : index + 1}
@@ -270,7 +270,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
           <Card>
             <div className="border-b border-line p-4">
               <h2 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                <Lock className="size-4 text-slate-400" /> โหวตของนักเรียน
+                <Lock className="size-4 text-muted" /> โหวตของนักเรียน
               </h2>
               <p className="mt-1 text-xs text-muted">ผลรายบุคคลเป็นความลับ แสดงเฉพาะผลรวม</p>
             </div>
@@ -288,8 +288,8 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
                     <p className="text-base font-bold text-rose-700">{request.student_rejected}</p>
                   </div>
                   <div className="border border-line bg-surface-muted p-2">
-                    <p className="text-[10px] text-slate-600">งดออกเสียง</p>
-                    <p className="text-base font-bold text-slate-600">{request.student_abstained}</p>
+                    <p className="text-[10px] text-muted">งดออกเสียง</p>
+                    <p className="text-base font-bold text-ink-soft">{request.student_abstained}</p>
                   </div>
                 </div>
                 <p className="text-[11px] text-muted">
@@ -351,7 +351,7 @@ async function ExpenseDetail({ params, searchParams }: { params: Params; searchP
           <Card>
             <div className="border-b border-line p-4">
               <h2 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                <ReceiptText className="size-4 text-slate-400" /> การจ่ายเงินจริง
+                <ReceiptText className="size-4 text-muted" /> การจ่ายเงินจริง
               </h2>
             </div>
             <div className="space-y-3 p-4">

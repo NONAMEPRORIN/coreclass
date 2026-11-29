@@ -126,7 +126,7 @@ async function MyPayments({ searchParams }: { searchParams: SearchParams }) {
           </div>
         )}
         <p className="mt-4 flex items-start gap-1.5 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
-          <Lock className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+          <Lock className="mt-0.5 size-3.5 shrink-0 text-muted" />
           ข้อมูลนี้แสดงเฉพาะบัญชีของคุณ — หากพบความคลาดเคลื่อน กรุณาติดต่อเหรัญญิกของห้องโดยตรง
         </p>
       </SectionCard>

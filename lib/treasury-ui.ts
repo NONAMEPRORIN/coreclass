@@ -20,12 +20,12 @@ export function baht(value: number | string | null | undefined) {
 }
 
 export const CHARGE_STATUS_META: Record<TreasuryChargeStatus, { label: string; tone: BadgeTone; dot: string }> = {
-  paid: { label: "ชำระแล้ว", tone: "success", dot: "bg-emerald-500" },
-  partial: { label: "ชำระบางส่วน", tone: "warning", dot: "bg-amber-500" },
-  unpaid: { label: "ยังไม่ชำระ", tone: "neutral", dot: "bg-slate-400" },
-  overdue: { label: "ค้างชำระ", tone: "danger", dot: "bg-rose-500" },
-  waived: { label: "ยกเว้น", tone: "info", dot: "bg-sky-500" },
-  adjusted: { label: "ปรับยอดแล้ว", tone: "brand", dot: "bg-indigo-500" },
+  paid: { label: "ชำระแล้ว", tone: "success", dot: "bg-ink" },
+  partial: { label: "ชำระบางส่วน", tone: "warning", dot: "bg-brand" },
+  unpaid: { label: "ยังไม่ชำระ", tone: "neutral", dot: "bg-line" },
+  overdue: { label: "ค้างชำระ", tone: "danger", dot: "bg-coral" },
+  waived: { label: "ยกเว้น", tone: "info", dot: "bg-accent" },
+  adjusted: { label: "ปรับยอดแล้ว", tone: "brand", dot: "bg-brand-dark" },
 };
 
 export const EXPENSE_STATUS_META: Record<TreasuryExpenseStatus, { label: string; tone: BadgeTone }> = {

@@ -7,6 +7,7 @@ import {
   ClipboardList,
   History,
   LayoutDashboard,
+  Megaphone,
   School,
   ShieldCheck,
   UserRound,
@@ -43,6 +44,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "ภาพรวม",
     items: [
       { label: "แดชบอร์ด", href: "/dashboard", icon: LayoutDashboard, roles: ["admin", "teacher", "student"] },
+      { label: "ประกาศ", href: "/announcements", icon: Megaphone, roles: ["admin", "teacher", "student"] },
       { label: "งานที่ได้รับมอบหมาย", href: "/assignments", icon: ClipboardList, roles: ["admin", "teacher", "student"] },
     ],
   },

@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { MemberActions } from "@/components/members/member-actions";
-import { ROLE_META } from "@/lib/utils";
+import { cn, ROLE_META } from "@/lib/utils";
 import type { MemberRow } from "@/types";
 
 export function MemberTable({
@@ -41,14 +40,19 @@ export function MemberTable({
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3.5">
-                  <Badge tone={ROLE_META[member.role].tone}>{ROLE_META[member.role].label}</Badge>
-                </td>
+                <td className="px-4 py-3.5 text-xs font-semibold text-ink-soft">{ROLE_META[member.role].label}</td>
                 <td className="px-4 py-3.5 text-sm text-ink-soft">{member.class?.name ?? "—"}</td>
                 <td className="px-4 py-3.5">
-                  <Badge tone={member.status === "active" ? "success" : "neutral"}>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-1.5 border border-ink",
+                        member.status === "active" ? "bg-ink" : "bg-white",
+                      )}
+                    />
                     {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
-                  </Badge>
+                  </span>
                 </td>
                 {canManage ? (
                   <td className="px-5 py-3.5">
@@ -79,11 +83,18 @@ export function MemberTable({
                 {member.full_name}
               </Link>
               <p className="truncate text-[11px] text-muted">{member.email}</p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <Badge tone={ROLE_META[member.role].tone}>{ROLE_META[member.role].label}</Badge>
-                <Badge tone={member.status === "active" ? "success" : "neutral"}>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold text-ink-soft">{ROLE_META[member.role].label}</span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "size-1.5 border border-ink",
+                      member.status === "active" ? "bg-ink" : "bg-white",
+                    )}
+                  />
                   {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
-                </Badge>
+                </span>
                 <span className="text-[11px] text-muted">{member.class?.name ?? "—"}</span>
               </div>
             </div>

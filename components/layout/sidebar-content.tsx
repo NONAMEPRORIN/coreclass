@@ -73,7 +73,7 @@ export function SidebarContent({
                       className={cn(
                         "group flex items-center gap-2.5 rounded px-2.5 py-2 text-[13px] transition",
                         active
-                          ? "border-2 border-ink bg-brand font-bold text-ink shadow-[2px_2px_0_#111111]"
+                          ? "border-2 border-ink bg-brand font-bold text-ink"
                           : "border-2 border-transparent font-medium text-ink-soft hover:border-ink/15 hover:bg-white hover:text-ink",
                       )}
                     >

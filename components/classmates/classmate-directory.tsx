@@ -74,7 +74,7 @@ export function ClassmateDirectory({ members }: { members: ClassmateProfile[] })
             <Link
               key={member.id}
               href={`/classmates/${member.id}`}
-              className="group border-[3px] border-ink bg-surface p-4 shadow-[2px_2px_0_#111111] transition hover:border-ink hover:shadow-[3px_3px_0_#111111]"
+              className="group border-2 border-ink bg-surface p-4 transition hover:bg-surface-muted"
             >
               <div className="flex items-start gap-3">
                 <Avatar name={member.full_name} src={member.avatar_url} size="md" />

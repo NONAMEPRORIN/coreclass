@@ -55,8 +55,7 @@ async function ProfileView() {
               </p>
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                 <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
-                {user.className ? <Badge tone="brand">ห้อง {user.className}</Badge> : null}
-                <Badge tone="success">ใช้งาน</Badge>
+                {user.className ? <span className="text-xs text-muted">ห้อง {user.className}</span> : null}
               </div>
 
               <div className="mt-5 w-full border border-line bg-surface-muted p-4 text-left">
@@ -94,7 +93,7 @@ async function ProfileView() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                <span className="flex size-8 items-center justify-center rounded bg-brand-soft text-brand">
                   <Award className="size-4" />
                 </span>
                 <div>

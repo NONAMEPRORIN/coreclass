@@ -1,4 +1,4 @@
-import type { Assignment, Subject, TimetableEntry, UserRole } from "@/types";
+import type { Announcement, Assignment, Subject, TimetableEntry, UserRole } from "@/types";
 
 export type Actor = { id: string; role: UserRole; classId: string | null };
 
@@ -36,4 +36,12 @@ export function canManageClasses(actor: Actor) {
 
 export function canChangeStatus(actor: Actor, assignment: Pick<Assignment, "class_id">) {
   return isAdmin(actor) || actor.classId === assignment.class_id || actor.role === "teacher";
+}
+
+export function canCreateAnnouncement(actor: Actor) {
+  return isStaff(actor);
+}
+
+export function canManageAnnouncement(actor: Actor, announcement: Pick<Announcement, "created_by">) {
+  return isAdmin(actor) || (actor.role === "teacher" && announcement.created_by === actor.id);
 }

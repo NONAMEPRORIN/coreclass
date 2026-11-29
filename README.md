@@ -22,9 +22,10 @@
 | สมาชิกในห้อง | ทำเนียบเพื่อนร่วมห้อง (ชื่อ รูป บทบาท) + ยศพิเศษที่ยังมีผล เปิดเผยต่อสมาชิกห้องเดียวกัน พร้อมค้นหา/กรองตามยศ และโปรไฟล์ที่เปิดเผยได้ |
 | การเงิน – Financial Ledger | Dashboard ความโปร่งใส: ยอดคงเหลือ รายรับ–รายจ่าย อัตราเก็บเงิน อัตราค่าห้อง กราฟรายเดือน/ยอดคงเหลือ/แนวโน้มเก็บเงิน สรุปคำขอใช้เงิน โหวต การกระทบยอด และ My Payment Status ของผู้ใช้เอง + หน้ารายละเอียดแยก (ธุรกรรม/คำขอใช้เงิน/โหวต/ตรวจสอบ/ประวัติการชำระของฉัน) |
 | การเงิน – Class Treasury | พื้นที่ปฏิบัติงานของ Treasurer เท่านั้น: Weekly Fee Board (ทั้งห้อง + รายคน), Collection Desk, Expense Management, Weekly Fee Rate และ Reconciliation & Controls |
+| ประกาศ | Announcement Showcase บนแดชบอร์ด (carousel, swipe, auto-slide แบบหยุดเมื่อมี interaction) + หน้าประกาศ พร้อม CRUD, ฉบับร่าง/เผยแพร่/เก็บถาวร, ตั้งเวลาเผยแพร่และวันหมดอายุ, ระดับความสำคัญ, รูปภาพประกอบ, Preview และการแจ้งเตือนอัตโนมัติเมื่อเผยแพร่ (RLS แยกสิทธิ์ Admin/Teacher/Student) |
 | การแจ้งเตือน | งานใหม่ งานถูกแก้ไข งานใกล้ครบกำหนด (สร้างอัตโนมัติแบบ idempotent) ตารางเรียนเปลี่ยนแปลง ประกาศ แจ้งเตือนบัญชี + อ่าน/อ่านทั้งหมด/ลบ |
 | ค้นหา | ค้นหางาน วิชา และสมาชิก (ขอบเขตตามสิทธิ์) |
-| ผู้ดูแลระบบ | ศูนย์ควบคุมภาพรวมทั้งสถานศึกษา, ภาพรวมห้องเรียน, กิจกรรมล่าสุด, ส่งประกาศ, บันทึกกิจกรรมพร้อมตัวกรอง |
+| ผู้ดูแลระบบ | ศูนย์ควบคุมภาพรวมทั้งสถานศึกษา, ภาพรวมห้องเรียน, กิจกรรมล่าสุด, จัดการประกาศ, บันทึกกิจกรรมพร้อมตัวกรอง |
 
 ---
 
@@ -67,7 +68,10 @@ NEXT_PUBLIC_APP_TIMEZONE=Asia/Bangkok
 > ฐานข้อมูลเริ่มต้นว่างเปล่า (ยกเว้นบัญชีผู้ดูแลระบบและรายการยศของระบบ) ระบบจะแสดง empty state จนกว่าจะเพิ่มข้อมูลจริง
 >
 > migration ที่ใช้สร้างสคีมา: `classroom_hub_core_schema`, `fix_profile_guard_service_context`,
-> `grant_service_role_privileges`, `allow_teacher_directory_visibility`
+> `grant_service_role_privileges`, `allow_teacher_directory_visibility`, `announcements_showcase`,
+> `announcement_service_role_grants`
+> (ดู `supabase/migrations/20261128113911_announcements_showcase.sql` — ตารางประกาศ, RLS, Storage bucket,
+> `20261128120321_announcement_service_role_grants.sql` และ `20261128120446_announcement_class_cascade.sql`)
 > (migration `classroom_hub_seed_users_and_data` เป็นประวัติการติดตั้งเดิม ข้อมูลที่สร้างถูกลบออกจากฐานข้อมูล production แล้ว)
 > พร้อม Edge Functions `admin-create-member` และ `admin-delete-member`
 

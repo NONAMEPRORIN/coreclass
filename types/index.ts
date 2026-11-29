@@ -90,6 +90,29 @@ export type Notification = {
   created_at: string;
 };
 
+export type AnnouncementCategory = "general" | "academic" | "activity" | "finance" | "event";
+export type AnnouncementPriority = "normal" | "important" | "urgent";
+export type AnnouncementStatus = "draft" | "published" | "archived";
+
+export type Announcement = {
+  id: string;
+  title: string;
+  summary: string | null;
+  body: string;
+  cover_url: string | null;
+  category: AnnouncementCategory;
+  priority: AnnouncementPriority;
+  status: AnnouncementStatus;
+  publish_at: string;
+  expires_at: string | null;
+  class_id: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  author: { id: string; full_name: string; avatar_url: string | null; role: UserRole } | null;
+  class: { id: string; name: string } | null;
+};
+
 export type ActivityLog = {
   id: string;
   actor_id: string | null;

@@ -168,7 +168,7 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
             <p className="mt-1 text-sm text-muted">คำนวณจากรายการที่ post แล้ว เผยแพร่แก่สมาชิกห้องตามหลักความโปร่งใส</p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-sm">
+            <table className="w-full min-w-[680px] text-[13px]">
               <thead>
                 <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-4 py-2">เดือน</th>
@@ -211,7 +211,7 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-sm">
+            <table className="w-full min-w-[820px] text-[13px]">
               <thead>
                 <tr className="border-b border-line bg-surface-muted text-left text-[11px] font-bold uppercase tracking-wide text-muted">
                   <th className="px-3 py-2">วันที่</th>
@@ -255,7 +255,7 @@ async function Transactions({ searchParams }: { searchParams: SearchParams }) {
           </div>
         )}
         <p className="mt-4 flex items-start gap-1.5 border border-line bg-surface-muted p-3 text-[11px] leading-5 text-muted">
-          <Wallet className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+          <Wallet className="mt-0.5 size-3.5 shrink-0 text-muted" />
           รายการที่ post แล้วจะไม่ถูกแก้ไขโดยตรง — การแก้ไขต้องทำผ่าน Adjustment หรือ Reversal พร้อมเหตุผลและอ้างอิงรายการเดิม
         </p>
       </SectionCard>

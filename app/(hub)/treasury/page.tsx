@@ -180,7 +180,7 @@ async function TreasuryDashboard({ searchParams }: { searchParams: SearchParams 
               className="group border-[3px] border-ink bg-surface p-4 transition hover:bg-brand-soft/35"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="flex size-9 items-center justify-center border-2 border-ink bg-brand text-ink">
+                <span className="flex size-9 items-center justify-center border border-ink/20 bg-surface-muted text-ink">
                   <Icon className="size-4" />
                 </span>
                 <span className="text-[10px] font-bold underline underline-offset-4">เปิดหน้า →</span>
@@ -198,7 +198,7 @@ async function TreasuryDashboard({ searchParams }: { searchParams: SearchParams 
           className="group border-[3px] border-ink bg-surface p-4 transition hover:bg-brand-soft/35"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="flex size-9 items-center justify-center border-2 border-ink bg-brand text-ink">
+            <span className="flex size-9 items-center justify-center border border-ink/20 bg-surface-muted text-ink">
               <Users className="size-4" />
             </span>
             <span className="text-[10px] font-bold underline underline-offset-4">เปิดหน้า →</span>

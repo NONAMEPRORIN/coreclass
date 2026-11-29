@@ -102,7 +102,7 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
 
       <FinanceSubnav showPayments={isStudent} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Current Balance"
           value={baht(summary.balance)}
@@ -131,24 +131,33 @@ async function FinancialLedger({ searchParams }: { searchParams: SearchParams })
           tone="violet"
           hint={`เก็บได้ ${baht(summary.charges_paid)} จาก ${baht(summary.charges_total)}`}
         />
-        <StatCard
-          label="Current Weekly Fee"
-          value={`${baht(data.currentRate)} / สัปดาห์`}
-          icon={<BarChart3 className="size-5" />}
-          tone="brand"
-          hint={
-            data.upcomingRate
-              ? `อัตราถัดไป ${baht(data.upcomingRate.amount)} มีผล ${formatDate(data.upcomingRate.effective_from)}`
-              : "ไม่มีอัตราที่รอมีผล"
-          }
-        />
-        <StatCard
-          label="Last Updated"
-          value={data.lastUpdated ? formatDateTime(data.lastUpdated) : "ยังไม่มีข้อมูล"}
-          icon={<Clock3 className="size-5" />}
-          tone="amber"
-          hint="อ้างอิงรายการบัญชี/การตรวจสอบล่าสุด"
-        />
+      </div>
+
+      <div className="flex flex-col gap-3 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-2.5">
+          <BarChart3 className="mt-0.5 size-4 shrink-0 text-ink" />
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Current Weekly Fee</p>
+            <p className="mt-0.5 text-sm font-bold text-ink tabular-nums">
+              {baht(data.currentRate)} <span className="font-medium text-muted">/ สัปดาห์</span>
+            </p>
+            <p className="text-[11px] text-muted">
+              {data.upcomingRate
+                ? `อัตราถัดไป ${baht(data.upcomingRate.amount)} มีผล ${formatDate(data.upcomingRate.effective_from)}`
+                : "ไม่มีอัตราที่รอมีผล"}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-start gap-2.5 sm:border-l sm:border-line sm:pl-4">
+          <Clock3 className="mt-0.5 size-4 shrink-0 text-ink" />
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">Last Updated</p>
+            <p className="mt-0.5 text-sm font-bold text-ink">
+              {data.lastUpdated ? formatDateTime(data.lastUpdated) : "ยังไม่มีข้อมูล"}
+            </p>
+            <p className="text-[11px] text-muted">อ้างอิงรายการบัญชี/การตรวจสอบล่าสุด</p>
+          </div>
+        </div>
       </div>
 
       <SectionCard

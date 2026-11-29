@@ -9,6 +9,7 @@ import {
   ClipboardList,
   History,
   Layers,
+  Megaphone,
   School,
   ShieldCheck,
   TrendingUp,
@@ -24,7 +25,6 @@ import { StatCard } from "@/components/ui/stat-card";
 import { ButtonLink, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { AnnouncementForm } from "@/components/admin/announcement-form";
 import { requireAdmin } from "@/lib/auth";
 import { getDashboardData } from "@/lib/queries/dashboard";
 import { dueMeta, formatDateTime, formatRelative, subjectColor } from "@/lib/utils";
@@ -54,7 +54,9 @@ async function AdminView() {
         description="ภาพรวมทั้งสถานศึกษา จัดการสมาชิก ห้องเรียน วิชา และติดตามความคืบหน้าของงานทั้งหมด"
         actions={
           <div className="flex flex-wrap gap-2">
-            <AnnouncementForm />
+            <ButtonLink href="/announcements" variant="secondary" size="md">
+              <Megaphone className="size-4" /> จัดการประกาศ
+            </ButtonLink>
             <ButtonLink href="/admin/ranks" variant="secondary" size="md">
               <Award className="size-4" /> ตำแหน่งและสิทธิ์
             </ButtonLink>

@@ -143,7 +143,7 @@ async function ExpensesTransparency({ searchParams }: { searchParams: SearchPara
               <Link
                 key={expense.id}
                 href={`/financial-ledger/expenses/${expense.id}`}
-                className="group border-[3px] border-ink bg-surface p-5 shadow-[2px_2px_0_#111111] transition hover:border-ink hover:shadow-[3px_3px_0_#111111]"
+                className="group border-2 border-ink bg-surface p-5 transition hover:bg-surface-muted"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -182,7 +182,7 @@ async function ExpensesTransparency({ searchParams }: { searchParams: SearchPara
                   ) : expense.student_vote_deadline && expense.status === "pending_student_vote" ? (
                     <span>โหวตถึง {formatDateTime(expense.student_vote_deadline)}</span>
                   ) : expense.status === "approved" ? (
-                    <span className="font-semibold text-violet-700">รอยืนยันการจ่ายเงิน</span>
+                    <span className="font-semibold text-accent">รอยืนยันการจ่ายเงิน</span>
                   ) : null}
                 </div>
                 <p className="mt-2 text-right text-xs font-semibold text-brand group-hover:underline">
