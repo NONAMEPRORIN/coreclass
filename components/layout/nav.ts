@@ -4,6 +4,7 @@ import {
   Bell,
   BookOpen,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   History,
   LayoutDashboard,
@@ -73,6 +74,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "บุคลากร",
     items: [
+      { label: "คำขอลงทะเบียน", href: "/registrations", icon: ClipboardCheck, roles: ["admin", "teacher"] },
       { label: "สมาชิก", href: "/members", icon: Users, roles: ["admin", "teacher"] },
       { label: "โปรไฟล์ของฉัน", href: "/profile", icon: UserRound, roles: ["admin", "teacher", "student"] },
       { label: "การแจ้งเตือน", href: "/notifications", icon: Bell, roles: ["admin", "teacher", "student"] },

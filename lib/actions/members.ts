@@ -43,6 +43,18 @@ export async function saveMember(_prev: ActionResult | null, formData: FormData)
     .eq("id", id)
     .maybeSingle();
   if (!existing) return { ok: false, message: "ไม่พบสมาชิกที่ต้องการแก้ไข" };
+  if (existing.status === "pending") {
+    return { ok: false, message: "บัญชีนี้รออนุมัติ กรุณาดำเนินการที่หน้าคำขอลงทะเบียน" };
+  }
+
+  const { data: registration } = await supabase
+    .from("registration_requests")
+    .select("status")
+    .eq("profile_id", id)
+    .maybeSingle();
+  if (status === "active" && registration?.status === "rejected") {
+    return { ok: false, message: "คำขอลงทะเบียนของบัญชีนี้ถูกปฏิเสธแล้ว ไม่สามารถเปิดใช้งานผ่านหน้าสมาชิกได้" };
+  }
 
   const { error } = await supabase
     .from("profiles")
@@ -105,8 +117,22 @@ export async function toggleMemberStatus(formData: FormData): Promise<ActionResu
     .eq("id", id)
     .maybeSingle();
   if (!existing) return { ok: false, message: "ไม่พบสมาชิก" };
+  if (existing.status === "pending") {
+    return { ok: false, message: "บัญชีนี้รออนุมัติ กรุณาดำเนินการที่หน้าคำขอลงทะเบียน" };
+  }
 
   const nextStatus = existing.status === "active" ? "inactive" : "active";
+  if (nextStatus === "active") {
+    const { data: registration } = await supabase
+      .from("registration_requests")
+      .select("status")
+      .eq("profile_id", id)
+      .maybeSingle();
+    if (registration && registration.status !== "approved") {
+      return { ok: false, message: "ไม่สามารถเปิดใช้งานบัญชีที่คำขอลงทะเบียนยังไม่ได้รับการอนุมัติ" };
+    }
+  }
+
   const { error } = await supabase.from("profiles").update({ status: nextStatus }).eq("id", id);
   if (error) return { ok: false, message: error.message };
 

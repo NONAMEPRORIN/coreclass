@@ -1,6 +1,7 @@
 import {
   AlarmClock,
   CalendarDays,
+  ClipboardCheck,
   ClipboardPen,
   ClipboardPlus,
   Megaphone,
@@ -15,6 +16,7 @@ const ICONS = {
   timetable_update: CalendarDays,
   announcement: Megaphone,
   account: UserRound,
+  registration: ClipboardCheck,
 } satisfies Record<NotificationType, typeof ClipboardPlus>;
 
 export function NotificationIcon({

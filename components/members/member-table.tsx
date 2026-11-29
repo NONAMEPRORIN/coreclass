@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { MemberActions } from "@/components/members/member-actions";
-import { cn, ROLE_META } from "@/lib/utils";
+import { ACCOUNT_STATUS_META, cn, ROLE_META } from "@/lib/utils";
 import type { MemberRow } from "@/types";
 
 export function MemberTable({
@@ -44,14 +44,8 @@ export function MemberTable({
                 <td className="px-4 py-3.5 text-sm text-ink-soft">{member.class?.name ?? "—"}</td>
                 <td className="px-4 py-3.5">
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "size-1.5 border border-ink",
-                        member.status === "active" ? "bg-ink" : "bg-white",
-                      )}
-                    />
-                    {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
+                    <span aria-hidden className={cn("size-1.5 border border-ink", ACCOUNT_STATUS_META[member.status].dot)} />
+                    {ACCOUNT_STATUS_META[member.status].label}
                   </span>
                 </td>
                 {canManage ? (
@@ -86,14 +80,8 @@ export function MemberTable({
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-semibold text-ink-soft">{ROLE_META[member.role].label}</span>
                 <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "size-1.5 border border-ink",
-                      member.status === "active" ? "bg-ink" : "bg-white",
-                    )}
-                  />
-                  {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
+                  <span aria-hidden className={cn("size-1.5 border border-ink", ACCOUNT_STATUS_META[member.status].dot)} />
+                  {ACCOUNT_STATUS_META[member.status].label}
                 </span>
                 <span className="text-[11px] text-muted">{member.class?.name ?? "—"}</span>
               </div>

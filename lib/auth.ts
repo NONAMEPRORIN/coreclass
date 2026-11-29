@@ -9,7 +9,7 @@ export type SessionUser = {
   fullName: string;
   avatarUrl: string | null;
   role: UserRole;
-  status: "active" | "inactive";
+  status: "pending" | "active" | "inactive";
   classId: string | null;
   className: string | null;
   gradeLevel: string | null;
@@ -45,7 +45,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     fullName: profile.full_name,
     avatarUrl: profile.avatar_url,
     role: profile.role as UserRole,
-    status: profile.status as "active" | "inactive",
+    status: profile.status as "pending" | "active" | "inactive",
     classId: profile.class_id,
     className: classInfo?.name ?? null,
     gradeLevel: classInfo?.grade_level ?? null,
@@ -55,7 +55,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 export async function requireUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.status !== "active") redirect("/auth/signout?reason=inactive");
+  if (user.status !== "active") redirect("/pending");
   return user;
 }
 

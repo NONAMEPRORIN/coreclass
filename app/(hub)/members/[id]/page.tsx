@@ -15,7 +15,7 @@ import { requireRole } from "@/lib/auth";
 import { getMember, listMemberOptions } from "@/lib/queries/members";
 import { getMemberRanks } from "@/lib/queries/classmates";
 import { isAdmin } from "@/lib/permissions";
-import { ASSIGNMENT_STATUS_META, formatDate, formatDateTime, ROLE_META, subjectColor } from "@/lib/utils";
+import { ACCOUNT_STATUS_META, ASSIGNMENT_STATUS_META, formatDate, formatDateTime, ROLE_META, subjectColor } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
 
@@ -68,9 +68,7 @@ async function MemberDetail({ params }: { params: Params }) {
                 <h2 className="text-xl font-bold text-ink">{member.full_name}</h2>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <Badge tone={ROLE_META[member.role].tone}>{ROLE_META[member.role].label}</Badge>
-                  <Badge tone={member.status === "active" ? "success" : "neutral"}>
-                    {member.status === "active" ? "ใช้งาน" : "ปิดใช้งาน"}
-                  </Badge>
+                  <Badge tone={ACCOUNT_STATUS_META[member.status].tone}>{ACCOUNT_STATUS_META[member.status].label}</Badge>
                   {member.class ? <Badge tone="brand">ห้อง {member.class.name}</Badge> : null}
                 </div>
                 <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">

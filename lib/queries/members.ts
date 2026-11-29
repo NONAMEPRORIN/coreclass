@@ -28,6 +28,7 @@ export async function listMembers(
         `id, email, full_name, avatar_url, role, status, class_id, created_at, updated_at,
          class:class_id (id, name, grade_level)`,
       )
+      .neq("status", "pending")
       .order("full_name"),
     supabase.from("classes").select("id, name").order("name"),
     supabase.from("classes").select("id").eq("homeroom_teacher_id", user.id),

@@ -83,6 +83,7 @@ export function MemberForm({
             </Field>
             <Field label="สถานะบัญชี" htmlFor="status" required>
               <Select id="status" name="status" defaultValue={member.status} required>
+                {member.status === "pending" ? <option value="pending">รออนุมัติ</option> : null}
                 <option value="active">ใช้งาน</option>
                 <option value="inactive">ปิดใช้งาน</option>
               </Select>

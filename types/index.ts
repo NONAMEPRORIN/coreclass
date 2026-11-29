@@ -1,5 +1,6 @@
 export type UserRole = "admin" | "teacher" | "student";
-export type AccountStatus = "active" | "inactive";
+export type AccountStatus = "pending" | "active" | "inactive";
+export type RegistrationStatus = "pending" | "approved" | "rejected";
 export type AssignmentStatus = "pending" | "in_progress" | "completed";
 export type NotificationType =
   | "assignment_new"
@@ -7,7 +8,8 @@ export type NotificationType =
   | "assignment_due_soon"
   | "timetable_update"
   | "announcement"
-  | "account";
+  | "account"
+  | "registration";
 
 export type Profile = {
   id: string;
@@ -149,6 +151,33 @@ export type TimetableRow = TimetableEntry & {
 export type MemberRow = Profile & {
   class: { id: string; name: string; grade_level: string } | null;
   assignment_count?: number;
+};
+
+export type RegistrationRequest = {
+  id: string;
+  profile_id: string | null;
+  applicant_name: string;
+  applicant_email: string;
+  requested_class_id: string | null;
+  requested_class_name: string | null;
+  status: RegistrationStatus;
+  decided_by: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  rejection_reason: string | null;
+  created_at: string;
+  updated_at: string;
+  applicant: {
+    id: string;
+    full_name: string;
+    email: string;
+    avatar_url: string | null;
+    role: UserRole;
+    status: AccountStatus;
+    class_id: string | null;
+  } | null;
+  requested_class: { id: string; name: string } | null;
+  reviewer: { id: string; full_name: string; avatar_url: string | null } | null;
 };
 
 export type ActionResult<T = undefined> =

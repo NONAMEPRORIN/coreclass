@@ -5,12 +5,13 @@ import { useActionState, useState } from "react";
 import { CheckCircle2, Eye, EyeOff, Loader2, TriangleAlert } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { signUp } from "@/lib/actions/auth";
+import type { RegistrationClassOption } from "@/lib/queries/registrations";
 import type { ActionResult } from "@/types";
 
 const INPUT =
   "h-11 w-full rounded-md border-2 border-ink/50 bg-white px-3 text-sm text-ink outline-none transition placeholder:text-muted/65 hover:border-ink focus:border-ink focus:ring-2 focus:ring-brand";
 
-export function RegisterForm() {
+export function RegisterForm({ classes }: { classes: RegistrationClassOption[] }) {
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(signUp, null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -60,6 +61,24 @@ export function RegisterForm() {
             อีเมล
           </label>
           <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@school.ac.th" className={INPUT} />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="class_id" className="text-xs font-bold text-ink">
+            ห้องเรียนที่ต้องการ
+          </label>
+          <select id="class_id" name="class_id" defaultValue="" className={INPUT}>
+            <option value="">ยังไม่ระบุ (ให้ผู้ดูแลจัดห้องให้)</option>
+            {classes.map((room) => (
+              <option key={room.id} value={room.id}>
+                {room.name}
+                {room.grade_level ? ` · ${room.grade_level}` : ""}
+              </option>
+            ))}
+          </select>
+          <p className="text-[11px] leading-5 text-muted">
+            หากเลือกห้อง ครูประจำชั้นของห้องนั้นจะได้รับแจ้งเตือนเพื่อตรวจสอบคำขอ
+          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

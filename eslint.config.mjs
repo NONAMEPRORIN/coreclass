@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Deno Edge Functions have their own runtime globals and imports.
+    "supabase/functions/**",
   ]),
 ]);
 

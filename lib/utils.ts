@@ -1,10 +1,12 @@
 import type {
+  AccountStatus,
   Announcement,
   AnnouncementCategory,
   AnnouncementPriority,
   AnnouncementStatus,
   AssignmentStatus,
   NotificationType,
+  RegistrationStatus,
   UserRole,
 } from "@/types";
 
@@ -101,6 +103,24 @@ export const ROLE_META: Record<UserRole, { label: string; tone: "danger" | "info
   student: { label: "นักเรียน", tone: "neutral" },
 };
 
+export const ACCOUNT_STATUS_META: Record<
+  AccountStatus,
+  { label: string; tone: "success" | "warning" | "neutral" | "danger"; dot: string }
+> = {
+  pending: { label: "รออนุมัติ", tone: "warning", dot: "bg-accent" },
+  active: { label: "ใช้งาน", tone: "success", dot: "bg-ink" },
+  inactive: { label: "ปิดใช้งาน", tone: "neutral", dot: "bg-white" },
+};
+
+export const REGISTRATION_STATUS_META: Record<
+  RegistrationStatus,
+  { label: string; tone: "success" | "warning" | "danger"; dot: string }
+> = {
+  pending: { label: "รออนุมัติ", tone: "warning", dot: "bg-accent" },
+  approved: { label: "อนุมัติแล้ว", tone: "success", dot: "bg-ink" },
+  rejected: { label: "ไม่อนุมัติ", tone: "danger", dot: "bg-coral" },
+};
+
 export const NOTIFICATION_META: Record<NotificationType, { label: string }> = {
   assignment_new: { label: "งานใหม่" },
   assignment_updated: { label: "งานถูกแก้ไข" },
@@ -108,6 +128,7 @@ export const NOTIFICATION_META: Record<NotificationType, { label: string }> = {
   timetable_update: { label: "ตารางเรียน" },
   announcement: { label: "ประกาศ" },
   account: { label: "บัญชีผู้ใช้" },
+  registration: { label: "คำขอลงทะเบียน" },
 };
 
 export const ANNOUNCEMENT_CATEGORY_META: Record<AnnouncementCategory, { label: string }> = {
