@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAllAssignments, type AssignmentListItem } from "@/lib/queries/assignments";
 import { getRecentNotifications, syncDueSoonNotifications } from "@/lib/queries/notifications";
+import { getCommandCenterData, type CommandCenterData } from "@/lib/queries/command-center";
 import { isDueSoon, todayDayOfWeek } from "@/lib/utils";
 import type { Notification, TimetableRow } from "@/types";
 import type { SessionUser } from "@/lib/auth";
@@ -21,6 +22,7 @@ export type StudentDashboard = {
   subjects: { id: string; name: string; code: string; color: string; teacher: string }[];
   notifications: Notification[];
   className: string | null;
+  command: CommandCenterData;
 };
 
 export type TeacherDashboard = {
@@ -34,6 +36,7 @@ export type TeacherDashboard = {
   todaySchedule: ScheduleItem[];
   classPerformance: { id: string; name: string; members: number; completionRate: number }[];
   notifications: Notification[];
+  command: CommandCenterData;
 };
 
 export type AdminDashboard = {
@@ -60,6 +63,7 @@ export type AdminDashboard = {
   classOverview: { id: string; name: string; members: number; completionRate: number; subjects: number }[];
   notifications: Notification[];
   inactiveMembers: number;
+  command: CommandCenterData;
 };
 
 export type DashboardData = StudentDashboard | TeacherDashboard | AdminDashboard;
@@ -91,6 +95,7 @@ function completionRateOf(assignments: AssignmentListItem[]) {
 }
 
 export async function getDashboardData(user: SessionUser): Promise<DashboardData> {
+  const command = await getCommandCenterData(user);
   if (user.role === "student") {
     await syncDueSoonNotifications();
     const supabase = await createClient();
@@ -143,6 +148,7 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
       })),
       notifications,
       className: user.className,
+      command,
     };
   }
 
@@ -210,6 +216,7 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
       todaySchedule,
       classPerformance,
       notifications,
+      command,
     };
   }
 
@@ -277,6 +284,7 @@ export async function getDashboardData(user: SessionUser): Promise<DashboardData
     classOverview,
     notifications,
     inactiveMembers: profiles.filter((profile) => profile.status === "inactive").length,
+    command,
   };
 }
 

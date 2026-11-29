@@ -4,6 +4,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { AnnouncementShowcase } from "@/components/announcements/announcement-showcase";
+import { CommandCenter } from "@/components/dashboard/command-center";
 import { NotificationsPanel } from "@/components/dashboard/panels";
 import type { AdminDashboard } from "@/lib/queries/dashboard";
 import type { Announcement } from "@/types";
@@ -19,6 +20,8 @@ export function AdminDashboardView({
   return (
     <div className="space-y-6">
       <AnnouncementShowcase announcements={announcements} role="admin" />
+
+      <CommandCenter command={data.command} role="admin" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="นักเรียน" value={data.counts.students} icon={<UserRound className="size-5" />} tone="sky" hint={`${data.counts.teachers} ครูผู้สอน`} />

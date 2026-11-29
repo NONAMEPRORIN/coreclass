@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BookOpen, ClipboardList, Search, Users } from "lucide-react";
+import { BookOpen, CalendarRange, ClipboardList, FolderOpen, Search, Users, Vote } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +34,7 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="ค้นหา" eyebrow="Search" description="ค้นหางาน วิชา และสมาชิกจากทุกส่วนของระบบ" />
+      <PageHeader title="ค้นหา" eyebrow="Search" description="ค้นหางาน วิชา สมาชิก แหล่งเรียนรู้ โพล และกิจกรรมจากทุกส่วนของระบบ" />
 
       <div className="border-2 border-ink bg-surface p-4">
         <SearchInput placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร เช่น 'คณิต' หรือ 'สมการ'…" className="w-full" />
@@ -49,6 +49,9 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
             {[
               { href: "/assignments", label: "งานที่ได้รับมอบหมาย", icon: ClipboardList },
               { href: "/subjects", label: "รายวิชา", icon: BookOpen },
+              { href: "/calendar", label: "ปฏิทิน", icon: CalendarRange },
+              { href: "/resources", label: "แหล่งเรียนรู้", icon: FolderOpen },
+              { href: "/polls", label: "โพลห้องเรียน", icon: Vote },
               ...(user.role === "student" ? [] : [{ href: "/members", label: "สมาชิก", icon: Users }]),
             ].map((item) => (
               <Link
@@ -131,6 +134,81 @@ async function SearchView({ searchParams }: { searchParams: SearchParams }) {
                         {subject.code} • {subject.class_name ?? "ไม่ระบุห้อง"}
                       </p>
                     </div>
+                  </Link>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {results.resources.length > 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>แหล่งเรียนรู้ ({results.resources.length})</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-2 pt-4 sm:grid-cols-2">
+                {results.resources.map((resource) => (
+                  <Link
+                    key={resource.id}
+                    href="/resources"
+                    className="flex items-center gap-3 border border-line p-3 transition hover:border-ink"
+                  >
+                    <span className="flex size-9 items-center justify-center border border-ink/20 bg-brand-soft">
+                      <FolderOpen className="size-4 text-ink" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">{resource.title}</p>
+                      <p className="text-[11px] text-muted">
+                        {resource.category} • {resource.class_name ?? "ทั้งสถานศึกษา"}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {results.polls.length > 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>โพลห้องเรียน ({results.polls.length})</CardTitle>
+              </CardHeader>
+              <CardContent className="divide-y divide-line/70 pt-2">
+                {results.polls.map((poll) => (
+                  <Link key={poll.id} href="/polls" className="flex items-center gap-3 py-3 transition hover:bg-surface-muted">
+                    <span className="flex size-9 items-center justify-center border border-ink/20 bg-brand-soft">
+                      <Vote className="size-4 text-ink" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-ink">{poll.title}</p>
+                      <p className="text-[11px] text-muted">
+                        {poll.class_name ?? "ห้องเรียน"} • ปิด {formatDateTime(poll.closed_at ?? poll.closes_at)}
+                      </p>
+                    </div>
+                    <Badge tone={poll.closed_at ? "neutral" : "brand"}>{poll.closed_at ? "ปิดแล้ว" : "เปิดอยู่"}</Badge>
+                  </Link>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {results.events.length > 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>กิจกรรม ({results.events.length})</CardTitle>
+              </CardHeader>
+              <CardContent className="divide-y divide-line/70 pt-2">
+                {results.events.map((event) => (
+                  <Link key={event.id} href="/calendar" className="flex items-center gap-3 py-3 transition hover:bg-surface-muted">
+                    <span className="flex size-9 items-center justify-center border border-ink/20 bg-brand-soft">
+                      <CalendarRange className="size-4 text-ink" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-ink">{event.title}</p>
+                      <p className="text-[11px] text-muted">
+                        {event.class_name ?? "ทั้งสถานศึกษา"} • {formatDateTime(event.starts_at)}
+                      </p>
+                    </div>
+                    <Badge tone="neutral">{event.category}</Badge>
                   </Link>
                 ))}
               </CardContent>

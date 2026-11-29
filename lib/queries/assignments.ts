@@ -77,7 +77,7 @@ export type AssignmentListResult = {
 
 export async function listAssignments(
   user: SessionUser,
-  options: { q?: string; status?: string; subjectId?: string; page?: number } = {},
+  options: { q?: string; status?: string; subjectId?: string; deadline?: string; page?: number } = {},
 ): Promise<AssignmentListResult> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -112,6 +112,17 @@ export async function listAssignments(
     );
   }
   if (options.subjectId) rows = rows.filter((row) => row.subject_id === options.subjectId);
+
+  const dueTime = (row: AssignmentListItem) => new Date(row.due_date).getTime();
+  if (options.deadline === "overdue") {
+    rows = rows.filter((row) => dueTime(row) < Date.now() && statusFor(user, row) !== "completed");
+  } else if (options.deadline === "soon") {
+    rows = rows.filter(
+      (row) => dueTime(row) > Date.now() && dueTime(row) - Date.now() <= 3 * 86400000 && statusFor(user, row) !== "completed",
+    );
+  } else if (options.deadline === "upcoming") {
+    rows = rows.filter((row) => dueTime(row) >= Date.now());
+  }
 
   const counts = {
     all: rows.length,

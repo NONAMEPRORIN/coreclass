@@ -13,12 +13,17 @@ export type SearchResults = {
   }[];
   subjects: { id: string; name: string; code: string; color: string; class_name: string | null }[];
   members: { id: string; full_name: string; email: string; role: string; avatar_url: string | null; class_name: string | null }[];
+  resources: { id: string; title: string; category: string; class_name: string | null }[];
+  polls: { id: string; title: string; class_name: string | null; closes_at: string; closed_at: string | null }[];
+  events: { id: string; title: string; category: string; starts_at: string; class_name: string | null }[];
   total: number;
 };
 
 export async function searchAll(user: SessionUser, rawQuery: string): Promise<SearchResults> {
   const q = rawQuery.trim();
-  if (q.length < 2) return { assignments: [], subjects: [], members: [], total: 0 };
+  if (q.length < 2) {
+    return { assignments: [], subjects: [], members: [], resources: [], polls: [], events: [], total: 0 };
+  }
 
   const supabase = await createClient();
   const like = `%${q.replace(/[%_]/g, "")}%`;
@@ -37,6 +42,27 @@ export async function searchAll(user: SessionUser, rawQuery: string): Promise<Se
     .select("id, name, code, color, class:classes (name)")
     .or(`name.ilike.${like},code.ilike.${like},description.ilike.${like}`)
     .limit(8);
+
+  const resourcesQuery = supabase
+    .from("resources")
+    .select("id, title, category, class:classes (name)")
+    .or(`title.ilike.${like},description.ilike.${like}`)
+    .order("created_at", { ascending: false })
+    .limit(6);
+
+  const pollsQuery = supabase
+    .from("classroom_polls")
+    .select("id, title, closes_at, closed_at, class:classes (name)")
+    .or(`title.ilike.${like},description.ilike.${like}`)
+    .order("created_at", { ascending: false })
+    .limit(6);
+
+  const eventsQuery = supabase
+    .from("calendar_events")
+    .select("id, title, category, starts_at, class:classes (name)")
+    .or(`title.ilike.${like},description.ilike.${like}`)
+    .order("starts_at", { ascending: false })
+    .limit(6);
 
   let memberClassIds: string[] | null = null;
   if (user.role === "teacher") {
@@ -70,10 +96,13 @@ export async function searchAll(user: SessionUser, rawQuery: string): Promise<Se
             .or(`full_name.ilike.${like},email.ilike.${like}`)
             .limit(8);
 
-  const [assignmentsRes, subjectsRes, membersRes] = await Promise.all([
+  const [assignmentsRes, subjectsRes, membersRes, resourcesRes, pollsRes, eventsRes] = await Promise.all([
     assignmentsQuery,
     subjectsQuery,
     membersQuery,
+    resourcesQuery,
+    pollsQuery,
+    eventsQuery,
   ]);
 
   type RawAssignment = {
@@ -124,10 +153,59 @@ export async function searchAll(user: SessionUser, rawQuery: string): Promise<Se
     class_name: row.class?.name ?? null,
   }));
 
+  const resources = ((resourcesRes.data ?? []) as unknown as {
+    id: string;
+    title: string;
+    category: string;
+    class: { name: string } | null;
+  }[]).map((row) => ({
+    id: row.id,
+    title: row.title,
+    category: row.category,
+    class_name: row.class?.name ?? null,
+  }));
+
+  const polls = ((pollsRes.data ?? []) as unknown as {
+    id: string;
+    title: string;
+    closes_at: string;
+    closed_at: string | null;
+    class: { name: string } | null;
+  }[]).map((row) => ({
+    id: row.id,
+    title: row.title,
+    closes_at: row.closes_at,
+    closed_at: row.closed_at,
+    class_name: row.class?.name ?? null,
+  }));
+
+  const events = ((eventsRes.data ?? []) as unknown as {
+    id: string;
+    title: string;
+    category: string;
+    starts_at: string;
+    class: { name: string } | null;
+  }[]).map((row) => ({
+    id: row.id,
+    title: row.title,
+    category: row.category,
+    starts_at: row.starts_at,
+    class_name: row.class?.name ?? null,
+  }));
+
   return {
     assignments,
     subjects,
     members,
-    total: assignments.length + subjects.length + members.length,
+    resources,
+    polls,
+    events,
+    total:
+      assignments.length +
+      subjects.length +
+      members.length +
+      resources.length +
+      polls.length +
+      events.length,
   };
 }

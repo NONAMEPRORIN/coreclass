@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireUser } from "@/lib/auth";
 import { getUnreadNotificationCount } from "@/lib/queries/notifications";
+import { getPendingRegistrationCount } from "@/lib/queries/registrations";
 import { isTreasuryOfficer } from "@/lib/queries/treasury";
 import { isRankManager } from "@/lib/queries/ranks";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,15 +32,17 @@ export default function HubLayout({ children }: { children: ReactNode }) {
 async function AuthenticatedShell({ children }: { children: ReactNode }) {
   await connection();
   const user = await requireUser();
-  const [unreadCount, officer, rankManager] = await Promise.all([
+  const [unreadCount, officer, rankManager, pendingApprovals] = await Promise.all([
     getUnreadNotificationCount(user.id),
     isTreasuryOfficer(user),
     isRankManager(user),
+    user.role === "student" ? Promise.resolve(0) : getPendingRegistrationCount(user),
   ]);
   return (
     <AppShell
       user={user}
       unreadCount={unreadCount}
+      pendingApprovals={pendingApprovals}
       isTreasurer={officer}
       canManageRanks={rankManager}
     >

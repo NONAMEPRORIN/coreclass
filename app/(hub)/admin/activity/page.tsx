@@ -36,6 +36,10 @@ async function ActivityView({ searchParams }: { searchParams: SearchParams }) {
   const result = await listActivity({
     q: first(params.q),
     action: first(params.action),
+    entity: first(params.entity),
+    category: first(params.category),
+    from: first(params.from),
+    to: first(params.to),
     page: Number(first(params.page) ?? 1) || 1,
   });
 
@@ -48,15 +52,54 @@ async function ActivityView({ searchParams }: { searchParams: SearchParams }) {
       />
 
       <Card>
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
-          <SearchInput placeholder="ค้นหากิจกรรมหรือผู้ดำเนินการ…" className="sm:max-w-sm" />
-          <div className="sm:ml-auto">
+        <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-center">
+          <SearchInput placeholder="ค้นหากิจกรรมหรือผู้ดำเนินการ…" className="lg:max-w-xs" />
+          <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+            <FilterSelect
+              param="category"
+              label="ทุกหมวด"
+              options={result.categories.map((category) => ({
+                value: category,
+                label: category,
+              }))}
+            />
+            <FilterSelect
+              param="entity"
+              label="ทุกประเภทข้อมูล"
+              options={result.entities.map((entity) => ({ value: entity, label: entity }))}
+            />
             <FilterSelect
               param="action"
-              label="ทุกประเภทกิจกรรม"
+              label="ทุกกิจกรรม"
               options={result.actions.map((action) => ({ value: action, label: action }))}
             />
           </div>
+          <form action="/admin/activity" method="get" className="flex flex-wrap items-center gap-2">
+            {first(params.q) ? <input type="hidden" name="q" value={first(params.q)} /> : null}
+            {first(params.action) ? <input type="hidden" name="action" value={first(params.action)} /> : null}
+            {first(params.category) ? <input type="hidden" name="category" value={first(params.category)} /> : null}
+            {first(params.entity) ? <input type="hidden" name="entity" value={first(params.entity)} /> : null}
+            <label className="sr-only" htmlFor="activity-from">จากวันที่</label>
+            <input
+              id="activity-from"
+              type="date"
+              name="from"
+              defaultValue={first(params.from) ?? ""}
+              className="h-10 rounded-md border-2 border-ink/55 bg-white px-2.5 text-xs text-ink"
+            />
+            <span className="text-xs text-muted">–</span>
+            <label className="sr-only" htmlFor="activity-to">ถึงวันที่</label>
+            <input
+              id="activity-to"
+              type="date"
+              name="to"
+              defaultValue={first(params.to) ?? ""}
+              className="h-10 rounded-md border-2 border-ink/55 bg-white px-2.5 text-xs text-ink"
+            />
+            <button type="submit" className="h-10 rounded-md border-2 border-ink bg-ink px-3 text-[11px] font-bold text-[#FFF8E8] transition hover:bg-[#2b2b2b]">
+              กรองวันที่
+            </button>
+          </form>
           <p className="text-xs font-medium text-muted">ทั้งหมด {result.total} รายการ</p>
         </div>
 
@@ -101,7 +144,14 @@ async function ActivityView({ searchParams }: { searchParams: SearchParams }) {
           page={result.page}
           pageCount={result.pageCount}
           basePath="/admin/activity"
-          params={{ q: first(params.q), action: first(params.action) }}
+          params={{
+            q: first(params.q),
+            action: first(params.action),
+            category: first(params.category),
+            entity: first(params.entity),
+            from: first(params.from),
+            to: first(params.to),
+          }}
         />
       </Card>
     </div>

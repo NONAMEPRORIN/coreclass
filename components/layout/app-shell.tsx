@@ -13,12 +13,14 @@ import type { SessionUser } from "@/lib/auth";
 export function AppShell({
   user,
   unreadCount,
+  pendingApprovals = 0,
   isTreasurer = false,
   canManageRanks = false,
   children,
 }: {
   user: SessionUser;
   unreadCount: number;
+  pendingApprovals?: number;
   isTreasurer?: boolean;
   canManageRanks?: boolean;
   children: ReactNode;
@@ -43,6 +45,7 @@ export function AppShell({
           pathname={pathname}
           onSignOut={handleSignOut}
           pending={pending}
+          pendingApprovals={pendingApprovals}
           isTreasurer={isTreasurer}
           canManageRanks={canManageRanks}
         />
@@ -65,6 +68,7 @@ export function AppShell({
               onSignOut={handleSignOut}
               pending={pending}
               mobile
+              pendingApprovals={pendingApprovals}
               isTreasurer={isTreasurer}
               canManageRanks={canManageRanks}
             />
@@ -88,7 +92,7 @@ export function AppShell({
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
               <input
                 name="q"
-                placeholder="ค้นหางาน วิชา หรือสมาชิก…"
+                placeholder="ค้นหางาน วิชา สมาชิก หรือแหล่งเรียนรู้…"
                 aria-label="ค้นหา"
                 className="h-10 w-full rounded-md border-2 border-ink/45 bg-surface-muted pl-9 pr-3 text-[13px] text-ink outline-none transition placeholder:text-muted/70 hover:border-ink focus:border-ink focus:bg-white focus:ring-2 focus:ring-brand"
               />

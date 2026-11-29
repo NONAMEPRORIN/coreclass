@@ -89,6 +89,27 @@ export async function listRegistrationRequests(
   };
 }
 
+export async function getPendingRegistrationCount(user: SessionUser): Promise<number> {
+  const supabase = await createClient();
+  if (user.role === "admin") {
+    const { count } = await supabase
+      .from("registration_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending");
+    return count ?? 0;
+  }
+  if (user.role !== "teacher") return 0;
+  const { data: classes } = await supabase.from("classes").select("id").eq("homeroom_teacher_id", user.id);
+  const ids = (classes ?? []).map((room) => room.id);
+  if (!ids.length) return 0;
+  const { count } = await supabase
+    .from("registration_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending")
+    .in("requested_class_id", ids);
+  return count ?? 0;
+}
+
 export type MyRegistrationRequest = Pick<
   RegistrationRequest,
   "status" | "requested_class_name" | "created_at" | "decided_at" | "rejection_reason" | "decided_by_name"

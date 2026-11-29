@@ -40,6 +40,7 @@ async function AssignmentsView({ searchParams }: { searchParams: SearchParams })
       q: first(params.q),
       status: first(params.status),
       subjectId: first(params.subject),
+      deadline: first(params.deadline),
       page,
     }),
     getAssignmentOptions(user),
@@ -124,14 +125,23 @@ async function AssignmentsView({ searchParams }: { searchParams: SearchParams })
                 }))}
               />
             ) : null}
+            <FilterSelect
+              param="deadline"
+              label="ทุกกำหนดส่ง"
+              options={[
+                { value: "overdue", label: "เลยกำหนดแล้ว" },
+                { value: "soon", label: "ใกล้ถึงกำหนด (3 วัน)" },
+                { value: "upcoming", label: "ยังไม่ถึงกำหนด" },
+              ]}
+            />
           </div>
         </div>
 
         {result.rows.length === 0 ? (
           <EmptyState
-            title={first(params.q) || first(params.status) ? "ไม่พบงานที่ตรงกับเงื่อนไข" : "ยังไม่มีงานในระบบ"}
+            title={first(params.q) || first(params.status) || first(params.deadline) ? "ไม่พบงานที่ตรงกับเงื่อนไข" : "ยังไม่มีงานในระบบ"}
             description={
-              first(params.q) || first(params.status)
+              first(params.q) || first(params.status) || first(params.deadline)
                 ? "ลองล้างตัวกรองหรือใช้คำค้นหาอื่น"
                 : isStudent
                   ? "เมื่อครูมอบหมายงาน งานจะปรากฏที่นี่พร้อมการแจ้งเตือน"
@@ -161,7 +171,7 @@ async function AssignmentsView({ searchParams }: { searchParams: SearchParams })
           page={result.page}
           pageCount={result.pageCount}
           basePath="/assignments"
-          params={{ q: first(params.q), status: first(params.status), subject: first(params.subject) }}
+          params={{ q: first(params.q), status: first(params.status), subject: first(params.subject), deadline: first(params.deadline) }}
         />
       </Card>
     </div>

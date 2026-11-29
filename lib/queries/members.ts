@@ -17,7 +17,7 @@ export type MemberListResult = {
 
 export async function listMembers(
   user: SessionUser,
-  options: { q?: string; role?: string; classId?: string; status?: string; page?: number } = {},
+  options: { q?: string; role?: string; classId?: string; status?: string; sort?: string; page?: number } = {},
 ): Promise<MemberListResult> {
   const supabase = await createClient();
 
@@ -65,6 +65,14 @@ export async function listMembers(
   if (options.role) rows = rows.filter((row) => row.role === (options.role as UserRole));
   if (options.classId) rows = rows.filter((row) => row.class_id === options.classId);
   if (options.status) rows = rows.filter((row) => row.status === options.status);
+
+  if (options.sort === "newest") {
+    rows = [...rows].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  } else if (options.sort === "class") {
+    rows = [...rows].sort((a, b) => (a.class?.name ?? "").localeCompare(b.class?.name ?? "", "th"));
+  } else {
+    rows = [...rows].sort((a, b) => a.full_name.localeCompare(b.full_name, "th"));
+  }
 
   const total = rows.length;
   const pageCount = Math.max(1, Math.ceil(total / MEMBER_PAGE_SIZE));

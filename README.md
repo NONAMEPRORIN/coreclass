@@ -99,6 +99,10 @@ app/
 │  ├─ assignments/[id]/        # รายการ + รายละเอียดงาน
 │  ├─ subjects/[id]/           # รายวิชา + รายละเอียด
 │  ├─ timetable/               # ตารางเรียนรายสัปดาห์
+│  ├─ attendance/              # เช็คชื่อรายวัน + ประวัตินักเรียน
+│  ├─ calendar/                # ปฏิทินรวมกิจกรรม/กำหนดส่ง/ตารางเรียน
+│  ├─ polls/                   # โพลห้องเรียน (แยกจากโหวตการเงิน)
+│  ├─ resources/               # แหล่งเรียนรู้ + signed download
 │  ├─ classes/[id]/            # ห้องเรียน + สมาชิก
 │  ├─ members/[id]/            # สมาชิก (admin/teacher)
 │  ├─ admin/activity/          # บันทึกกิจกรรม
@@ -117,6 +121,7 @@ components/
 ├─ ui/                         # design system (button, card, modal, toast, filters, …)
 ├─ layout/                     # app shell + sidebar + nav ตามบทบาท
 ├─ assignments|subjects|timetable|classes|members|dashboard|profile|admin/
+├─ attendance|calendar|polls|resources/  # UI ของฟีเจอร์ห้องเรียนใหม่
 ├─ treasury/                   # action-form, ฟอร์มกองทุน, badge สถานะ, ตารางเก็บเงิน, การ์ดความโปร่งใส
 ├─ ranks/                      # ฟอร์มแต่งตั้ง/ถอดถอน/เปลี่ยนตัว/จัดการประเภทตำแหน่ง
 lib/
@@ -174,6 +179,10 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | `assignments` | งานที่มอบหมาย (วิชา, ห้อง, ผู้สร้าง, กำหนดส่ง) |
 | `assignment_progress` | สถานะงานรายบุคคล (PK: assignment_id + user_id, completed_at) |
 | `timetable_entries` | คาบเรียน (วัน, เวลาเริ่ม/สิ้นสุด, ห้อง, ครู) |
+| `attendance_records` | การเข้าเรียนรายคนต่อวัน (present/absent/late/excused) + ผู้บันทึก/หมายเหตุ, 1 แถวต่อคนต่อวัน |
+| `calendar_events` | กิจกรรม/สอบ/ประชุม (รายห้องหรือทั้งสถานศึกษา) พร้อมช่วงเวลาและสถานที่ |
+| `classroom_polls` / `_options` / `_votes` | โพลทั่วไปในห้องเรียน + ตัวเลือก + คะแนนหนึ่งเสียงต่อคน (โหวตผ่าน RPC เท่านั้น) |
+| `resources` | แหล่งเรียนรู้ (ไฟล์ private หรือลิงก์) ผูกห้อง/วิชา พร้อม metadata |
 | `notifications` | การแจ้งเตือน + `dedupe_key` กันซ้ำ |
 | `activity_logs` | บันทึกกิจกรรมทั้งหมด |
 | `treasury_settings` | ยอดยกมา อัตราเริ่มต้น นโยบายจ่ายบางส่วน ต่อห้องเรียน |
@@ -197,6 +206,10 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 - ฟังก์ชันช่วยเหลือ `security definer`: `is_admin()`, `is_staff()`, `my_class_id()`, `can_access_class()`, `teacher_can_notify()`
 - Trigger `guard_profile_update` ป้องกันการยกระดับสิทธิ์/ย้ายห้องโดยไม่ใช่ admin
 - Trigger `validate_timetable_entry` กันการซ้อนทับของห้องเรียน/ครู/ห้องกายภาพ
+- RLS ของ `attendance_records`: ครู/แอดมินเขียนได้เฉพาะห้องที่เข้าถึง นักเรียนอ่านของตนเองและเขียนไม่ได้
+- RLS ของ `calendar_events` / `resources`: รายการระดับห้องเห็นเฉพาะสมาชิก/ครูของห้อง; รายการทั้งสถานศึกษาเฉพาะแอดมินสร้าง
+- `classroom_poll_votes` ไม่มีสิทธิ์ SELECT โดยตรง — ผลรวม/สถานะโหวตอ่านผ่าน RPC `classroom_poll_results`
+- Storage bucket `class-resources` เป็น private + จำกัดชนิด/ขนาดไฟล์ และเปิดผ่าน signed URL อายุ 60 วินาที
 - Trigger `handle_new_user` สร้างโปรไฟล์อัตโนมัติ (ผู้ใช้คนแรกของระบบเป็น admin)
 - ฟังก์ชัน `sync_due_soon_notifications()` สร้างแจ้งเตือนงานใกล้ครบกำหนดแบบ idempotent (เฉพาะของผู้เรียก)
 - Index trigram (`pg_trgm`) สำหรับค้นหาชื่องาน/วิชา/สมาชิก
@@ -237,6 +250,10 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | `/treasury/officers` | เฉพาะ Treasurer | ประวัติวาระผู้ดูแล (อ่านอย่างเดียว) — แต่งตั้ง/ถอดถอนที่ `/admin/ranks` |
 | `/treasury/ledger` | — | redirect ไป `/financial-ledger/transactions` (รักษาลิงก์เดิม) |
 | `/classmates`, `/classmates/[id]` | สมาชิกห้องเดียวกัน | ทำเนียบสมาชิก + ยศพิเศษที่เปิดเผยได้ และโปรไฟล์ที่ไม่มีข้อมูลส่วนบุคคล/การเงิน |
+| `/attendance` | ทุกบทบาท | ครู/แอดมินเช็คชื่อรายห้อง/วันที่ + แก้ไขย้อนหลัง; นักเรียนดูประวัติและอัตราการเข้าเรียนของตนเอง |
+| `/calendar` | ทุกบทบาท | ปฏิทินเดือน/สัปดาห์/รายการ รวมกิจกรรม กำหนดส่งงาน และตารางเรียน; ครูสร้างกิจกรรมรายห้อง |
+| `/polls` | ทุกบทบาท | โพลห้องเรียน 2–8 ตัวเลือก กำหนดปิด โหวตครั้งเดียว ไม่เปิดเผยผู้โหวต |
+| `/resources` | ทุกบทบาท | ศูนย์แหล่งเรียนรู้ ค้นหา/กรอง/อัปโหลด/ลิงก์ + ดาวน์โหลดผ่าน signed URL |
 | `/admin/ranks` | Admin / Teacher (ห้องที่ปรึกษา) / Head | Role & Rank Management (หัวข้อ 8) |
 
 > Route เดิม `/treasury/expenses/[id]` redirect ไป `/financial-ledger/expenses/[id]` เพื่อให้ทุกบทบาทใช้หน้ารายละเอียดเดียวกัน

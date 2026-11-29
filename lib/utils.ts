@@ -5,8 +5,11 @@ import type {
   AnnouncementPriority,
   AnnouncementStatus,
   AssignmentStatus,
+  AttendanceStatus,
+  CalendarEventCategory,
   NotificationType,
   RegistrationStatus,
+  ResourceCategory,
   UserRole,
 } from "@/types";
 
@@ -129,6 +132,39 @@ export const NOTIFICATION_META: Record<NotificationType, { label: string }> = {
   announcement: { label: "ประกาศ" },
   account: { label: "บัญชีผู้ใช้" },
   registration: { label: "คำขอลงทะเบียน" },
+  event: { label: "กิจกรรม/นัดหมาย" },
+  poll: { label: "โพลห้องเรียน" },
+  attendance: { label: "การเข้าเรียน" },
+  resource: { label: "แหล่งเรียนรู้" },
+};
+
+export const ATTENDANCE_STATUS_META: Record<
+  AttendanceStatus,
+  { label: string; tone: "success" | "warning" | "danger" | "info"; dot: string }
+> = {
+  present: { label: "มาเรียน", tone: "success", dot: "bg-ink" },
+  absent: { label: "ขาดเรียน", tone: "danger", dot: "bg-coral" },
+  late: { label: "มาสาย", tone: "warning", dot: "bg-brand" },
+  excused: { label: "ลา/ได้รับอนุญาต", tone: "info", dot: "bg-accent" },
+};
+
+export const CALENDAR_CATEGORY_META: Record<
+  CalendarEventCategory,
+  { label: string; tone: "brand" | "info" | "danger" | "warning" | "neutral" | "success" }
+> = {
+  school: { label: "กิจกรรมสถานศึกษา", tone: "brand" },
+  class: { label: "กิจกรรมห้องเรียน", tone: "info" },
+  exam: { label: "สอบ/ประเมิน", tone: "danger" },
+  meeting: { label: "ประชุม", tone: "warning" },
+  activity: { label: "กิจกรรม", tone: "success" },
+  other: { label: "อื่น ๆ", tone: "neutral" },
+};
+
+export const RESOURCE_CATEGORY_META: Record<ResourceCategory, { label: string }> = {
+  document: { label: "เอกสาร/ไฟล์" },
+  image: { label: "รูปภาพ" },
+  link: { label: "ลิงก์ภายนอก" },
+  other: { label: "อื่น ๆ" },
 };
 
 export const ANNOUNCEMENT_CATEGORY_META: Record<AnnouncementCategory, { label: string }> = {
@@ -253,4 +289,74 @@ export function percent(part: number, total: number) {
 
 export function truncate(value: string, length = 120) {
   return value.length > length ? `${value.slice(0, length).trimEnd()}…` : value;
+}
+
+/** YYYY-MM-DD in the application timezone. */
+export function dateKey(value: string | Date = new Date()) {
+  const date = typeof value === "string" ? new Date(value) : value;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: APP_TIMEZONE,
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+export function todayDateKey() {
+  return dateKey(new Date());
+}
+
+export function isValidDateKey(value: string | undefined | null): value is string {
+  return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parseDateKey(value).getTime()));
+}
+
+/** Parses a calendar date as midday in the app timezone to avoid DST/date rollover. */
+export function parseDateKey(value: string) {
+  return new Date(`${value}T12:00:00+07:00`);
+}
+
+export function addDaysToKey(value: string, days: number) {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(
+    date.getUTCDate(),
+  ).padStart(2, "0")}`;
+}
+
+/** Monday-based week start. */
+export function startOfWeekKey(value: string) {
+  const date = parseDateKey(value);
+  const weekday = date.getUTCDay();
+  const offset = weekday === 0 ? 6 : weekday - 1;
+  return addDaysToKey(value, -offset);
+}
+
+export function monthGridRange(value: string) {
+  const first = `${value.slice(0, 7)}-01`;
+  const [year, month] = first.split("-").map(Number);
+  const last = `${year}-${String(month).padStart(2, "0")}-${String(new Date(Date.UTC(year, month, 0)).getUTCDate()).padStart(2, "0")}`;
+  const start = startOfWeekKey(first);
+  const end = addDaysToKey(startOfWeekKey(last), 6);
+  return { first, last, start, end };
+}
+
+export function formatDateKey(value: string) {
+  return formatDate(parseDateKey(value));
+}
+
+export function formatMonthKey(value: string) {
+  return new Intl.DateTimeFormat("th-TH", {
+    month: "long",
+    year: "numeric",
+    timeZone: APP_TIMEZONE,
+  }).format(parseDateKey(`${value.slice(0, 7)}-01`));
+}
+
+export function formatFileSize(bytes: number | null | undefined) {
+  if (!bytes || bytes <= 0) return "—";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }

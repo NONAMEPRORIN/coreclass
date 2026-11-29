@@ -39,6 +39,7 @@ async function MembersView({ searchParams }: { searchParams: SearchParams }) {
       role: first(params.role),
       classId: first(params.class),
       status: first(params.status),
+      sort: first(params.sort),
       page: Number(first(params.page) ?? 1) || 1,
     }),
     listMemberOptions(),
@@ -97,6 +98,15 @@ async function MembersView({ searchParams }: { searchParams: SearchParams }) {
                 { value: "inactive", label: "ปิดใช้งาน" },
               ]}
             />
+            <FilterSelect
+              param="sort"
+              label="เรียงตามชื่อ"
+              options={[
+                { value: "name", label: "ชื่อ ก–ฮ" },
+                { value: "newest", label: "เพิ่มล่าสุด" },
+                { value: "class", label: "ห้องเรียน" },
+              ]}
+            />
           </div>
         </div>
 
@@ -120,6 +130,7 @@ async function MembersView({ searchParams }: { searchParams: SearchParams }) {
             role: first(params.role),
             class: first(params.class),
             status: first(params.status),
+            sort: first(params.sort),
           }}
         />
       </Card>

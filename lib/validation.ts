@@ -1,4 +1,10 @@
-import type { AssignmentStatus, UserRole } from "@/types";
+import type {
+  AssignmentStatus,
+  AttendanceStatus,
+  CalendarEventCategory,
+  ResourceCategory,
+  UserRole,
+} from "@/types";
 
 export type FieldErrors = Record<string, string>;
 
@@ -28,6 +34,27 @@ export function isRole(value: string): value is UserRole {
 
 export function isAssignmentStatus(value: string): value is AssignmentStatus {
   return value === "pending" || value === "in_progress" || value === "completed";
+}
+
+export function isAttendanceStatus(value: string): value is AttendanceStatus {
+  return value === "present" || value === "absent" || value === "late" || value === "excused";
+}
+
+export function isCalendarCategory(value: string): value is CalendarEventCategory {
+  return ["school", "class", "exam", "meeting", "activity", "other"].includes(value);
+}
+
+export function isResourceCategory(value: string): value is ResourceCategory {
+  return value === "document" || value === "image" || value === "link" || value === "other";
+}
+
+export function isHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export function parseTime(value: string) {

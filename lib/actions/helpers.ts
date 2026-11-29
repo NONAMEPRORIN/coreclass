@@ -61,3 +61,10 @@ export function formString(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
 }
+
+/** RLS on classes already limits rows to classes the signed-in staff member can access. */
+export async function staffCanAccessClass(supabase: SupabaseClient, classId: string) {
+  if (!classId) return false;
+  const { data } = await supabase.from("classes").select("id").eq("id", classId).maybeSingle();
+  return Boolean(data);
+}

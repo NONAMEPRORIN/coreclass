@@ -4,6 +4,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { AnnouncementShowcase } from "@/components/announcements/announcement-showcase";
+import { CommandCenter } from "@/components/dashboard/command-center";
 import { TodaySchedule } from "@/components/dashboard/hero";
 import { NotificationsPanel, UpcomingAssignments } from "@/components/dashboard/panels";
 import type { TeacherDashboard } from "@/lib/queries/dashboard";
@@ -19,6 +20,8 @@ export function TeacherDashboardView({
   return (
     <div className="space-y-6">
       <AnnouncementShowcase announcements={announcements} role="teacher" />
+
+      <CommandCenter command={data.command} role="teacher" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="งานที่ดูแล" value={data.assignmentCount} icon={<ClipboardList className="size-5" />} hint="งานที่คุณมอบหมาย" />

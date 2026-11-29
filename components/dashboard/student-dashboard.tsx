@@ -3,6 +3,7 @@ import { AlertTriangle, BookOpen, CheckCircle2, CircleDashed, Timer } from "luci
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnnouncementShowcase } from "@/components/announcements/announcement-showcase";
+import { CommandCenter } from "@/components/dashboard/command-center";
 import { TodaySchedule } from "@/components/dashboard/hero";
 import { NotificationsPanel, UpcomingAssignments } from "@/components/dashboard/panels";
 import type { StudentDashboard } from "@/lib/queries/dashboard";
@@ -60,6 +61,8 @@ export function StudentDashboardView({
   return (
     <div className="space-y-6">
       <AnnouncementShowcase announcements={announcements} role="student" />
+
+      <CommandCenter command={data.command} role="student" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="ยังไม่เริ่ม" value={data.pending} icon={<CircleDashed className="size-5" />} tone="amber" hint="งานที่ยังไม่ได้ลงมือ" />

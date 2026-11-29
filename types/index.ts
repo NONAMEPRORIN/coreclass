@@ -9,7 +9,114 @@ export type NotificationType =
   | "timetable_update"
   | "announcement"
   | "account"
-  | "registration";
+  | "registration"
+  | "event"
+  | "poll"
+  | "attendance"
+  | "resource";
+
+export type AttendanceStatus = "present" | "absent" | "late" | "excused";
+
+export type CalendarEventCategory = "school" | "class" | "exam" | "meeting" | "activity" | "other";
+
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  description: string | null;
+  category: CalendarEventCategory;
+  starts_at: string;
+  ends_at: string;
+  all_day: boolean;
+  location: string | null;
+  class_id: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  creator: { id: string; full_name: string; avatar_url: string | null } | null;
+  class: { id: string; name: string } | null;
+};
+
+export type ResourceCategory = "document" | "image" | "link" | "other";
+
+export type ClassResource = {
+  id: string;
+  title: string;
+  description: string | null;
+  category: ResourceCategory;
+  class_id: string | null;
+  subject_id: string | null;
+  file_path: string | null;
+  external_url: string | null;
+  file_name: string | null;
+  mime_type: string | null;
+  file_size: number | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  creator: { id: string; full_name: string; avatar_url: string | null } | null;
+  class: { id: string; name: string } | null;
+  subject: { id: string; name: string; code: string } | null;
+};
+
+export type ClassroomPoll = {
+  id: string;
+  class_id: string;
+  title: string;
+  description: string | null;
+  closes_at: string;
+  is_anonymous: boolean;
+  closed_at: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  creator: { id: string; full_name: string; avatar_url: string | null } | null;
+  class: { id: string; name: string } | null;
+};
+
+export type ClassroomPollOption = {
+  id: string;
+  label: string;
+  position: number;
+  votes: number;
+};
+
+export type ClassroomPollResult = {
+  ok: boolean;
+  message?: string;
+  poll?: {
+    id: string;
+    class_id: string;
+    title: string;
+    description: string | null;
+    closes_at: string;
+    closed_at: string | null;
+    is_anonymous: boolean;
+    is_closed: boolean;
+    created_by: string;
+  };
+  has_voted?: boolean;
+  total_votes?: number;
+  options?: ClassroomPollOption[];
+};
+
+export type AttendanceRecord = {
+  id: string;
+  class_id: string;
+  student_id: string;
+  attendance_date: string;
+  status: AttendanceStatus;
+  note: string | null;
+  recorded_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AttendanceStudentRow = {
+  student: { id: string; full_name: string; avatar_url: string | null; email: string };
+  status: AttendanceStatus;
+  note: string | null;
+  recorded_by: string | null;
+};
 
 export type Profile = {
   id: string;

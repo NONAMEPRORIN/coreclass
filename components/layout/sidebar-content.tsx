@@ -15,6 +15,7 @@ export function SidebarContent({
   onNavigate,
   onSignOut,
   pending,
+  pendingApprovals = 0,
   mobile,
   isTreasurer = false,
   canManageRanks = false,
@@ -25,6 +26,7 @@ export function SidebarContent({
   onNavigate?: () => void;
   onSignOut: () => void;
   pending: boolean;
+  pendingApprovals?: number;
   mobile?: boolean;
   isTreasurer?: boolean;
   canManageRanks?: boolean;
@@ -82,6 +84,11 @@ export function SidebarContent({
                       {item.href === "/notifications" && unreadCount > 0 ? (
                         <span className="ml-auto rounded border border-ink bg-coral px-1.5 py-0.5 text-[9px] font-bold text-ink">
                           {unreadCount > 9 ? "9+" : unreadCount}
+                        </span>
+                      ) : null}
+                      {item.href === "/registrations" && pendingApprovals > 0 ? (
+                        <span className="ml-auto rounded border border-ink bg-coral px-1.5 py-0.5 text-[9px] font-bold text-ink">
+                          {pendingApprovals > 9 ? "9+" : pendingApprovals}
                         </span>
                       ) : null}
                     </Link>
