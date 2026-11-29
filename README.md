@@ -210,6 +210,7 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 - RLS ของ `calendar_events` / `resources`: รายการระดับห้องเห็นเฉพาะสมาชิก/ครูของห้อง; รายการทั้งสถานศึกษาเฉพาะแอดมินสร้าง
 - `classroom_poll_votes` ไม่มีสิทธิ์ SELECT โดยตรง — ผลรวม/สถานะโหวตอ่านผ่าน RPC `classroom_poll_results`
 - Storage bucket `class-resources` เป็น private + จำกัดชนิด/ขนาดไฟล์ และเปิดผ่าน signed URL อายุ 60 วินาที
+- Storage policy อนุญาตให้ครูอัปโหลด/ย้ายไฟล์ได้เฉพาะโฟลเดอร์ห้องเรียนที่ตนเป็นครูที่ปรึกษาเท่านั้น; การย้ายไฟล์เข้า `school/` หรือห้องอื่นถูกปฏิเสธ
 - Trigger `handle_new_user` สร้างโปรไฟล์อัตโนมัติ (ผู้ใช้คนแรกของระบบเป็น admin)
 - ฟังก์ชัน `sync_due_soon_notifications()` สร้างแจ้งเตือนงานใกล้ครบกำหนดแบบ idempotent (เฉพาะของผู้เรียก)
 - Index trigram (`pg_trgm`) สำหรับค้นหาชื่องาน/วิชา/สมาชิก
