@@ -106,7 +106,7 @@
   --shadow-pop: 6px 6px 0px #111111;
   --shadow-brand: 3px 3px 0px #111111;
 
-  --animate-fade-up: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-fade-in: fade-in 0.2s ease both;
   --animate-scale-in: scale-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-slide-in: slide-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -239,12 +239,19 @@
   animation: pulse-soft 1.4s ease-in-out infinite;
 }
 
+/*
+ * Entrance animations intentionally use `backwards` (not `both`).
+ * `fade-up` ends with `transform: translateY(0)`; keeping that keyframe applied
+ * forever would make these wrappers a containing block for `position: fixed`
+ * descendants, which displaced every <Modal> (they are portalled to <body> now
+ * as well). The visible end state is identical.
+ */
 .page-enter {
-  animation: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .stagger > * {
-  animation: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .stagger > *:nth-child(2) { animation-delay: 30ms; }
 .stagger > *:nth-child(3) { animation-delay: 60ms; }

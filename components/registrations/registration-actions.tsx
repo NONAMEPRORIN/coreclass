@@ -19,6 +19,7 @@ export function RegistrationActions({ request }: { request: RegistrationRequest 
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const [approveError, setApproveError] = useState("");
   const [pending, startTransition] = useTransition();
   const toast = useToast();
   const router = useRouter();
@@ -29,23 +30,36 @@ export function RegistrationActions({ request }: { request: RegistrationRequest 
   const className = request.requested_class?.name ?? request.requested_class_name ?? "ยังไม่ระบุห้อง";
 
   const approve = () => {
+    if (pending) return;
+    setApproveError("");
     startTransition(async () => {
       const formData = new FormData();
       formData.set("request_id", request.id);
-      const result = await approveRegistration(formData);
-      if (!result.ok) {
-        toast.error(result.message);
+      try {
+        const result = await approveRegistration(formData);
+        if (!result.ok) {
+          setApproveError(result.message);
+          toast.error(result.message);
+          router.refresh();
+          return;
+        }
+        toast.success(result.message ?? "อนุมัติคำขอแล้ว");
+        setApproveOpen(false);
         router.refresh();
-        return;
+      } catch (thrown) {
+        // A thrown Server Action (expired session redirect, network drop) must
+        // never fail silently: keep the dialog open and explain what happened.
+        console.error("[registrations] approve action failed", thrown);
+        const message = "อนุมัติไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่";
+        setApproveError(message);
+        toast.error(message);
       }
-      toast.success(result.message ?? "อนุมัติคำขอแล้ว");
-      setApproveOpen(false);
-      router.refresh();
     });
   };
 
   const reject = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     if (reason.trim().length < 3) {
       setError("กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร");
       return;
@@ -55,16 +69,22 @@ export function RegistrationActions({ request }: { request: RegistrationRequest 
       const formData = new FormData();
       formData.set("request_id", request.id);
       formData.set("reason", reason.trim());
-      const result = await rejectRegistration(formData);
-      if (!result.ok) {
-        setError(result.message);
+      try {
+        const result = await rejectRegistration(formData);
+        if (!result.ok) {
+          setError(result.message);
+          toast.error(result.message);
+          router.refresh();
+          return;
+        }
+        toast.success(result.message ?? "บันทึกการไม่อนุมัติแล้ว");
+        setRejectOpen(false);
+        setReason("");
         router.refresh();
-        return;
+      } catch (thrown) {
+        console.error("[registrations] reject action failed", thrown);
+        setError("บันทึกการไม่อนุมัติไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่");
       }
-      toast.success(result.message ?? "บันทึกการไม่อนุมัติแล้ว");
-      setRejectOpen(false);
-      setReason("");
-      router.refresh();
     });
   };
 
@@ -76,7 +96,16 @@ export function RegistrationActions({ request }: { request: RegistrationRequest 
         </Button>
         {request.status === "pending" ? (
           <>
-            <Button type="button" variant="primary" size="sm" onClick={() => setApproveOpen(true)} disabled={pending}>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setApproveError("");
+                setApproveOpen(true);
+              }}
+              disabled={pending}
+            >
               {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} อนุมัติ
             </Button>
             <Button
@@ -165,6 +194,14 @@ export function RegistrationActions({ request }: { request: RegistrationRequest 
           <p className="text-[13px] leading-6 text-muted">
             บัญชีจะเปิดใช้งานทันทีและผู้สมัครจะได้รับการแจ้งเตือน การดำเนินการนี้ไม่สามารถย้อนกลับผ่านคิวนี้ได้
           </p>
+
+          {approveError ? (
+            <div className="flex items-start gap-2 border-2 border-coral bg-coral-soft p-3 text-xs text-rose-700" role="alert">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+              <span className="leading-5">{approveError}</span>
+            </div>
+          ) : null}
+
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setApproveOpen(false)} disabled={pending}>
               ยกเลิก
