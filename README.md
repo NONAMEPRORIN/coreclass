@@ -547,7 +547,7 @@ production ไม่มีเนื้อหาตัวอย่างสำห
 - ตรวจสิทธิ์ฐานข้อมูล: พบและแก้ปัญหา `authenticated` ไม่มี DML grant บนตาราง campus 26 ตาราง
   (apply migration `grant_campus_feature_table_privileges`), ตรวจซ้ำได้ **0 ตารางที่เปิด RLS แล้วขาด SELECT** และ **0 ตารางที่ไม่เปิด RLS**
 - SQL simulation (transaction + rollback) ผ่าน:
-  Lost & Found claim → approve → returned/verified (แจ้งเตือน 1 ครั้งต่อ entity, ลิงก์ `/lost-found`),
+  Lost & Found claim → approve → verified (แจ้งเตือน 1 ครั้งต่อ entity, ลิงก์ `/lost-found`),
   Campus Report เปลี่ยนสถานะ + ความสำคัญ (ได้ history 2 แถวและแจ้งเตือนผู้แจ้ง 1 ครั้ง),
   Volunteer ปฏิเสธเมื่อเต็มความจุ, Canteen `canteen_create_order` คำนวณยอด 2 × 25 = 50 ถูกต้อง
 - ตรวจชื่อ FK constraint ที่ PostgREST ใช้ join แล้ว (`canteen_orders_student_id_fkey` ฯลฯ)
