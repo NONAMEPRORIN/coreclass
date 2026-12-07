@@ -3,7 +3,8 @@
 ระบบจัดการงานและข้อมูลสถานศึกษา (Education Management System) แบบหลายบทบาท
 สร้างด้วย **Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + Supabase**
 ข้อมูลทั้งหมดอ่าน/เขียนจากฐานข้อมูลจริง (PostgreSQL + Row Level Security) ไม่มี mock data
-ในเส้นทางการใช้งานหลัก
+ในเส้นทางการใช้งานหลัก และมี **Campus Hub** สำหรับของหาย/ของที่พบ แจ้งปัญหาสถานที่ กิจกรรมอาสา
+โรงอาหาร ตลาดนักเรียน แกลเลอรีกิจกรรม บัตรนักเรียน QR และพอร์ตโฟลิโอนักเรียน
 
 ---
 
@@ -26,6 +27,16 @@
 | การแจ้งเตือน | งานใหม่ งานถูกแก้ไข งานใกล้ครบกำหนด (สร้างอัตโนมัติแบบ idempotent) ตารางเรียนเปลี่ยนแปลง ประกาศ แจ้งเตือนบัญชี + อ่าน/อ่านทั้งหมด/ลบ |
 | ค้นหา | ค้นหางาน วิชา และสมาชิก (ขอบเขตตามสิทธิ์) |
 | ผู้ดูแลระบบ | ศูนย์ควบคุมภาพรวมทั้งสถานศึกษา, ภาพรวมห้องเรียน, กิจกรรมล่าสุด, จัดการประกาศ, บันทึกกิจกรรมพร้อมตัวกรอง |
+| Campus – Lost & Found | ประกาศของหาย/ของที่พบพร้อมรูป ค้นหา/กรองตามชนิดและสถานที่ ส่งคำขอรับคืน อนุมัติ/ปฏิเสธ/ส่งคืน ประวัติสถานะทุกครั้ง และแจ้งเตือนผู้เกี่ยวข้อง |
+| Campus – Report | แจ้งปัญหาสถานที่/สิ่งอำนวยความสะดวก เลข ticket หมวดและความสำคัญ มอบหมายผู้รับผิดชอบ อัปเดตสถานะ/บันทึกภายใน และรูปประกอบก่อน–หลังแก้ไข |
+| Campus – Volunteer | กิจกรรมอาสาภายในและภายนอก รับสมัครตามความจุ ยกเลิก/เช็คชื่อเข้าร่วม และลิงก์กิจกรรมต้นทาง |
+| Campus – Canteen | ร้าน เมนู และรอบรับอาหาร สั่งจองล่วงหน้าแบบกันสั่งซ้ำ (idempotency key) ติดตามสถานะออเดอร์ และหน้าจัดการสำหรับเจ้าของร้าน/ผู้มีสิทธิ์ |
+| Campus – Marketplace | ประกาศซื้อ–ขายของนักเรียน สถานะ/วันหมดอายุ การแสดงความสนใจ รายงานประกาศ และขั้นตอน moderation |
+| Campus – Moments | อัลบั้มภาพกิจกรรม ร่าง/รอตรวจ/เผยแพร่/เก็บถาวร รายงานภาพ และกำหนดการมองเห็นภายในโรงเรียนหรือสาธารณะ |
+| Student ID & QR | เลขบัตรนักเรียนที่ผู้ดูแลกำหนด, QR เฉพาะบุคคลที่หมดอายุ/เพิกถอนได้, ค้นหาด้วยรหัสนักเรียนและยืนยัน QR ตามสิทธิ์ |
+| Portfolio | พอร์ตโฟลิโอผลงาน/รางวัล/กิจกรรมของนักเรียน กำหนดการมองเห็น private/school/public และลิงก์แชร์สาธารณะ |
+| Campus locations | อาคาร/ชั้น/ห้อง/พื้นที่ใช้สอย ใช้ร่วมกันในของหาย รายงานปัญหา โรงอาหาร และกิจกรรมอาสา พร้อมเปิดระบบจองสถานที่ภายนอกผ่าน `app_settings` |
+| Staff permissions | ให้สิทธิ์งาน campus เพิ่มเติมแก่ครู/เจ้าหน้าที่โรงเรียนผ่าน `staff_permissions` (เช่น ตรวจของหาย ตรวจ QR ดูแลร้านอาหาร) |
 
 ---
 
@@ -33,11 +44,14 @@
 
 | บทบาท | อีเมล |
 | --- | --- |
-| ผู้ดูแลระบบ (บัญชีทดสอบเดิม) | `admin@classroomhub.app` |
+| ผู้ดูแลระบบหลัก | `admin@classroomhub.app` |
 
-- บัญชีนี้เป็นบัญชีเดียวที่คงไว้หลังการล้างข้อมูลทดลอง และยังมี System Role เป็น `admin` พร้อมสิทธิ์ผู้ดูแลระบบครบถ้วน
+- บัญชีนี้ยังใช้งานอยู่และมี System Role เป็น `admin` พร้อมสิทธิ์ผู้ดูแลระบบครบถ้วน
+- ตรวจฐานข้อมูล production ล่าสุดเมื่อ **7 ธ.ค. 2026** พบ 8 โปรไฟล์ แยกเป็น Admin ที่ใช้งาน 3 บัญชี, Student ที่ใช้งาน 4 บัญชี และ Student ที่ปิดใช้งาน 1 บัญชี พร้อมห้องเรียน 2 ห้อง
+  (ไม่แสดงอีเมลของบัญชีอื่นในเอกสารนี้)
 - รหัสผ่านไม่ได้เก็บไว้ในเอกสารนี้ ใช้รหัสผ่านเดิมของบัญชี หรือรีเซ็ตผ่าน Supabase Dashboard
-- ระบบไม่สร้างบัญชี ห้องเรียน งาน ประกาศ หรือข้อมูลการเงินตัวอย่างโดยอัตโนมัติ
+- ระบบไม่สร้างบัญชี ห้องเรียน งาน ประกาศ ข้อมูลการเงิน หรือเนื้อหา campus ตัวอย่างโดยอัตโนมัติ
+  ผู้ดูแลสามารถเพิ่ม Admin/Teacher และกำหนดสิทธิ์เพิ่มเติมได้ที่ `/admin/ranks` และ `/admin/permissions`
 
 ---
 
@@ -65,15 +79,25 @@ NEXT_PUBLIC_APP_TIMEZONE=Asia/Bangkok
 ```
 
 > โปรเจกต์นี้เชื่อมกับ Supabase project ที่มีสคีมา, RLS, ฟังก์ชัน, trigger และ Edge Functions ติดตั้งแล้ว
-> ฐานข้อมูลเริ่มต้นว่างเปล่า (ยกเว้นบัญชีผู้ดูแลระบบและรายการยศของระบบ) ระบบจะแสดง empty state จนกว่าจะเพิ่มข้อมูลจริง
+> ฐานข้อมูล production ไม่มีเนื้อหา campus หรือข้อมูลตัวอย่างสำหรับสาธิต (ดูสถานะข้อมูลล่าสุดในหัวข้อ 6.1)
+> ระบบจะแสดง empty state จนกว่าจะเพิ่มข้อมูลจริง
 >
-> migration ที่ใช้สร้างสคีมา: `classroom_hub_core_schema`, `fix_profile_guard_service_context`,
+> migration หลักที่ใช้สร้างสคีมา: `classroom_hub_core_schema`, `fix_profile_guard_service_context`,
 > `grant_service_role_privileges`, `allow_teacher_directory_visibility`, `announcements_showcase`,
-> `announcement_service_role_grants`
-> (ดู `supabase/migrations/20261128113911_announcements_showcase.sql` — ตารางประกาศ, RLS, Storage bucket,
-> `20261128120321_announcement_service_role_grants.sql` และ `20261128120446_announcement_class_cascade.sql`)
-> (migration `classroom_hub_seed_users_and_data` เป็นประวัติการติดตั้งเดิม ข้อมูลที่สร้างถูกลบออกจากฐานข้อมูล production แล้ว)
+> `announcement_service_role_grants`, `classroom_attendance`, `unified_calendar`, `classroom_polls`,
+> `resource_center`
+>
+> ส่วน Campus Hub ใช้ migration ชุด `coreclass_expansion_*` (roles/enums, identity & permissions,
+> lost & found + campus report, canteen, portfolio + volunteer, moments + marketplace, RLS hardening)
+> และ migration แก้ไข/กระชับสิทธิ์ล่าสุด:
+> `campus_feature_rls_and_rpc_fixes`, `canteen_manage_member_assignment_policy`,
+> `lost_found_manage_visibility`, `lost_found_claim_guards`, `volunteer_registration_capacity_guard`,
+> `permission_definitions_rls`, `cleanup_student_identity_on_role_change`,
+> `drop_redundant_lost_found_pending_trigger`, `fix_feature_notification_links`,
+> `grant_campus_feature_table_privileges`, `harden_campus_location_code_search_path`
+>
 > พร้อม Edge Functions `admin-create-member` และ `admin-delete-member`
+> (migration `classroom_hub_seed_users_and_data` เป็นประวัติการติดตั้งเดิม ข้อมูลตัวอย่างที่สร้างถูกลบออกจาก production แล้ว)
 
 ### การ deploy ขึ้น Vercel (production)
 
@@ -114,7 +138,21 @@ app/
 │  │  ├─ collections/          # Collection Desk + export CSV
 │  │  ├─ expenses/             # Expense Management (รายละเอียดอยู่ที่ financial-ledger)
 │  │  ├─ rates/ officers/ reconcile/
+│  ├─ announcements/           # ประกาศ + showcase
+│  ├─ registrations/           # คำขอสมัคร/อนุมัติบัญชี
+│  ├─ campus-locations/        # ข้อมูลอาคาร/ชั้น/ห้อง
+│  ├─ campus-report/           # แจ้งปัญหา + ติดตามสถานะ
+│  ├─ lost-found/              # ของหาย/ของที่พบ + คำขอรับคืน
+│  ├─ volunteer/               # กิจกรรมอาสา + การรับสมัคร
+│  ├─ canteen/                 # ร้าน/เมนู/สั่งจอง + manage/orders/[id]
+│  ├─ marketplace/             # ตลาดนักเรียน + moderation
+│  ├─ moments/                 # แกลเลอรีกิจกรรม
+│  ├─ portfolio/               # พอร์ตโฟลิโอนักเรียน
+│  ├─ student-id/              # บัตรนักเรียน + QR
+│  ├─ facility-booking/        # ลิงก์ระบบจองสถานที่ภายนอก
 │  ├─ notifications/ profile/ search/
+├─ p/[slug]/                   # หน้า portfolio สาธารณะ (อ่านอย่างเดียว)
+├─ media/[...path]/route.ts    # signed URL สำหรับ campus-media
 ├─ auth/signout/route.ts       # ออกจากระบบ (GET)
 ├─ error.tsx  not-found.tsx
 components/
@@ -122,6 +160,7 @@ components/
 ├─ layout/                     # app shell + sidebar + nav ตามบทบาท
 ├─ assignments|subjects|timetable|classes|members|dashboard|profile|admin/
 ├─ attendance|calendar|polls|resources/  # UI ของฟีเจอร์ห้องเรียนใหม่
+├─ campus/                     # UI ของ lost & found, report, volunteer, canteen, marketplace, moments, portfolio, QR
 ├─ treasury/                   # action-form, ฟอร์มกองทุน, badge สถานะ, ตารางเก็บเงิน, การ์ดความโปร่งใส
 ├─ ranks/                      # ฟอร์มแต่งตั้ง/ถอดถอน/เปลี่ยนตัว/จัดการประเภทตำแหน่ง
 lib/
@@ -138,6 +177,19 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 ---
 
 ## 5. บทบาทและสิทธิ์ (บังคับใช้ที่ฐานข้อมูล)
+
+### System Role
+
+| Role | ใช้ทำอะไร |
+| --- | --- |
+| `admin` | ผู้ดูแลระบบ เห็นและจัดการได้ทั้งสถานศึกษา รวมการกำหนดสิทธิ์/บทบาท |
+| `teacher` | ครู เห็นห้อง/วิชาที่ดูแล และจัดการงาน campus ที่อนุญาตตาม RLS |
+| `student` | นักเรียน เห็นข้อมูลห้องของตน ใช้ฟีเจอร์นักเรียน (สั่งอาหาร แจ้งของหาย ฯลฯ) |
+| `school_staff` | เจ้าหน้าที่โรงเรียน ใช้สิทธิ์ campus ที่ได้รับผ่าน `staff_permissions` (ไม่ใช่ admin โดยอัตโนมัติ) |
+| `canteen_vendor` | ผู้ประกอบการโรงอาหาร เห็นเฉพาะร้านที่ตนเป็นสมาชิกใน `canteen_shop_members` |
+
+> `school_staff` และ `canteen_vendor` เป็นบทบาทเพิ่มเติมจาก 3 บทบาทเดิม
+> และไม่ได้รับสิทธิ์ admin โดยอัตโนมัติ สิทธิ์งาน campus ตรวจจาก `has_permission()` + RLS ทุกครั้ง
 
 | การทำงาน | Admin | Teacher | Student |
 | --- | --- | --- | --- |
@@ -163,6 +215,23 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | ยกเว้น/ปรับยอด/กลับรายการบัญชี | ❌ | ❌ | เฉพาะผู้ดำรงตำแหน่ง Treasurer |
 | โหวตนักเรียน (รายจ่าย > 500) | — | — | ✅ ตาม snapshot ผู้มีสิทธิ์ |
 | แก้ไขโปรไฟล์ / รหัสผ่าน | ✅ | ✅ | ✅ |
+
+### สิทธิ์ Campus Hub โดยสรุป
+
+| งาน | Admin | Teacher | Student | `school_staff` | `canteen_vendor` |
+| --- | --- | --- | --- | --- | --- |
+| ประกาศของหาย/ของที่พบ | ✅ ทุกประกาศ | ✅ ตรวจ/จัดการ | ✅ สร้างของตน + ส่งคำขอรับคืน | ตาม `lost_found.*` | ❌ |
+| แจ้งปัญหาสถานที่ | ✅ ทุกเรื่อง | ✅ รับเรื่อง/อัปเดต | ✅ แจ้งของตน | ตาม `campus_report.*` | ❌ |
+| กิจกรรมอาสา | ✅ | ✅ สร้าง/จัดการ | ✅ ดู + สมัครกิจกรรมภายใน | ตาม `volunteer_events.*` | ❌ |
+| โรงอาหาร – สั่งจอง | — | — | ✅ | — | ❌ |
+| โรงอาหาร – จัดการร้าน/ออเดอร์ | ✅ | ตาม `canteen.manage` | ❌ | ตาม `canteen.manage` | ✅ เฉพาะร้านที่ตนเป็นสมาชิก |
+| ตลาดนักเรียน | ✅ ตรวจ/ลบ | ตาม `marketplace.moderate` | ✅ ประกาศ/สนใจ/รายงาน | ตาม `marketplace.moderate` | ❌ |
+| แกลเลอรีกิจกรรม | ✅ | ✅ สร้าง/ส่งตรวจ | ✅ ดูที่เผยแพร่ + รายงานภาพ | ตาม `campus_moments.*` | ❌ |
+| บัตรนักเรียน QR | ✅ ออกเลข/ยืนยัน | ✅ ยืนยัน (ตามสิทธิ์) | ✅ สร้าง QR ของตนเอง | ตาม `student_id.verify` / `students.search_id` | ❌ |
+| พอร์ตโฟลิโอ | ✅ ดูตามสิทธิ์ | ✅ ดูตามสิทธิ์ | ✅ จัดการของตน + ตั้ง visibility | ❌ | ❌ |
+
+> ตารางนี้เป็นสรุปเชิงหน้าที่ สิทธิ์จริงถูกบังคับที่ RLS/RPC และอาจแคบกว่าที่แสดง
+> (เช่น ครูเห็นเฉพาะข้อมูลที่เกี่ยวกับห้อง/งานที่ตนดูแล) การซ่อนเมนูไม่ถือเป็นการรักษาความปลอดภัย
 
 การบังคับใช้มี 3 ชั้น: UI (ซ่อนเมนู/ปุ่ม) → Server Actions (`requireUser` / `requireRole` + ตรวจเจ้าของข้อมูล) → PostgreSQL RLS + trigger
 ดังนั้นการยิงคำขอตรงไปยัง API ก็ยังถูกบล็อก (ทดสอบแล้ว)
@@ -200,10 +269,80 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 | `treasury_ledger_entries` | INCOME / EXPENSE / ADJUSTMENT / REVERSAL (ลบ/แก้ไม่ได้) |
 | `treasury_reconciliations` | ตรวจนับเงินสดเทียบยอดระบบ + ส่วนต่าง + การแก้ไข |
 
+### ตาราง Campus Hub และข้อมูลนักเรียน
+
+| กลุ่ม | ตาราง | หน้าที่ / ข้อมูลที่เก็บ |
+| --- | --- | --- |
+| พื้นที่กลาง | `campus_locations` | อาคาร/ชั้น/ห้อง/พื้นที่ (ชื่อ, `location_type`, เลขอาคาร/ชั้น/ห้อง, `parent_id`, เปิด–ปิด) ใช้ร่วมกันทุกโมดูล |
+| ตั้งค่า | `app_settings` | ค่าตั้งระดับระบบ เช่น `facility_booking_enabled`, `facility_booking_url`, `facility_booking_description` |
+| ตัวตนนักเรียน | `student_identities` | เลขบัตรนักเรียน (`student_id` ไม่ซ้ำ) ผูก 1:1 กับโปรไฟล์นักเรียน |
+| QR | `student_qr_tokens` | SHA-256 hash ของ token, `expires_at`, `revoked_at` — ไม่เก็บ token ดิบ |
+| สิทธิ์เจ้าหน้าที่ | `permission_definitions` / `staff_permissions` | รายการสิทธิ์ campus 12 รายการ และสิทธิ์ที่ admin มอบให้ครู/เจ้าหน้าที่ (`profile_id`, `permission`, `granted_by`) |
+| ของหาย/ของที่พบ | `lost_found_posts` | ชนิด `lost`/`found`, ชื่อสิ่งของ, หมวด, สี, สถานที่, เวลาที่เกิด, รูป, สถานะ `open`/`found`/`claim_pending`/`verified`/`returned`/`expired`/`rejected` |
+| คำขอรับคืน | `lost_found_claims` | ผู้ขอ, ข้อความ, หลักฐาน, สถานะ `pending`/`approved`/`rejected`/`returned`/`cancelled`, ผู้ตรวจ, เวลาส่งคืน — 1 คำขอต่อผู้ใช้ต่อประกาศ |
+| ประวัติของหาย | `lost_found_status_history` | บันทึกการเปลี่ยนสถานะทุกครั้งพร้อมผู้เปลี่ยนและหมายเหตุ |
+| รายงานปัญหา | `campus_reports` | เลข ticket, ผู้แจ้ง, หมวด, ความสำคัญ `low`/`medium`/`high`/`critical`, สถานะ 8 ขั้น (`submitted` → `reviewing` → `assigned` → `in_progress` → `resolved`/`closed`/`reopened`/`rejected`), ผู้รับผิดชอบ, รูปก่อน–หลัง |
+| อัปเดตรายงาน | `campus_report_updates` | ประวัติการเปลี่ยนสถานะ/ความสำคัญ, บันทึกสาธารณะหรือ `is_internal`, รูปประกอบ |
+| กิจกรรมอาสา | `volunteer_events` | กิจกรรม `internal`/`external`, ช่วงเวลา, ความจุ, สถานที่, ผู้จัด, ลิงก์ต้นทาง, สถานะ `draft`/`published`/`closed`/`cancelled` |
+| ลงทะเบียนอาสา | `volunteer_registrations` | ผู้สมัคร, สถานะ `registered`/`cancelled`/`attended`, หมายเหตุ — 1 แถวต่อคนต่อกิจกรรม |
+| ร้านอาหาร | `canteen_shops` | ชื่อร้าน, เลขร้าน, สถานที่, ประเภทอาหาร, เบอร์ติดต่อ, สถานะ `pending`/`active`/`suspended`/`closed`, เปิดรับออเดอร์, นาทีก่อนตัดรอบ |
+| คำขอเปิดร้าน | `canteen_shop_applications` | คำขอของผู้ประกอบการ, สถานะ `pending`/`approved`/`rejected`, ผู้ตรวจ, ร้านที่อนุมัติ |
+| สมาชิกร้าน | `canteen_shop_members` | เจ้าของ/พนักงานของแต่ละร้าน (`owner`/`staff`) ใช้กำหนดขอบเขตการจัดการ |
+| เมนู/รอบรับ | `canteen_menu_items` / `canteen_pickup_slots` | เมนู ราคา รูป สถานะขายดี/หมด และรอบรับอาหารรายวันพร้อมจำนวนออเดอร์สูงสุด |
+| คำสั่งซื้อ | `canteen_orders` | เลขที่ออเดอร์, ร้าน, นักเรียน, รอบรับ, ยอดรวม, `idempotency_key` กันสั่งซ้ำ, สถานะ `pending`/`accepted`/`preparing`/`ready`/`completed`/`cancelled`/`rejected` |
+| รายการในออเดอร์ | `canteen_order_items` | snapshot ชื่อเมนู/ราคาต่อหน่วย/จำนวน/ยอดบรรทัด (แก้เมนูภายหลังไม่กระทบประวัติ) |
+| ประวัติออเดอร์ | `canteen_order_status_history` | การเปลี่ยนสถานะทุกครั้งพร้อมผู้เปลี่ยนและหมายเหตุ |
+| ตลาดนักเรียน | `marketplace_listings` | ผู้ขาย, ชื่อ, รายละเอียด, หมวด, ราคา, สภาพ, รูป, ช่องทางติดต่อ, สถานะ `available`/`reserved`/`sold`/`expired`/`removed`, `moderation_status` และ `expires_at` |
+| ความสนใจ/รายงาน | `marketplace_interests` / `marketplace_reports` | ข้อความสนใจของผู้ซื้อ และรายงานประกาศพร้อมสถานะตรวจสอบ |
+| แกลเลอรีกิจกรรม | `campus_moment_albums` / `campus_moment_photos` / `campus_moment_reports` | อัลบั้ม/ภาพกิจกรรม, `visibility` (`school`/`public`), สถานะ `draft`/`pending`/`published`/`rejected`/`archived`, รายงานภาพ |
+| พอร์ตโฟลิโอ | `student_portfolios` / `portfolio_items` | คำโปรย, แนะนำตัว, ความสนใจ, ทักษะ, `visibility` (`private`/`school`/`public`), `share_slug` และผลงาน/รางวัล/กิจกรรม |
+| ประกาศ/สมัคร | `announcements` / `registration_requests` | ประกาศและคำขอสมัครบัญชีที่ต้องอนุมัติ — ใช้ข้อมูลจริง ไม่มี mock |
+
+**สถานะที่ถูกบังคับด้วย CHECK constraint** จึงไม่สามารถส่งค่าที่ไม่รู้จักจาก client ได้
+และตารางประวัติ (`lost_found_status_history`, `campus_report_updates`, `canteen_order_status_history`) ถูกเขียนโดย trigger/RPC หรือ Server Action ที่ตรวจสิทธิ์
+เพื่อให้การเปลี่ยนสถานะทุกครั้งมีร่องรอยตรวจสอบ
+
+### 6.1 สถานะข้อมูล production (ตรวจล่าสุด 7 ธ.ค. 2026)
+
+| รายการ | จำนวน / สถานะ |
+| --- | --- |
+| ตารางใน `public` | 66 ตาราง เปิด RLS ครบ 66 ตาราง |
+| โปรไฟล์ | 8 บัญชี: Admin ใช้งาน 3, Student ใช้งาน 4, Student ปิดใช้งาน 1 |
+| ห้องเรียน | 2 ห้อง |
+| วิชา / งาน / ประกาศ / แหล่งเรียนรู้ / ปฏิทิน / โพล | 0 รายการ |
+| ข้อมูลการเงิน (ledger) | 0 รายการ |
+| `campus_locations` | 2 พื้นที่ (โรงอาหาร และ อาคาร 2 ชั้น 4 ห้อง 3) |
+| `student_identities` | 5 รายการ |
+| ของหาย, รายงานปัญหา, อาสา, โรงอาหาร, ตลาด, Moments, Portfolio | 0 รายการ (แสดง empty state) |
+| ไฟล์ใน `campus-media` | 0 object |
+| การแจ้งเตือน / activity log / คำขอสมัคร | 68 / 17 / 4 รายการ (ข้อมูลปฏิบัติการจริง ไม่ใช่ข้อมูลตัวอย่าง) |
+
+> ตัวเลขนี้เป็น snapshot เพื่อบอกสถานะ production ไม่ใช่ seed data
+> เมื่อมีผู้ใช้งานจริง ตัวเลขจะเปลี่ยนและไม่ต้องแก้ README ตามทุกครั้ง
+
+### 6.2 การเก็บไฟล์ การมองเห็น และการลบข้อมูล
+
+- **รูปภาพ campus** อัปโหลดเข้า bucket `campus-media` ซึ่งเป็น **private**, รับเฉพาะ JPG/PNG/WEBP/GIF และจำกัด 10 MB
+  path ต้องเริ่มด้วย user id ของผู้อัปโหลด (`<uid>/<folder>/<uuid>.<ext>`) ตาม Storage RLS
+- แอปอ่านรูปผ่าน route `/media/[...path]` ซึ่งตรวจเซสชันแล้วออก **signed URL อายุ 120 วินาที**
+  ผู้อ่านต้องผ่าน Storage policy เช่นเดียวกับการอ่านข้อมูลในฐานข้อมูล
+- **QR บัตรนักเรียน** สร้างจาก token สุ่ม 32 bytes, เก็บเฉพาะ SHA-256 hash, อายุ 365 วัน
+  และการออก QR ใหม่จะเพิกถอน (`revoked_at`) QR เดิมทันที; การยืนยันต้องมีสิทธิ์ `student_id.verify` หรือเป็น admin/teacher
+- **พอร์ตโฟลิโอสาธารณะ** เปิดผ่าน `/p/[slug]` เฉพาะเมื่อ `visibility = 'public'` และเจ้าของเป็นนักเรียนที่ใช้งานอยู่
+  หน้าแชร์ไม่แสดงอีเมล เลขบัตรนักเรียน ข้อมูลการเงิน หรือข้อมูลห้องอื่น
+- **ตลาดนักเรียน** ใช้ `expires_at` กำหนดอายุประกาศ และแยก `status` ออกจาก `moderation_status`
+  เพื่อไม่ให้ประกาศที่รอตรวจถูกตีความเป็น "ขายแล้ว"
+- **การลบบัญชี** ทำผ่าน Edge Function `admin-delete-member`; แถวที่ผูกด้วย FK จะถูกลบตาม (`ON DELETE CASCADE`)
+  หรือถูกตั้งเป็น `NULL` ตามที่ constraint กำหนด และมี `activity_logs` เป็นร่องรอยการดำเนินการ
+- **ยังไม่มี scheduled retention/purge job** สำหรับเนื้อหาเก่า (ของหาย ปิดงานแล้ว ประกาศหมดอายุ ฯลฯ)
+  การล้างข้อมูลทำโดยผู้ดูแลผ่าน UI/Edge Function หรือ SQL ที่ตรวจสอบแล้วเท่านั้น
+
 องค์ประกอบความปลอดภัย/ความถูกต้อง:
 
-- **RLS เปิดทุกตาราง** พร้อม policy แยก select/insert/update/delete
-- ฟังก์ชันช่วยเหลือ `security definer`: `is_admin()`, `is_staff()`, `my_class_id()`, `can_access_class()`, `teacher_can_notify()`
+- **RLS เปิดทุกตาราง (66/66)** พร้อม policy แยก select/insert/update/delete และ `authenticated` มี DML grant ครบทุกตารางที่ต้องใช้งาน
+  (ตารางประวัติ/สิทธิ์บางตารางให้เฉพาะ SELECT; ตรวจแล้วว่าไม่มีตารางที่เปิด RLS แต่ client เขียนไม่ได้โดยไม่มีสาเหตุ)
+- ฟังก์ชันช่วยเหลือ `security definer`: `is_admin()`, `is_staff()`, `my_class_id()`, `can_access_class()`, `teacher_can_notify()`,
+  `has_permission()`, `is_active_account()`, `is_shop_member()`, `is_canteen_vendor()`, `can_manage_campus_report()`, `can_manage_campus_moments()`
 - Trigger `guard_profile_update` ป้องกันการยกระดับสิทธิ์/ย้ายห้องโดยไม่ใช่ admin
 - Trigger `validate_timetable_entry` กันการซ้อนทับของห้องเรียน/ครู/ห้องกายภาพ
 - RLS ของ `attendance_records`: ครู/แอดมินเขียนได้เฉพาะห้องที่เข้าถึง นักเรียนอ่านของตนเองและเขียนไม่ได้
@@ -214,6 +353,16 @@ proxy.ts                       # ต่ออายุเซสชัน + redir
 - Trigger `handle_new_user` สร้างโปรไฟล์อัตโนมัติ (ผู้ใช้คนแรกของระบบเป็น admin)
 - ฟังก์ชัน `sync_due_soon_notifications()` สร้างแจ้งเตือนงานใกล้ครบกำหนดแบบ idempotent (เฉพาะของผู้เรียก)
 - Index trigram (`pg_trgm`) สำหรับค้นหาชื่องาน/วิชา/สมาชิก
+- **Campus media**: bucket `campus-media` เป็น private, จำกัดรูปภาพ ≤10 MB, path เริ่มด้วย uid และอ่านผ่าน signed URL 120 วินาที
+- **QR**: เก็บเฉพาะ hash, QR เก่าถูก revoke เมื่อออกใหม่, การค้นหาด้วยเลขบัตร/ยืนยัน QR ตรวจสิทธิ์ใน RPC
+- **Canteen**: การสร้าง/เปลี่ยนสถานะ/ยกเลิกออร์เดอร์เป็น RPC `security definer`; `canteen_create_order` ตรวจความจุเมนูต่อรอบ,
+  ตัดรอบตาม `order_cutoff_minutes`, ใช้ `idempotency_key` กันสั่งซ้ำ และบันทึก snapshot ราคาลง `canteen_order_items`
+- **Lost & Found**: 1 คำขอต่อผู้ใช้ต่อประกาศ (`UNIQUE(post_id, claimant_id)`), การอนุมัติ/ส่งคืนเปลี่ยนสถานะพร้อมบันทึกประวัติ
+  และการปฏิเสธจะไม่เปิดประกาศกลับเป็น `open` โดยอัตโนมัติ (rollback อยู่ใน server action)
+- **Campus Report**: `campus_report_updates` เก็บทั้งสถานะ/ความสำคัญและ `is_internal`; ผู้แจ้งเห็นเฉพาะบันทึกที่ไม่ใช่ internal
+- **สิทธิ์เจ้าหน้าที่**: `permission_definitions` มี 12 สิทธิ์ campus และ `staff_permissions` จำกัดเฉพาะ teacher/school_staff ที่ admin มอบให้
+- **ประกาศ/แจ้งเตือน**: ลิงก์แจ้งเตือนของ campus ชี้ base path ที่มีอยู่จริง (`/lost-found`, `/campus-report`, `/canteen/orders/...`)
+  และใช้ `dedupe_key` เพื่อไม่ให้เกิดแจ้งเตือนซ้ำต่อเหตุการณ์
 
 ### Edge Functions (Deno, ตรวจสิทธิ์ admin ภายในฟังก์ชัน)
 
@@ -306,19 +455,22 @@ rollback;
 | `finance_visibility_and_treasurer_scope` | กระชับ RLS ของ `treasury_fee_charges`, `treasury_fee_payments`, `treasury_fee_payment_allocations` ให้เห็นเฉพาะเจ้าของข้อมูลหรือเหรัญญิกของห้อง (ตัดสิทธิ์ครู/แอดมินออกจาก roster) และแก้ `treasury_student_board` ให้ตรวจสิทธิ์แบบเดียวกัน |
 | `treasury_settings_officer_only` | `treasury_update_settings` เปิดให้เฉพาะ `treasury_is_officer` เพื่อให้ Class Treasury ตั้งยอดยกมา/นโยบายจ่ายบางส่วนได้เอง โดยไม่ต้องพึ่ง admin/ครู |
 
-> หมายเหตุ: โปรเจกต์นี้ยังไม่มีโฟลเดอร์ `supabase/migrations/` ในรีโป (schema ถูกสร้างบนโปรเจกต์จริง) การเปลี่ยนแปลงข้างต้นถูก apply กับฐานข้อมูลจริงแล้ว
-> หากต้องการทำ version control ของ schema ควร `supabase link` + `supabase db pull` เพื่อเก็บ baseline ก่อนเพิ่ม migration ใหม่
+> หมายเหตุ: รีโปมี `supabase/migrations/` สำหรับฟีเจอร์ประกาศ การสมัคร การเข้าเรียน ปฏิทิน โพล และแหล่งเรียนรู้
+> แต่ migration ฐานราก (core/treasury/ranks) และ migration ชุด Campus Hub ถูก apply กับโปรเจกต์จริงและยังไม่มีไฟล์ SQL ครบทุกตัวในรีโป
+> หากต้องการทำ version control ของ schema ทั้งหมด ควร `supabase link` + `supabase db pull` เพื่อเก็บ baseline ก่อนเพิ่ม migration ใหม่
+> และควรเก็บ migration ของ campus ให้ครบก่อนเปิดใช้งานจริงในสภาพแวดล้อมใหม่
 
 ### สถานะข้อมูล
 
-ฐานข้อมูล production ไม่มีข้อมูลตัวอย่าง ห้องเรียน สมาชิก งาน ประกาศ หรือรายการทางการเงินที่สร้างขึ้นเพื่อสาธิต
-ทุกหน้ารองรับ empty state และจะแสดงข้อมูลจริงทันทีเมื่อผู้ดูแลระบบเพิ่มห้องเรียน สมาชิก และรายการต่าง ๆ ผ่านระบบ
+production ไม่มีเนื้อหาตัวอย่างสำหรับสาธิต (ของหาย รายงาน อาสา โรงอาหาร ตลาด Moments Portfolio และรายการทางการเงินเป็น 0)
+ข้อมูลบัญชี/ห้องเรียน/พื้นที่/เลขบัตรที่มีอยู่เป็นข้อมูลจริงสำหรับใช้งาน ไม่ใช่ seed data
+ทุกหน้ารองรับ empty state และจะแสดงข้อมูลจริงทันทีเมื่อผู้ดูแลเพิ่มข้อมูลผ่านระบบ — ดู snapshot ล่าสุดในหัวข้อ 6.1
 
 ---
 
 ## 8. ตำแหน่งและลำดับอำนาจ (ROLE & RANK MANAGEMENT)
 
-แยก **System Role** (`profiles.role` = admin / teacher / student) ออกจาก **Special Rank** อย่างชัดเจน
+แยก **System Role** (`profiles.role` = admin / teacher / student / school_staff / canteen_vendor) ออกจาก **Special Rank** อย่างชัดเจน
 การแต่งตั้งตำแหน่ง **ไม่แก้ `profiles.role`** และการเป็น Admin/Teacher/Head **ไม่ได้ทำให้เป็นเหรัญญิกอัตโนมัติ**
 
 ### ลำดับอำนาจ (เลขน้อย = สูงกว่า)
@@ -385,6 +537,26 @@ rollback;
 
 ## 9. การตรวจสอบที่ทำแล้ว (Production build)
 
+### รอบล่าสุด: Campus Hub (7 ธ.ค. 2026)
+
+- `npx tsc --noEmit --pretty false` ผ่าน
+- `npm run lint` ผ่าน (ไม่มี error/warning)
+- `npm run build` ผ่าน และสร้าง route ครบ **56 route** (Next.js 16.4.6)
+- Deploy production บน Vercel สำเร็จที่ **https://classroom-hub-delta.vercel.app**
+  (`/login` = 200, `/` = 200 และ redirect ไป `/login` เมื่อยังไม่ล็อกอิน) โดยไม่ต้องใช้ service-role key ฝั่ง Vercel
+- ตรวจสิทธิ์ฐานข้อมูล: พบและแก้ปัญหา `authenticated` ไม่มี DML grant บนตาราง campus 26 ตาราง
+  (apply migration `grant_campus_feature_table_privileges`), ตรวจซ้ำได้ **0 ตารางที่เปิด RLS แล้วขาด SELECT** และ **0 ตารางที่ไม่เปิด RLS**
+- SQL simulation (transaction + rollback) ผ่าน:
+  Lost & Found claim → approve → returned/verified (แจ้งเตือน 1 ครั้งต่อ entity, ลิงก์ `/lost-found`),
+  Campus Report เปลี่ยนสถานะ + ความสำคัญ (ได้ history 2 แถวและแจ้งเตือนผู้แจ้ง 1 ครั้ง),
+  Volunteer ปฏิเสธเมื่อเต็มความจุ, Canteen `canteen_create_order` คำนวณยอด 2 × 25 = 50 ถูกต้อง
+- ตรวจชื่อ FK constraint ที่ PostgREST ใช้ join แล้ว (`canteen_orders_student_id_fkey` ฯลฯ)
+- **ยังไม่ได้ทดสอบ UI จริงแบบแยกบทบาท** สำหรับ `school_staff` / `canteen_vendor` เพราะ production ยังไม่มีบัญชีสองบทบาทนี้
+  (พฤติกรรมยืนยันด้วย SQL/RLS simulation แทน) เมื่อมีบัญชีจริงควรทดสอบ issue → verify QR, lifecycle ออเดอร์ครบวงจร,
+  marketplace moderation และ `/p/[slug]` แบบไม่ล็อกอินอีกครั้ง
+
+### ประวัติการทดสอบก่อนหน้า
+
 - `npm run build` ผ่าน (TypeScript + Turbopack)
 - `npm run lint` ผ่าน (ไม่มี error/warning)
 - เรนเดอร์หน้าได้ 200 ทุกเส้นทางสำหรับทั้ง 3 บทบาท และบันทึกเซิร์ฟเวอร์ไม่มี error
@@ -401,7 +573,8 @@ rollback;
 ระบบการเงิน (Financial Ledger + Class Treasury — ทดสอบกับฐานข้อมูลจริงและ dev server ล่าสุด: 46/46 PASS):
 
 > ผลทดสอบด้านล่างเป็นบันทึกการทดสอบบนชุดข้อมูลตัวอย่างก่อนการล้างข้อมูล production
-> ตัวเลขและชื่อบัญชีที่ปรากฏเป็นการทดสอบในอดีต ปัจจุบันฐานข้อมูลมีเพียงบัญชีผู้ดูแลระบบและรายการยศของระบบ
+> ตัวเลขและชื่อบัญชีที่ปรากฏเป็นการทดสอบในอดีต ปัจจุบัน production มี 8 โปรไฟล์ 2 ห้องเรียน
+> และไม่มีเนื้อหา campus/การเงินตัวอย่าง (ดู snapshot ล่าสุดในหัวข้อ 6.1)
 
 - Sidebar การเงินเหลือ 2 เมนู: `Financial Ledger` (ทุกบทบาท) และ `Class Treasury` (เฉพาะ Treasurer)
 - หน้า `/financial-ledger` = 200 และแสดง Current Balance/Total Income/Collection Rate/My Payment Status สำหรับ Admin, ครู, เหรัญญิก และนักเรียน
@@ -412,7 +585,7 @@ rollback;
 - RPC: ครูเรียก `treasury_student_board` ของนักเรียน → ถูกปฏิเสธ; ครู/นักเรียนเรียก `treasury_update_settings` → ถูกปฏิเสธ; เหรัญญิกเรียกได้ทั้งคู่
 - หน้ารายละเอียดคำขอใช้เงินแสดงเฉพาะผลรวมโหวต + สถานะของคุณเอง (RLS ของ `treasury_expense_student_votes` = `voter_id = auth.uid()`)
 - Redirect เดิมยังทำงาน: `/treasury/ledger` → `/financial-ledger/transactions`, `/treasury/expenses/[id]` → `/financial-ledger/expenses/[id]`
-- `npx tsc --noEmit` = 0, `npx eslint .` = 0 error/warning, `npm run build` ผ่าน (สร้าง 35 route รวมหน้าภายใต้ `/financial-ledger` และ `/classmates`)
+- `npx tsc --noEmit` = 0, `npx eslint .` = 0 error/warning, `npm run build` ผ่านในรอบนั้น (สร้าง 35 route รวมหน้าภายใต้ `/financial-ledger` และ `/classmates`)
 
 ตำแหน่งและความโปร่งใส (ทดสอบ HTTP/REST จริงกับ production build ล่าสุด):
 
@@ -454,7 +627,24 @@ rollback;
 - **รายการงาน** โหลดสูงสุด 500 รายการต่อการเรียก แล้วกรอง/แบ่งหน้าในหน่วยความจำ (เหมาะกับขนาดโรงเรียน) หากข้อมูลโตมากควรย้ายการแบ่งหน้าไปที่ฐานข้อมูล
 - **แจ้งเตือนงานใกล้ครบกำหนด** ถูกสร้างเมื่อผู้ใช้เปิดแดชบอร์ด/หน้าการแจ้งเตือน (idempotent ด้วย `dedupe_key`)
 - ภาษาไทยเป็นภาษาหลักของ UI, เขตเวลา `Asia/Bangkok`, ปฏิทินแบบ พ.ศ.
-- ไม่มีระบบอัปโหลดไฟล์/รูป (ใช้ URL รูปโปรไฟล์) และไม่มีการส่งอีเมลจริง (การยืนยันอีเมลจัดการที่ฝั่ง Supabase)
+- รูปโปรไฟล์ยังใช้ URL; ฟีเจอร์ campus อัปโหลดรูปเข้า private bucket `campus-media` ผ่าน `/media/[...path]`
+  และไม่มีการส่งอีเมลจริง (การยืนยันอีเมลจัดการที่ฝั่ง Supabase)
+
+Campus Hub:
+
+- **Side effect ของสถานะอยู่ในฐานข้อมูล/Server Action ไม่ใช่ client**: trigger/RPC เขียน status history และแจ้งเตือน
+  พร้อม `dedupe_key`; client ไม่สามารถ "ข้ามขั้น" เพื่อสร้างประวัติปลอมได้
+- **โรงอาหารเป็น RPC-first**: `canteen_create_order` / `canteen_transition_order` / `canteen_cancel_my_order`
+  ตรวจสิทธิ์ ความจุ ตัดรอบ และ idempotency ในทรานแซกชันเดียว; ตาราง `canteen_*` ไม่ได้เปิดให้ client เขียนตรงแบบอิสระ
+- **ของหาย/ของที่พบมี state machine ชัดเจน**: `open → claim_pending → verified → returned` (หรือ rejected/expired)
+  และ 1 ผู้ใช้ส่งได้ 1 คำขอต่อประกาศ; การ reject คำขอไม่ทำให้ประกาศที่ปิดแล้วกลับมาเปิดเอง
+- **QR เป็น bearer token ที่เก็บแบบ hash**: แสดง token ดิบเฉพาะตอนออกบัตร, QR ใหม่ออกแล้วของเก่าใช้ไม่ได้ทันที
+  และการค้นหาด้วยเลขบัตรไม่เปิดเผยเลขบัตรให้ผู้ไม่มีสิทธิ์
+- **พอร์ตโฟลิโอสาธารณะเป็น opt-in**: ต้องตั้ง `visibility = 'public'` และใช้ `share_slug` สุ่ม; หน้า `/p/[slug]`
+  เรียก `get_shared_portfolio` ซึ่งกรองเฉพาะนักเรียนที่ใช้งานและไม่ส่งข้อมูลส่วนตัว/การเงิน
+- **เพิ่มบทบาท `school_staff` / `canteen_vendor` โดยไม่ให้สิทธิ์ admin อัตโนมัติ**: สิทธิ์เสริมมาจาก `staff_permissions`
+  และขอบเขตโรงอาหารมาจาก `canteen_shop_members`; Admin ยังเป็นผู้ให้สิทธิ์และตรวจสอบผ่าน `/admin/permissions`
+- **ไม่สร้างเนื้อหา campus ตัวอย่าง**: production แสดง empty state จนกว่าจะมีข้อมูลจริง และตัวเลข snapshot อยู่ในหัวข้อ 6.1
 
 ระบบการเงิน:
 
